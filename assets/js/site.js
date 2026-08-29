@@ -684,7 +684,12 @@
     if (!trigger || typeof QR === 'undefined') return;
     var panel = null, lastFocus = null;
 
-    function url() { return location.origin + '/'; }
+    function url() {
+      // The site may live in a subdirectory — on GitHub Pages it sits at
+      // /portfolio/ — so take the folder this page is in rather than the
+      // bare origin, which would point at the wrong place entirely.
+      return location.origin + location.pathname.replace(/[^/]*$/, '');
+    }
 
     function drawQR(canvas, text) {
       var m = QR.encode(text), n = m.length, quiet = 4, px = 8;
