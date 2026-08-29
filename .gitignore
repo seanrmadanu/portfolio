@@ -1,0 +1,13 @@
+.DS_Store
+
+versions/
+inbox/
+SITE-CONTENT.md
+
+*.command
+*.DNG
+*.dng
+*.RW2
+*.rw2
+*.HEIC
+*.heic

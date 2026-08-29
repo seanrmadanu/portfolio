@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context-Aware AI Productivity Assistant — Sean Raj Madanu</title>
+<meta name="description" content="A productivity assistant where deterministic logic decides when to intervene and an LLM decides how to phrase it. Context engine, notification policy and an unresolved reward-farming problem.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Context-Aware AI Productivity Assistant — Sean Raj Madanu">
+<meta property="og:description" content="A productivity assistant where deterministic logic decides when to intervene and an LLM decides how to phrase it. Context engine, notification policy and an unresolved reward-farming problem.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1A17'/><text x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23F5F2EC' text-anchor='middle'>S</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=1788017796">
+<script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body data-page="project-productivity">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <a class="wordmark" href="index.html">
+      <span class="initials">SRM</span><span>Sean Raj Madanu</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="nav" id="nav" data-open="false" aria-label="Primary">
+        <a href="index.html#about">About</a>
+        <a href="work.html" aria-current="page">Work</a>
+        <a href="lab.html">Lab</a>
+        <a href="workshop.html">Workshop</a>
+        <a href="trails.html">Trails</a>
+        <a href="contact.html">Contact</a>
+      <button class="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" stroke-linecap="round"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="pagehead wrap">
+  <p class="eyebrow">Case study 02 &mdash; Applied AI</p>
+  <h1 class="display">Context-Aware AI Productivity Assistant</h1>
+  <p class="lede">A productivity platform where a <strong>deterministic engine decides when something needs attention</strong> and <strong>an LLM decides how to say it</strong> &mdash; never the other way round.</p>
+  <dl class="spec">
+    <div><dt>Stack</dt><dd><b>React, Node.js</b> &middot; OpenAI API &middot; Python/FastAPI considered for ML-heavier components</dd></div>
+    <div><dt>Focus</dt><dd>Personalisation, notification policy, product design</dd></div>
+    <div><dt>Role</dt><dd>Design and build</dd></div>
+  </dl>
+  <div class="legend">
+  <span><span class="status status--built">Implemented</span> <span class="t">Code, screenshots or debugging history exist.</span></span>
+  <span><span class="status status--designed">Designed</span> <span class="t">Architected and specified, not yet fully built.</span></span>
+  <span><span class="status status--issue">Known issue</span> <span class="t">A real failure encountered and diagnosed.</span></span>
+</div>
+</section>
+
+<section class="section wrap">
+  <nav class="toc" aria-label="On this page">
+    <ol>
+      <li><a href="#origin">It started as something else</a></li>
+      <li><a href="#pivot">The pivot</a></li>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#signals">Signals</a></li>
+      <li><a href="#architecture">Context engine</a></li>
+      <li><a href="#principle">Why the LLM doesn't schedule</a></li>
+      <li><a href="#styles">Notification styles</a></li>
+      <li><a href="#decomposition">Task decomposition</a></li>
+      <li><a href="#stuck">When a task overruns</a></li>
+      <li><a href="#fatigue">Degraded productivity</a></li>
+      <li><a href="#voice">Voice accessibility</a></li>
+      <li><a href="#themes">Themes and rewards</a></li>
+      <li><a href="#modules">Modules</a></li>
+      <li><a href="#notclaimed">What is not claimed</a></li>
+    </ol>
+  </nav>
+
+  <h2 class="h2" id="origin">It started as something else</h2>
+  <p class="prose">The first version was an <strong>immersive productivity app</strong>, built on the observation that most task applications are boring databases with checkboxes. The plan was animated themes, cyberpunk environments, ambient sound, customisable layouts, task rewards, credits and a theme marketplace &mdash; make the app somewhere you want to return to.</p>
+
+  <h2 class="h2" id="pivot">The pivot that mattered</h2>
+  <div class="pivot">
+    <div><h4>Original</h4><p>Personalise how the application <em>looks</em>. Themes, ambience, cosmetics.</p></div>
+    <div><h4>After the pivot</h4><p>Personalise how the system <em>helps the person</em>. Timing, tone and content of every intervention.</p></div>
+  </div>
+
+  <h2 class="h2" id="problem">The problem with "Gym at 5:00 PM"</h2>
+  <p class="prose">A conventional reminder fires at a fixed time in a fixed voice, regardless of who you are, what you already did today, or whether the weather just made the plan unrealistic. The target behaviour is a reminder whose <strong>timing, tone and content</strong> are informed by the user's stated communication style, the deadline, their previous behaviour and their context.</p>
+
+  <h2 class="h2" id="signals">Signals the engine reads</h2>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Source</th><th>Signals</th></tr></thead>
+      <tbody>
+        <tr><td>Task</td><td>Metadata, deadline, priority, duration, dependencies, recurring pattern</td></tr>
+        <tr><td>User</td><td>Stated preference, prior completion behaviour, prior snoozes, prior dismissals, task history, current workload</td></tr>
+        <tr><td>Environment</td><td>Time of day, weather, schedule</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="h2" id="architecture">The context engine</h2>
+  <ol class="flow">
+    <li><b>Inputs</b>User, task and environment signals.</li>
+    <li><b>Context engine</b>Deterministic evaluation of what needs attention now.</li>
+    <li><b>Notification policy</b>Whether to speak, and with what urgency.</li>
+    <li><b>LLM wording</b>How to phrase it in the user's chosen style.</li>
+    <li><b>Feedback</b>The user's response becomes a signal for next time.</li>
+  </ol>
+
+  <h2 class="h2" id="principle">Why the LLM does not own scheduling</h2>
+  <p class="callout">You do not want a language model announcing "your assignment is due tomorrow" when the database says next week.</p>
+  <p class="prose">Critical logic stays deterministic. The model is given a decision that has already been made and asked only to express it. That boundary is the single most important architectural choice in the project.</p>
+
+  <h2 class="h2" id="styles">Notification styles</h2>
+  <p class="prose">During onboarding the user picks how they want to be spoken to:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Style</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Direct</td><td>"You planned this for today. Start now."</td></tr>
+        <tr><td>Supportive</td><td>"You have enough time to finish this without rushing. Starting now gives you breathing room later."</td></tr>
+        <tr><td>Consequence-oriented</td><td>"Missing today's planned workout may make the habit easier to skip again tomorrow."</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">Consequence framing is deliberately worded as possibility, not proven effect. <strong>No behavioural claim is presented as a statistic unless a model actually supports the number.</strong></p>
+
+  <h2 class="h2" id="decomposition">AI task decomposition</h2>
+  <p class="prose">The genuinely useful role for the model is turning an ambiguous task into actionable ones. "Build portfolio" becomes: choose architecture, prepare project content, gather screenshots, build home page, build project pages, add r&eacute;sum&eacute;, add responsive styling, test links, deploy.</p>
+
+  <h2 class="h2" id="stuck">When a task overruns</h2>
+  <p class="prose">Starting a task starts a timer. If it runs past its expected duration the system asks whether help is needed, and branches on the answer:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Response</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>"This is hard"</td><td>The task is broken into smaller pieces</td></tr>
+        <tr><td>"I don't feel like it"</td><td>The smallest useful action is offered &mdash; a quick win</td></tr>
+        <tr><td>Skip</td><td>Followed up later, or an alternate task is proposed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="h2" id="fatigue">Estimating degraded productivity</h2>
+  <p class="statusline"><span class="status status--designed">Designed</span></p>
+  <p class="prose">Behavioural interaction signals &mdash; long screen time, excessive app switching, changes in typing behaviour, inactivity, heavy task load &mdash; can indicate that productivity is falling off, prompting a break, a task change, ambient audio or a reduced workload.</p>
+  <p class="prose"><strong>The honest framing matters here.</strong> This uses interaction signals to estimate when productivity may be degrading. It does not detect neurological fatigue, and nothing about it is a medical claim.</p>
+
+  <h2 class="h2" id="voice">Voice accessibility</h2>
+  <p class="statusline"><span class="status status--designed">Designed</span></p>
+  <p class="prose">Full voice interaction &mdash; create a task, read tasks, start, complete, navigate &mdash; primarily as an accessibility route for users who find the visual interface difficult.</p>
+
+  <h2 class="h2" id="themes">Themes, rewards, and the problem with rewards</h2>
+  <p class="prose">A theme was never meant to be a colour scheme. It defines background, animations, sound effects, notification sound, focus ambience, widgets, styling and transitions &mdash; a cyberpunk theme carries an animated city, a neon visual system, ambient rain and its own interaction sounds. Users could design, publish and share themes, making a small creator ecosystem. Completing tasks earns credits that unlock them.</p>
+  <p class="statusline"><span class="status status--issue">Known issue</span></p>
+  <p class="prose">Which creates an obvious exploit: <strong>reward farming</strong>. Create "drink water" a thousand times and the economy is meaningless. Any production version needs rules for repetitive-task farming, task difficulty weighting, daily limits and abuse prevention. This is an unresolved design problem, not a solved one.</p>
+
+  <h2 class="h2" id="modules">Modules</h2>
+  <p class="prose">Tasks, subtasks, recurring tasks, habits, journal, calendar, focus, AI assistant, notification settings, theme system, ambient sound, user preferences, analytics and contextual recommendations.</p>
+
+  <h2 class="h2" id="notclaimed">What this project does not claim</h2>
+  <p class="prose">Unlike Racing Trainer, this project has no large documented bug log, and it has never been measured against users. There are <strong>no adherence percentages, no user counts, no reduction-in-procrastination figures, no production recommendation model and no reinforcement-learning personalisation.</strong> None of that is supported, so none of it appears here.</p>
+
+  <div class="btn-row" style="margin-top:2.5rem;">
+    <a class="btn btn--ghost" href="work.html">All five case studies</a>
+  </div>
+</section>
+<section class="section wrap nextup nextup--project">
+  <a class="nextup__link" href="project-air-mouse.html">
+    <span>
+      <span class="nextup__eyebrow">Next</span>
+      <span class="nextup__title">Air Mouse</span>
+      <span class="nextup__desc">Mouse input from hand movement, and the work it takes to make a hand a trustworthy input device.</span>
+    </span>
+    <span class="nextup__go" aria-hidden="true">&rarr;</span>
+  </a>
+</section>
+</main>
+<footer class="colophon">
+  <div class="wrap">
+    <div class="colophon__grid">
+      <div>
+        <h4>Sean Raj Madanu</h4>
+        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Turning noisy input into reliable state, then building systems that act on it. Los Angeles.</p>
+        <p class="mono dim" data-clock>Los Angeles, California</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="work.html">Work &mdash; five case studies</a></li>
+          <li><a href="lab.html">Lab &mdash; experiments</a></li>
+          <li><a href="workshop.html">Workshop &mdash; repair log</a></li>
+          <li><a href="trails.html">Trails &amp; travel</a></li>
+          <li><a href="index.html#about">About &amp; skills</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:Seanrajm@gmail.com">Seanrajm@gmail.com</a></li>
+          <li><a href="https://github.com/seanrmadanu" rel="me noopener">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/seanrajmadanu/" rel="me noopener">LinkedIn</a></li>
+          <li><a href="assets/Sean-Raj-Madanu-Resume.pdf" download>Download r&eacute;sum&eacute; (PDF)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon__note">
+      <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
+      <span>Every technical claim on this site is labelled built, designed or known issue.</span>
+    </div>
+  </div>
+</footer>
+<a class="orb" href="contact.html" aria-label="Go to the contact page"><span class="orb__label">Contact</span></a>
+<script src="assets/js/site.js?v=1788017796"></script>
+</body>
+</html>

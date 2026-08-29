@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab — Sean Raj Madanu</title>
+<meta name="description" content="Experiments and prototypes: Sprite Vault, the smart glove that became the Air Mouse, scooter controller reverse engineering, AutoCal, a personal AI assistant and a budgeting concept.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Lab — Sean Raj Madanu">
+<meta property="og:description" content="Experiments and prototypes: Sprite Vault, the smart glove that became the Air Mouse, scooter controller reverse engineering, AutoCal, a personal AI assistant and a budgeting concept.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1A17'/><text x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23F5F2EC' text-anchor='middle'>S</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=1788017796">
+<script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body data-page="lab">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <a class="wordmark" href="index.html">
+      <span class="initials">SRM</span><span>Sean Raj Madanu</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="nav" id="nav" data-open="false" aria-label="Primary">
+        <a href="index.html#about">About</a>
+        <a href="work.html">Work</a>
+        <a href="lab.html" aria-current="page">Lab</a>
+        <a href="workshop.html">Workshop</a>
+        <a href="trails.html">Trails</a>
+        <a href="contact.html">Contact</a>
+      <button class="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" stroke-linecap="round"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="pagehead wrap">
+  <p class="eyebrow">Lab</p>
+  <h1 class="display">Experiments, prototypes and dead ends</h1>
+  <p class="lede">Projects that are not among the main five but show the same habit: pick something awkward, build enough to find out where it breaks, and keep the lesson.</p>
+  <div class="legend">
+  <span><span class="status status--built">Implemented</span> <span class="t">Code, screenshots or debugging history exist.</span></span>
+  <span><span class="status status--designed">Designed</span> <span class="t">Architected and specified, not yet fully built.</span></span>
+  <span><span class="status status--issue">Known issue</span> <span class="t">A real failure encountered and diagnosed.</span></span>
+</div>
+</section>
+
+<section class="section wrap">
+  <div class="lab">
+
+    <div class="labrow reveal" id="sprite-vault">
+      <div>
+        <h3>Sprite Vault</h3>
+        <p class="mono dim">Fortnite collection tracker &middot; macOS</p>
+        <div class="workrow__tags" style="margin-top:.7rem;">
+          <span class="tag">Swift</span><span class="tag">Apple Vision</span><span class="tag">OCR</span><span class="tag">ScreenCaptureKit</span>
+        </div>
+        <p class="statusline" style="margin-top:.8rem;"><span class="status status--built">Implemented</span></p>
+      </div>
+      <div>
+        <p class="prose">A native macOS computer-vision application that reads a Fortnite Sprite collection off the screen and turns the game's UI into structured data &mdash; identity, ownership, level, rarity, mastery and locked or lost state, against a catalog of <strong>117 entries</strong>.</p>
+        <h4 class="h3" style="font-size:1.1rem;margin-top:1.2rem;">The bug that reframed the project</h4>
+        <p class="prose">The scanner reported a large number of Sprites as mastered. An independent pass over the same recording established the truth: <strong>49 owned, 5 mastered</strong>. The five at level 5 were Holofoil Batman, Cube Fire, Burnt Peanut, Galaxy Zero Point and Air. A separate spreadsheet was built specifically to validate the app's output against the recording rather than trusting the application's own state.</p>
+        <h4 class="h3" style="font-size:1.1rem;margin-top:1.2rem;">Why the OCR missed things</h4>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Failure</th><th>Cause</th></tr></thead>
+            <tbody>
+              <tr><td>No text observation</td><td>Stylised game font that Apple Vision sometimes could not form a text box around at all</td></tr>
+              <tr><td>Crop resolution</td><td>Downscaling frames to 720p sped scanning up and destroyed the small text</td></tr>
+              <tr><td>Partial reads</td><td>A Sprite was rejected entirely if the name was read but the level was not</td></tr>
+              <tr><td>Wrapped titles</td><td>Some names occupied two lines</td></tr>
+              <tr><td>Name-only titles</td><td>Some cards showed only the name, without expected formatting</td></tr>
+              <tr><td>Aliases</td><td>Game text and catalog names differed &mdash; Lootin' Llama vs Llama, Gummy Lootin' Llama vs Gummy Llama, Peaky Peely vs Peely</td></tr>
+              <tr><td>Variant confusion</td><td>A variant could be read as its base Sprite</td></tr>
+              <tr><td>Selection dependency</td><td>The right-hand panel only describes the highlighted card, so an unselected Sprite was never seen</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="callout">Supplying all 117 names to Vision as recognition hints does nothing if Vision never detects a text box in the first place. That is why simply scanning faster did not fix it.</p>
+        <h4 class="h3" style="font-size:1.1rem;margin-top:1.2rem;">The architecture change</h4>
+        <div class="pivot">
+          <div><h4>Before</h4><p>The right-hand detail panel was the primary scanner &mdash; which meant the user had to select every card individually, and anything unselected was invisible.</p></div>
+          <div><h4>After</h4><p>The left grid became primary, with the detail panel as fallback. One screen holds roughly 9&ndash;12 Sprites, and because the grid is regular, crop positions are <strong>calculated rather than detected</strong> once the pane is calibrated.</p></div>
+        </div>
+        <p class="prose">Live scanning runs from <code>&#8963;&#8997;S</code>: the screen dims, the user selects the Fortnite region, ScreenCaptureKit captures that rectangle, the grid is located and per-card overlays appear. That replaced fragile logic that tried to identify OBS windows, fullscreen projectors, Remote Play and window titles &mdash; the user simply says which pixels to watch.</p>
+        <p class="prose">Each card carries its own state marker: processing, recognised, not recognised, locked, or lost. <strong>Not recognised means recognition failed &mdash; not that the Sprite is unowned.</strong> A failed card can be hovered for a Deep Scan at larger crop and multiple scales, and if that still fails, selecting the card in-game resolves it through the detail panel. Recognition is skipped entirely while the grid is scrolling, resuming once movement stops.</p>
+        <p class="prose">Identity uses Apple Vision feature-print similarity against precomputed reference artwork &mdash; viable because there are only 117 known classes &mdash; fused with OCR and catalog position into a single confidence. A fine-tuned classifier converted to Core ML is the fallback if that proves insufficient.</p>
+      </div>
+    </div>
+
+    <div class="labrow reveal" id="glove">
+      <div>
+        <h3>Gesture-Controlled Smart Glove</h3>
+        <p class="mono dim">"Stark Glove" &middot; wearable HCI</p>
+        <div class="workrow__tags" style="margin-top:.7rem;"><span class="tag">Hardware</span><span class="tag">HCI</span></div>
+        <p class="statusline" style="margin-top:.8rem;"><span class="status status--designed">Designed</span></p>
+      </div>
+      <div>
+        <p class="prose">The hardware predecessor to the <a class="link" href="project-air-mouse.html">Air Mouse</a>: a wearable input device replacing common mouse operations with finger gestures &mdash; index-thumb tap to click, hold to drag, middle-thumb tap to right click, two-finger movement to scroll, wrist rotation for horizontal scroll, pinky-thumb pinch to toggle power.</p>
+        <p class="prose">A physical build needs finger-state sensors, inertial sensing, a microcontroller, power, wireless communication, calibration and an enclosure &mdash; all of which slow down testing the interaction ideas themselves. <strong>The value here is the pivot:</strong> a hardware interaction concept simplified into a software-first perception prototype.</p>
+      </div>
+    </div>
+
+    <div class="labrow reveal" id="scooter">
+      <div>
+        <h3>Scooter Controller Reverse Engineering</h3>
+        <p class="mono dim">Embedded systems</p>
+        <div class="workrow__tags" style="margin-top:.7rem;">
+          <span class="tag">BLDC</span><span class="tag">SWD</span><span class="tag">PCB</span>
+        </div>
+        <p class="statusline" style="margin-top:.8rem;"><span class="status status--issue">Known issue</span></p>
+      </div>
+      <div>
+        <p class="prose">A donor Maxshot motor running on Gotrax electronics. The scooter moved, but nothing agreed with anything else.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Symptom</th><th>Investigation</th></tr></thead>
+            <tbody>
+              <tr><td>Wrong speed</td><td>The dashboard read about 15.5 mph while comparison against another scooter suggested roughly 8&ndash;9 mph. A controller producing a number is not the same as that number being true.</td></tr>
+              <tr><td>Motor growl under acceleration</td><td>Examined controller and motor compatibility, Hall sensor wiring, phase-wire relationships, unused thin sensor wires on the donor motor, and commutation behaviour.</td></tr>
+              <tr><td>Controller does not fit</td><td>The donor controller was too large for the original housing, leading to a 3D-printed enclosure design.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4 class="h3" style="font-size:1.1rem;margin-top:1.2rem;">Getting at the firmware</h4>
+        <p class="prose">The controller board uses an <strong>LKS32MC088C6T8</strong> microcontroller, with pads labelled <code>5V</code>, <code>CLK</code>, <code>GND</code> and <code>DIO</code>. Board analysis mapped CLK/SWCLK to approximately pin 47 and DIO/SWDIO to approximately pin 48, with reset and supply lines also traced. Multimeter continuity testing around those lines was part of establishing a single question: <strong>can this controller's firmware actually be read or flashed?</strong></p>
+        <p class="statusline"><span class="status status--designed">Designed</span></p>
+        <p class="prose">Rather than fitting a second physical dashboard, the plan is to use a phone as display and control surface &mdash; speed, controller settings, mode, diagnostics, battery information and parameter changes &mdash; which would turn a hardware repair into a genuine embedded and mobile systems project.</p>
+        <p class="prose">A note on scope: once enough components need replacing, buying a better scooter becomes the rational choice. That opportunity-cost conclusion is part of the engineering, not a failure of it.</p>
+      </div>
+    </div>
+
+    <div class="labrow reveal" id="autocal">
+      <div>
+        <h3>AutoCal</h3>
+        <p class="mono dim">Conversational calendar assistant</p>
+        <div class="workrow__tags" style="margin-top:.7rem;">
+          <span class="tag">Python</span><span class="tag">Flask</span><span class="tag">NLP</span><span class="tag">Telegram</span>
+        </div>
+        <p class="statusline" style="margin-top:.8rem;"><span class="status status--built">Implemented</span></p>
+      </div>
+      <div>
+        <p class="prose">Detects event and reminder information inside ordinary messages and converts it into structured calendar actions. "Dentist Thursday at 3" becomes a title, a date and a time. Built with NLP and regex extraction behind a Flask service, delivered through Telegram.</p>
+        <p class="statusline"><span class="status status--issue">Known issue</span></p>
+        <p class="prose">A deployment bug worth keeping: a serverless relay expected an endpoint resembling <code>/api/send</code> and returned 404. Nothing was wrong with the language processing &mdash; it was <strong>deployment routing configuration</strong>, another failure surfacing far from its cause.</p>
+      </div>
+    </div>
+
+    <div class="labrow reveal" id="assistant">
+      <div>
+        <h3>Personal AI Assistant</h3>
+        <p class="mono dim">Long-term assistant architecture</p>
+        <div class="workrow__tags" style="margin-top:.7rem;">
+          <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">OpenAI API</span><span class="tag">RAG</span>
+        </div>
+        <p class="statusline" style="margin-top:.8rem;"><span class="status status--designed">Designed</span></p>
+      </div>
+      <div>
+        <p class="prose">An assistant intended to combine conversation, long-term memory, voice, tasks, reminders, schedules, environmental context, tool use and application control &mdash; with an animated assistant face carrying expressive state.</p>
+        <p class="prose">The differentiator from a normal chatbot is <strong>persistent user context</strong>: structured user data, conversation history, vector retrieval and long-term preference storage. The stated ambition moves toward custom and local models, multimodal perception and tool use &mdash; but the practical first version is deliberately scoped as "JARVIS-lite" rather than pretending to build something larger.</p>
+        <p class="prose">This is a separate project from the <a class="link" href="project-productivity.html">Productivity Assistant</a>: one is a general-purpose assistant, the other a task-focused product.</p>
+      </div>
+    </div>
+
+    <div class="labrow reveal" id="finance">
+      <div>
+        <h3>AI Financial Management App</h3>
+        <p class="mono dim">Budgeting product concept</p>
+        <div class="workrow__tags" style="margin-top:.7rem;"><span class="tag">Product design</span></div>
+        <p class="statusline" style="margin-top:.8rem;"><span class="status status--designed">Designed</span></p>
+      </div>
+      <div>
+        <p class="prose">Built around one question: <strong>how much money do I actually have available after my obligations?</strong> The user enters a current balance, fixed expenses such as rent, utilities and subscriptions, and monthly discretionary allocations. Logging a transaction reduces its category budget and updates the available balance.</p>
+        <p class="prose">Reports cover daily, weekly and monthly views &mdash; available cash, remaining category budgets, upcoming fixed expenses and current spending rate. The AI layer identifies patterns, flags unusual expenditure, suggests budget changes and summarises. <strong>It does not move or invest money.</strong></p>
+        <p class="prose">This was largely a product-design and project-report concept. There is no banking integration.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2 class="h2">Competitions</h2>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Result</th><th>Event</th><th>Project</th></tr></thead>
+      <tbody>
+        <tr><td><b>2nd place</b></td><td>SS12 Code for a Cause, CSUN &middot; 2025</td><td><b>HabbitDoc</b> &mdash; a weekend hackathon project addressing habit formation for people with ADHD. Traditional productivity tools can feel punitive; HabbitDoc added an immediate reward loop where milestones unlock AR character rewards. Team project, mentored by Arian Dehghani.</td></tr>
+        <tr><td>Selected</td><td>CSUN AI Jam</td><td>A campus-engagement concept: ranking campus events by student interest, matching students with overlapping interests, and mood-aware activity suggestions. The design principle was to insert AI into workflows students already use rather than asking them to adopt another isolated application.</td></tr>
+        <tr><td>Presenter</td><td>CSUN Senior Design</td><td>Presented senior design work in a formal academic setting &mdash; architecture, implementation decisions, technical tradeoffs and outcomes.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2 class="h2">Research &amp; communication</h2>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Subject</th><th>What it examined</th></tr></thead>
+      <tbody>
+        <tr><td>Gaming &amp; language</td><td>Firsthand observation of gaming-community language &mdash; slang, abbreviations, simplified communication &mdash; and how gaming environments shape the way people talk, supported by academic sources in MLA format.</td></tr>
+        <tr><td>Voyager Golden Record</td><td>Communicating with unknown intelligence: the assumptions built into the Golden Record, semiotics, pragmatics, language universality, and what it means to communicate without shared culture or language.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="section wrap nextup nextup--workshop">
+  <a class="nextup__link" href="workshop.html">
+    <span>
+      <span class="nextup__eyebrow">Next</span>
+      <span class="nextup__title">Workshop</span>
+      <span class="nextup__desc">Cameras, water-damaged phones and computers &mdash; the repair bench, with the diagnosis written down.</span>
+    </span>
+    <span class="nextup__go" aria-hidden="true">&rarr;</span>
+  </a>
+</section>
+</main>
+<footer class="colophon">
+  <div class="wrap">
+    <div class="colophon__grid">
+      <div>
+        <h4>Sean Raj Madanu</h4>
+        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Turning noisy input into reliable state, then building systems that act on it. Los Angeles.</p>
+        <p class="mono dim" data-clock>Los Angeles, California</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="work.html">Work &mdash; five case studies</a></li>
+          <li><a href="lab.html">Lab &mdash; experiments</a></li>
+          <li><a href="workshop.html">Workshop &mdash; repair log</a></li>
+          <li><a href="trails.html">Trails &amp; travel</a></li>
+          <li><a href="index.html#about">About &amp; skills</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:Seanrajm@gmail.com">Seanrajm@gmail.com</a></li>
+          <li><a href="https://github.com/seanrmadanu" rel="me noopener">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/seanrajmadanu/" rel="me noopener">LinkedIn</a></li>
+          <li><a href="assets/Sean-Raj-Madanu-Resume.pdf" download>Download r&eacute;sum&eacute; (PDF)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon__note">
+      <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
+      <span>Every technical claim on this site is labelled built, designed or known issue.</span>
+    </div>
+  </div>
+</footer>
+<a class="orb" href="contact.html" aria-label="Go to the contact page"><span class="orb__label">Contact</span></a>
+<script src="assets/js/site.js?v=1788017796"></script>
+</body>
+</html>
