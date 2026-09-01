@@ -4,16 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab — Sean Raj Madanu</title>
-<meta name="description" content="Experiments and prototypes: Sprite Vault, the smart glove that became the Air Mouse, scooter controller reverse engineering, AutoCal, a personal AI assistant and a budgeting concept.">
+<meta name="description" content="Experiments and prototypes: Sprite Vault, the smart glove that became the Air Mouse, BLDC drivetrain reverse engineering, AutoCal, a personal AI assistant and a budgeting concept.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Lab — Sean Raj Madanu">
-<meta property="og:description" content="Experiments and prototypes: Sprite Vault, the smart glove that became the Air Mouse, scooter controller reverse engineering, AutoCal, a personal AI assistant and a budgeting concept.">
+<meta property="og:description" content="Experiments and prototypes: Sprite Vault, the smart glove that became the Air Mouse, BLDC drivetrain reverse engineering, AutoCal, a personal AI assistant and a budgeting concept.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231B1A17'/><text x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23F5F2EC' text-anchor='middle'>S</text></svg>">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=1788306293">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=1788306293">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicons/favicon-16x16.png?v=1788306293">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicons/favicon-48x48.png?v=1788306293">
+<link rel="apple-touch-icon" href="assets/img/favicons/favicon-180x180.png?v=1788306293">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=1788019785">
+<link rel="stylesheet" href="assets/css/site.css?v=1788229699">
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body data-page="lab">
@@ -21,7 +26,7 @@
 <header class="masthead">
   <div class="wrap masthead__inner">
     <a class="wordmark" href="index.html">
-      <span class="initials">SRM</span><span>Sean Raj Madanu</span>
+      <span>Sean Raj Madanu</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
       <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
@@ -44,7 +49,7 @@
 
 <section class="pagehead wrap">
   <p class="eyebrow">Lab</p>
-  <h1 class="display">Experiments, prototypes and dead ends</h1>
+  <h1 class="display">Experiments, prototypes</h1>
   <p class="lede">Projects that are not among the main five but show the same habit: pick something awkward, build enough to find out where it breaks, and keep the lesson.</p>
   <div class="legend">
   <span><span class="status status--built">Implemented</span> <span class="t">Code, screenshots or debugging history exist.</span></span>
@@ -112,7 +117,7 @@
 
     <div class="labrow reveal" id="scooter">
       <div>
-        <h3>Scooter Controller Reverse Engineering</h3>
+        <h3>BLDC Drivetrain Controller Reverse Engineering</h3>
         <p class="mono dim">Embedded systems</p>
         <div class="workrow__tags" style="margin-top:.7rem;">
           <span class="tag">BLDC</span><span class="tag">SWD</span><span class="tag">PCB</span>
@@ -120,22 +125,23 @@
         <p class="statusline" style="margin-top:.8rem;"><span class="status status--issue">Known issue</span></p>
       </div>
       <div>
-        <p class="prose">A donor Maxshot motor running on Gotrax electronics. The scooter moved, but nothing agreed with anything else.</p>
+        <p class="prose">A donor brushless motor integrated with a mismatched light-electric-vehicle controller. The drivetrain operated, but its telemetry, commutation behaviour, and mechanical constraints were incompatible.</p>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Symptom</th><th>Investigation</th></tr></thead>
             <tbody>
-              <tr><td>Wrong speed</td><td>The dashboard read about 15.5 mph while comparison against another scooter suggested roughly 8&ndash;9 mph. A controller producing a number is not the same as that number being true.</td></tr>
-              <tr><td>Motor growl under acceleration</td><td>Examined controller and motor compatibility, Hall sensor wiring, phase-wire relationships, unused thin sensor wires on the donor motor, and commutation behaviour.</td></tr>
-              <tr><td>Controller does not fit</td><td>The donor controller was too large for the original housing, leading to a 3D-printed enclosure design.</td></tr>
+              <tr><td>Inaccurate velocity telemetry</td><td>The dashboard reported approximately 15.5 mph, while comparison testing indicated an actual speed closer to 8&ndash;9 mph. Investigated motor-controller calibration, Hall-sensor feedback, wheel-speed interpretation, and mismatched drivetrain parameters.</td></tr>
+              <tr><td>Unstable motor commutation</td><td>Examined motor-controller compatibility, Hall-sensor wiring, phase-wire relationships, unused sensor connections, and electrical commutation behaviour under acceleration.</td></tr>
+              <tr><td>Mechanical integration conflict</td><td>The replacement controller exceeded the dimensions of the original electronics enclosure, prompting the design of a custom 3D-printed housing and mounting strategy.</td></tr>
             </tbody>
           </table>
         </div>
-        <h4 class="h3" style="font-size:1.1rem;margin-top:1.2rem;">Getting at the firmware</h4>
-        <p class="prose">The controller board uses an <strong>LKS32MC088C6T8</strong> microcontroller, with pads labelled <code>5V</code>, <code>CLK</code>, <code>GND</code> and <code>DIO</code>. Board analysis mapped CLK/SWCLK to approximately pin 47 and DIO/SWDIO to approximately pin 48, with reset and supply lines also traced. Multimeter continuity testing around those lines was part of establishing a single question: <strong>can this controller's firmware actually be read or flashed?</strong></p>
-        <p class="statusline"><span class="status status--designed">Designed</span></p>
-        <p class="prose">Rather than fitting a second physical dashboard, the plan is to use a phone as display and control surface &mdash; speed, controller settings, mode, diagnostics, battery information and parameter changes &mdash; which would turn a hardware repair into a genuine embedded and mobile systems project.</p>
-        <p class="prose">A note on scope: once enough components need replacing, buying a better scooter becomes the rational choice. That opportunity-cost conclusion is part of the engineering, not a failure of it.</p>
+        <h4 class="h3" style="font-size:1.1rem;margin-top:1.2rem;">Firmware interface investigation</h4>
+        <p class="prose">The motor-control board uses an <strong>LKS32MC088C6T8</strong> microcontroller and exposes test pads labelled <code>5V</code>, <code>CLK</code>, <code>GND</code> and <code>DIO</code>. Continuity testing traced CLK/SWCLK to approximately pin 47 and DIO/SWDIO to approximately pin 48, alongside the associated supply and reset paths.</p>
+        <p class="prose">The next objective is to determine whether the controller exposes a usable Serial Wire Debug interface and whether its firmware can be safely identified, extracted, analysed, or reflashed.</p>
+        <p class="statusline"><span class="status status--designed">System concept</span></p>
+        <p class="prose">A mobile telemetry and configuration interface is planned to replace the dedicated hardware dashboard. The phone-based system would provide live speed, battery status, operating modes, controller parameters, diagnostics, and fault reporting &mdash; expanding the work into a combined embedded, mechanical, and mobile-systems platform.</p>
+        <p class="prose">The project also established a practical boundary between continued modification and complete platform replacement. Recognising when further development cost exceeds the value of the underlying hardware is an engineering decision &mdash; not a project failure.</p>
       </div>
     </div>
 
@@ -261,6 +267,6 @@
   </div>
 </footer>
 <a class="orb" href="contact.html" aria-label="Go to the contact page"><span class="orb__label">Contact</span></a>
-<script src="assets/js/site.js?v=1788019785"></script>
+<script src="assets/js/site.js?v=1788229699"></script>
 </body>
 </html>

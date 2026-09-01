@@ -147,18 +147,22 @@ main { overflow-x: clip; }
 }
 .wordmark {
   font-family: var(--serif);
-  font-size: 1.14rem; letter-spacing: -.01em;
+  font-size: 1.3rem; font-weight: 500; letter-spacing: -.015em;
   color: var(--ink); text-decoration: none;
   white-space: nowrap;
   display: inline-flex; align-items: baseline; gap: .55rem;
 }
-.wordmark .initials {
-  font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
-  color: var(--accent);
-  border: 1px solid currentColor; border-radius: 2px;
-  padding: .18rem .3rem .12rem; line-height: 1;
-  transform: translateY(-1px);
+/* The name is the only mark the site has, so it carries a rule of its own.
+   Drawn on the span rather than the link so it measures the text, and kept
+   at 2px so it never reads as the 1px underline the nav uses for the
+   current page. */
+.wordmark > span { position: relative; padding-bottom: 4px; }
+.wordmark > span::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 2px; border-radius: 1px; background: var(--accent);
+  transition: background-color .22s var(--step);
 }
+.wordmark:hover > span::after { background: var(--ink); }
 
 .nav { margin-left: auto; display: flex; align-items: center; gap: clamp(.9rem, 2.2vw, 1.9rem); }
 .nav a {
@@ -939,16 +943,22 @@ body[data-page="workshop"]          { --accent: #8A6B32; --accent-ink: #765A28; 
 body[data-page="trails"]            { --accent: #4F7C34; --accent-ink: #42692B; }
 body[data-page^="project-"]         { --accent: #1A638F; --accent-ink: #12557E; }
 
-:root[data-theme="dark"] body[data-page="work"],
-html:not([data-theme="light"]) body[data-page="work"]      { --accent: #7CBAE8; --accent-ink: #95C8EE; }
-:root[data-theme="dark"] body[data-page="lab"],
-html:not([data-theme="light"]) body[data-page="lab"]       { --accent: #AC9BE0; --accent-ink: #BCADE8; }
-:root[data-theme="dark"] body[data-page="workshop"],
-html:not([data-theme="light"]) body[data-page="workshop"]  { --accent: #D8B36A; --accent-ink: #E3C283; }
-:root[data-theme="dark"] body[data-page="trails"],
-html:not([data-theme="light"]) body[data-page="trails"]    { --accent: #93C173; --accent-ink: #A6CE8A; }
-:root[data-theme="dark"] body[data-page^="project-"],
-html:not([data-theme="light"]) body[data-page^="project-"] { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
+:root[data-theme="dark"] body[data-page="work"]      { --accent: #7CBAE8; --accent-ink: #95C8EE; }
+:root[data-theme="dark"] body[data-page="lab"]       { --accent: #AC9BE0; --accent-ink: #BCADE8; }
+:root[data-theme="dark"] body[data-page="workshop"]  { --accent: #D8B36A; --accent-ink: #E3C283; }
+:root[data-theme="dark"] body[data-page="trails"]    { --accent: #93C173; --accent-ink: #A6CE8A; }
+:root[data-theme="dark"] body[data-page^="project-"] { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
+
+/* The untouched-toggle case has to stay inside the media query: without it
+   these matched any page with no data-theme at all, so a light-mode visitor
+   who had never used the toggle got the dark accents on cream paper. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body[data-page="work"]      { --accent: #7CBAE8; --accent-ink: #95C8EE; }
+  html:not([data-theme="light"]) body[data-page="lab"]       { --accent: #AC9BE0; --accent-ink: #BCADE8; }
+  html:not([data-theme="light"]) body[data-page="workshop"]  { --accent: #D8B36A; --accent-ink: #E3C283; }
+  html:not([data-theme="light"]) body[data-page="trails"]    { --accent: #93C173; --accent-ink: #A6CE8A; }
+  html:not([data-theme="light"]) body[data-page^="project-"] { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
+}
 
 /* a wash of that accent at the head of the page, fading out into paper */
 .pagehead { position: relative; isolation: isolate; }
@@ -1022,10 +1032,15 @@ html:not([data-theme="light"]) body[data-page^="project-"] { --accent: #6FAEDC; 
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 42%, transparent),
               0 10px 34px -22px rgba(6, 20, 36, .55);
 }
-:root[data-theme="dark"] .masthead,
-html:not([data-theme="light"]) .masthead {
+:root[data-theme="dark"] .masthead {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14),
               0 10px 34px -22px rgba(0,0,0,.7);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .masthead {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14),
+                0 10px 34px -22px rgba(0,0,0,.7);
+  }
 }
 /* On the welcome screen the bar is clear — the artwork should arrive
    uninterrupted. The glass fades in as soon as the page starts moving. */
@@ -1212,18 +1227,21 @@ body[data-page="index"] .masthead.masthead--glass {
 
 :root[data-theme="dark"] .nextup--about,
 :root[data-theme="dark"] .nextup--contact,
-:root[data-theme="dark"] .nextup--project,
-html:not([data-theme="light"]) .nextup--about,
-html:not([data-theme="light"]) .nextup--contact,
-html:not([data-theme="light"]) .nextup--project { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
-:root[data-theme="dark"] .nextup--work,
-html:not([data-theme="light"]) .nextup--work     { --accent: #7CBAE8; --accent-ink: #95C8EE; }
-:root[data-theme="dark"] .nextup--lab,
-html:not([data-theme="light"]) .nextup--lab      { --accent: #AC9BE0; --accent-ink: #BCADE8; }
-:root[data-theme="dark"] .nextup--workshop,
-html:not([data-theme="light"]) .nextup--workshop { --accent: #D8B36A; --accent-ink: #E3C283; }
-:root[data-theme="dark"] .nextup--trails,
-html:not([data-theme="light"]) .nextup--trails   { --accent: #93C173; --accent-ink: #A6CE8A; }
+:root[data-theme="dark"] .nextup--project  { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
+:root[data-theme="dark"] .nextup--work     { --accent: #7CBAE8; --accent-ink: #95C8EE; }
+:root[data-theme="dark"] .nextup--lab      { --accent: #AC9BE0; --accent-ink: #BCADE8; }
+:root[data-theme="dark"] .nextup--workshop { --accent: #D8B36A; --accent-ink: #E3C283; }
+:root[data-theme="dark"] .nextup--trails   { --accent: #93C173; --accent-ink: #A6CE8A; }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .nextup--about,
+  html:not([data-theme="light"]) .nextup--contact,
+  html:not([data-theme="light"]) .nextup--project  { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
+  html:not([data-theme="light"]) .nextup--work     { --accent: #7CBAE8; --accent-ink: #95C8EE; }
+  html:not([data-theme="light"]) .nextup--lab      { --accent: #AC9BE0; --accent-ink: #BCADE8; }
+  html:not([data-theme="light"]) .nextup--workshop { --accent: #D8B36A; --accent-ink: #E3C283; }
+  html:not([data-theme="light"]) .nextup--trails   { --accent: #93C173; --accent-ink: #A6CE8A; }
+}
 
 /* ============================================================
    Where I create value
@@ -1315,12 +1333,21 @@ html:not([data-theme="light"]) .nextup--trails   { --accent: #93C173; --accent-i
 :root.from-workshop { --accent: #8A6B32; --accent-ink: #765A28; }
 :root.from-trails   { --accent: #4F7C34; --accent-ink: #42692B; }
 
-:root[data-theme="dark"].from-about,   html:not([data-theme="light"]).from-about,
-:root[data-theme="dark"].from-project, html:not([data-theme="light"]).from-project  { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
-:root[data-theme="dark"].from-work,    html:not([data-theme="light"]).from-work     { --accent: #7CBAE8; --accent-ink: #95C8EE; }
-:root[data-theme="dark"].from-lab,     html:not([data-theme="light"]).from-lab      { --accent: #AC9BE0; --accent-ink: #BCADE8; }
-:root[data-theme="dark"].from-workshop,html:not([data-theme="light"]).from-workshop { --accent: #D8B36A; --accent-ink: #E3C283; }
-:root[data-theme="dark"].from-trails,  html:not([data-theme="light"]).from-trails   { --accent: #93C173; --accent-ink: #A6CE8A; }
+:root[data-theme="dark"].from-about,
+:root[data-theme="dark"].from-project  { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
+:root[data-theme="dark"].from-work     { --accent: #7CBAE8; --accent-ink: #95C8EE; }
+:root[data-theme="dark"].from-lab      { --accent: #AC9BE0; --accent-ink: #BCADE8; }
+:root[data-theme="dark"].from-workshop { --accent: #D8B36A; --accent-ink: #E3C283; }
+:root[data-theme="dark"].from-trails   { --accent: #93C173; --accent-ink: #A6CE8A; }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]).from-about,
+  html:not([data-theme="light"]).from-project  { --accent: #6FAEDC; --accent-ink: #8CC2EA; }
+  html:not([data-theme="light"]).from-work     { --accent: #7CBAE8; --accent-ink: #95C8EE; }
+  html:not([data-theme="light"]).from-lab      { --accent: #AC9BE0; --accent-ink: #BCADE8; }
+  html:not([data-theme="light"]).from-workshop { --accent: #D8B36A; --accent-ink: #E3C283; }
+  html:not([data-theme="light"]).from-trails   { --accent: #93C173; --accent-ink: #A6CE8A; }
+}
 
 /* ============================================================
    Résumé control
