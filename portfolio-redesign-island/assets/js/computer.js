@@ -540,7 +540,12 @@
     b.type = 'button';
     b.setAttribute('aria-label', bare(a.name));
     b.setAttribute('data-home-id', id);
-    b.addEventListener('click', function () { phoneOpen(id); });
+    b.addEventListener('click', function () {
+      // the app grows out of its icon, as on iOS
+      var s = phoneApp.parentNode.getBoundingClientRect(), r = b.querySelector('.os-tile').getBoundingClientRect();
+      phoneApp.style.transformOrigin = (r.left + r.width / 2 - s.left) + 'px ' + (r.top + r.height / 2 - s.top) + 'px';
+      phoneOpen(id);
+    });
     return b;
   }
   var widget = el('div', 'phone__widget', '<span class="tag" data-w-day></span><b class="num" data-w-time></b>' +
@@ -577,13 +582,17 @@
     var pbody = phoneApp.querySelector('.phone__body');
     if (a.proto) {
       // a full interactive prototype (Tender, from Claude Design) runs in its own frame
+      // a real app on the phone: full screen, no web-style back bar; the home bar goes home
       phoneApp.classList.add('is-proto');
+      phoneApp.parentNode.classList.add('is-dark-app');
       pbody.innerHTML = '<iframe class="phone__proto" src="' + esc(a.proto) + '" title="' + esc(bare(a.name)) + ' prototype"></iframe>';
     } else {
       phoneApp.classList.remove('is-proto');
+      phoneApp.parentNode.classList.remove('is-dark-app');
       entry.ctl = fill(pbody, a, 'ios', nav);
     }
-    backBtn.focus({ preventScroll: true });
+    if (a.proto) phoneApp.querySelector('.phone__proto').focus({ preventScroll: true });
+    else backBtn.focus({ preventScroll: true });
     fire('open', id);
   }
   function phoneBack() {
@@ -599,6 +608,7 @@
     stack = [];
     phoneApp.hidden = true;
     phoneApp.innerHTML = '';
+    phoneApp.parentNode.classList.remove('is-dark-app');
     fire('close', null);
   }
   phoneApp.addEventListener('click', function (e) { if (e.target.closest('[data-phone-back]')) phoneBack(); });

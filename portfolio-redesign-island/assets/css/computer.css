@@ -270,28 +270,64 @@ body.os-page{
 .osm ul{margin:0;padding-left:1.1rem;color:var(--ink-body);font-size:14px;line-height:1.7}
 
 /* ---------- the iPhone ---------- */
-.phone{display:grid;place-items:center;padding:18px;
+/* ---------- the iPhone: iPhone 17 Pro, drawn in points ----------
+   Screen 402 × 874 (corner 62), chassis 444 × 916 (21 bezel, corner 83),
+   Dynamic Island 126 × 37 at 11 from the top, status bar 54, safe areas
+   62 top / 34 bottom, home indicator 139 × 5 at 8 from the bottom.
+   --u is one point; the whole phone scales to fit the window. */
+.phone{display:grid;place-items:center;container-type:size;
   background-color:var(--paper);
   background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);
   background-size:24px 24px}
+.phone__device{
+  --u:min(calc((100cqh - 40px) / 916),calc((100cqw - 40px) / 444),1px);
+  position:relative;width:calc(444 * var(--u));height:calc(916 * var(--u));flex:none;
+  border-radius:calc(83 * var(--u));
+  /* the titanium band: lit along the top edge, darker toward the bottom */
+  background:linear-gradient(160deg,#cfd1d4 0%,#8e9196 18%,#55585d 46%,#7d8085 74%,#bfc1c5 100%);
+  box-shadow:0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-24 * var(--u)) rgba(0,0,0,.55),0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.18);
+}
+/* the black glass bezel inside the band */
+.phone__device::before{content:"";position:absolute;inset:calc(3 * var(--u));border-radius:calc(80 * var(--u));
+  background:#060607;box-shadow:inset 0 0 0 calc(1 * var(--u)) rgba(255,255,255,.08)}
+/* side hardware: Action button and volume on the left; power and Camera Control on the right */
+.phone__hw{position:absolute;width:calc(3.5 * var(--u));border-radius:calc(2 * var(--u));
+  background:linear-gradient(90deg,#6d7075,#c4c6ca 55%,#7c7f84)}
+.phone__hw--action{left:calc(-2.5 * var(--u));top:calc(176 * var(--u));height:calc(34 * var(--u))}
+.phone__hw--volup{left:calc(-2.5 * var(--u));top:calc(242 * var(--u));height:calc(62 * var(--u))}
+.phone__hw--voldown{left:calc(-2.5 * var(--u));top:calc(318 * var(--u));height:calc(62 * var(--u))}
+.phone__hw--power{right:calc(-2.5 * var(--u));top:calc(262 * var(--u));height:calc(100 * var(--u));background:linear-gradient(270deg,#6d7075,#c4c6ca 55%,#7c7f84)}
+/* Camera Control sits flush: a sapphire cutout, not a raised key */
+.phone__hw--camera{right:0;top:calc(560 * var(--u));height:calc(58 * var(--u));width:calc(2 * var(--u));border-radius:calc(1 * var(--u));
+  background:linear-gradient(180deg,#2a2c30,#4a4d52 50%,#2a2c30);box-shadow:inset 0 0 0 calc(.5 * var(--u)) rgba(255,255,255,.25)}
 .phone__screen{
-  position:relative;height:min(calc(100% - 24px),860px);aspect-ratio:9 / 19.3;max-width:100%;
-  border-radius:50px;overflow:hidden;display:flex;flex-direction:column;
+  position:absolute;left:calc(21 * var(--u));top:calc(21 * var(--u));width:calc(402 * var(--u));height:calc(874 * var(--u));
+  border-radius:calc(62 * var(--u));overflow:hidden;display:flex;flex-direction:column;isolation:isolate;
   background-color:var(--paper);
   background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);
   background-size:24px 24px;
-  box-shadow:0 0 0 11px #0B0B0C,0 0 0 12px var(--edge),0 40px 70px -30px rgba(0,0,0,.6);
 }
+/* status bar: 54 tall; the time and the icons sit centred on the Dynamic Island's line, one in each ear */
 .phone__status{
-  position:relative;z-index:30;height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;
-  padding:8px 30px 0 34px;font-size:14px;font-weight:600;color:var(--ink);
+  position:relative;z-index:30;height:calc(54 * var(--u));flex:none;display:grid;
+  grid-template-columns:minmax(0,1fr) calc(126 * var(--u)) minmax(0,1fr);align-items:start;
+  color:var(--ink);pointer-events:none;
 }
-.phone__island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:104px;height:31px;border-radius:16px;background:#000}
-.phone__sig{display:flex;align-items:flex-end;gap:2px;height:11px}
-.phone__sig i{width:3px;background:var(--ink)}
-.phone__sig i:nth-child(1){height:4px}.phone__sig i:nth-child(2){height:6px}
-.phone__sig i:nth-child(3){height:8px}.phone__sig i:nth-child(4){height:11px}
-.phone__home{flex:1;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:20px 8px;padding:20px 16px}
+.phone__status > *{height:calc(37 * var(--u));margin-top:calc(11 * var(--u));display:flex;align-items:center;justify-content:center}
+.phone__time{font:600 calc(17 * var(--u))/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:calc(-.4 * var(--u));padding-left:calc(6 * var(--u))}
+.phone__island{border-radius:calc(18.5 * var(--u));background:#000}
+.phone__sys{gap:calc(6 * var(--u));padding-right:calc(4 * var(--u))}
+.phone__sig{display:flex;align-items:flex-end;gap:calc(1.5 * var(--u));height:calc(11 * var(--u))}
+.phone__sig i{width:calc(3 * var(--u));border-radius:calc(1 * var(--u));background:currentColor}
+.phone__sig i:nth-child(1){height:calc(4 * var(--u))}.phone__sig i:nth-child(2){height:calc(6.3 * var(--u))}
+.phone__sig i:nth-child(3){height:calc(8.6 * var(--u))}.phone__sig i:nth-child(4){height:calc(11 * var(--u))}
+.phone__wifi{width:calc(16 * var(--u));height:calc(12 * var(--u))}
+.phone__bat{position:relative;display:block;width:calc(25 * var(--u));height:calc(12 * var(--u));border-radius:calc(3.8 * var(--u));
+  box-shadow:inset 0 0 0 calc(1 * var(--u)) color-mix(in srgb,currentColor 40%,transparent);margin-right:calc(2 * var(--u))}
+.phone__bat::after{content:"";position:absolute;right:calc(-2.5 * var(--u));top:calc(4 * var(--u));width:calc(1.5 * var(--u));height:calc(4 * var(--u));
+  border-radius:0 calc(1 * var(--u)) calc(1 * var(--u)) 0;background:color-mix(in srgb,currentColor 40%,transparent)}
+.phone__bat i{position:absolute;left:calc(2 * var(--u));top:calc(2 * var(--u));bottom:calc(2 * var(--u));width:calc(16 * var(--u));border-radius:calc(2 * var(--u));background:currentColor}
+.phone__home{flex:1;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:20px 8px;padding:calc(8 * var(--u)) 16px calc(34 * var(--u))}
 .phone__widget{
   grid-column:1 / -1;display:grid;gap:4px;padding:16px 18px;margin-bottom:4px;
   background:var(--panel);border:1px solid var(--edge-soft);border-radius:22px;
@@ -307,20 +343,27 @@ body.os-page{
 .osh:focus-visible .os-tile{background:var(--accent)}
 .phone__app{
   position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--panel);
-  padding-top:52px;animation:ph-in .26s var(--os-ease);
+  padding-top:calc(62 * var(--u));animation:ph-in .26s var(--os-ease);
 }
 .phone__app[hidden]{display:none}
 @keyframes ph-in{from{opacity:.4;transform:scale(.92)}to{opacity:1;transform:none}}
 .phone__nav{position:relative;display:flex;align-items:center;height:42px;flex:none;padding:0 14px;border-bottom:1px solid var(--edge-soft)}
 .phone__nav button{font-size:14px;color:var(--accent)!important;padding:6px 2px!important;position:relative;z-index:1}
 .phone__nav b{position:absolute;left:0;right:0;text-align:center;font-size:14px;pointer-events:none}
-.phone__body{flex:1;overflow:auto;padding:18px 16px 40px;position:relative}
+.phone__body{flex:1;overflow:auto;padding:18px 16px calc(34 * var(--u) + 12px);position:relative}
+.phone__app.is-proto{padding-top:calc(45.5 * var(--u));background:#13251F;animation:ph-launch .42s cubic-bezier(.2,.9,.25,1.05)}
+.phone__app.is-proto .phone__nav{display:none}
 .phone__app.is-proto .phone__body{padding:0;overflow:hidden;background:#13251F}
+@keyframes ph-launch{from{opacity:0;transform:scale(.16);border-radius:calc(40 * var(--u))}60%{opacity:1}to{opacity:1;transform:none;border-radius:calc(62 * var(--u))}}
+/* a dark app is open: the status bar and home bar turn white over it */
+.phone__screen.is-dark-app .phone__status{color:#fff}
+.phone__screen.is-dark-app .phone__bar{background:#fff!important;opacity:.75}
 .phone__proto{display:block;width:100%;height:100%;border:0}
 .phone__body .osa__name{font-size:19px}
 .phone__body .osa__head .os-tile{width:50px;height:50px}
-.phone__bar{position:absolute!important;z-index:40;left:50%;bottom:8px;transform:translateX(-50%);width:128px;height:5px!important;border-radius:3px;background:var(--ink)!important;opacity:.55}
-.phone__bar:hover{opacity:.9}
+.phone__bar{position:absolute!important;z-index:40;left:50%;bottom:calc(8 * var(--u));transform:translateX(-50%);width:calc(139 * var(--u));height:calc(5 * var(--u))!important;min-height:0!important;padding:0!important;border-radius:calc(2.5 * var(--u));background:var(--ink)!important;opacity:.85}
+.phone__bar::before{content:"";position:absolute;inset:-10px -6px}
+.phone__bar:hover{opacity:1}
 
 /* ---------- dialogs: shut down ---------- */
 .osdlg{position:fixed;inset:var(--mb) 0 0 0;z-index:9800;display:grid;place-items:center;
@@ -388,9 +431,11 @@ body.os-page{
   .osf__s,.osf__cols span:nth-child(3){display:none}
   /* on a phone the phone is the screen: no bezel */
   .phone{padding:0}
-  .phone__screen{height:100%;width:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
+  .phone__device{--u:1px;width:100%;height:100%;border-radius:0;background:none;box-shadow:none}
+  .phone__device::before,.phone__hw{display:none}
+  .phone__screen{inset:0;width:100%;height:100%;border-radius:0}
   .phone__status{display:none}
-  .phone__app{padding-top:0}
+  .phone__app,.phone__app.is-proto{padding-top:0}
   .phone__home{padding-top:18px}
 }
 @media (prefers-reduced-motion:reduce){

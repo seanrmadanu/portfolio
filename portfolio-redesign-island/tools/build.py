@@ -1520,11 +1520,14 @@ def os_page():
       <nav class="mac__dock" aria-label="Dock" data-dock></nav>
     </div>
     <div class="phone" data-screen="ios" hidden>
+      <div class="phone__device">
+      <span class="phone__hw phone__hw--action" aria-hidden="true"></span><span class="phone__hw phone__hw--volup" aria-hidden="true"></span><span class="phone__hw phone__hw--voldown" aria-hidden="true"></span><span class="phone__hw phone__hw--power" aria-hidden="true"></span><span class="phone__hw phone__hw--camera" aria-hidden="true"></span>
       <div class="phone__screen">
-        <div class="phone__status"><span class="num" data-os-clock-short></span><span class="phone__island" aria-hidden="true"></span><span class="phone__sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+        <div class="phone__status"><span class="phone__time num" data-os-clock-short></span><span class="phone__island" aria-hidden="true"></span><span class="phone__sys" aria-hidden="true"><span class="phone__sig"><i></i><i></i><i></i><i></i></span><svg class="phone__wifi" viewBox="0 0 16 12"><path d="M1.4 4.6a9.4 9.4 0 0 1 13.2 0M3.9 7.1a5.8 5.8 0 0 1 8.2 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="8" cy="10.1" r="1.6" fill="currentColor"/></svg><span class="phone__bat"><i></i></span></span></div>
         <div class="phone__home" data-home></div>
         <div class="phone__app" data-phone-app hidden></div>
         <button class="phone__bar" type="button" aria-label="Home" data-phone-homebar></button>
+      </div>
       </div>
     </div>
   </main>
