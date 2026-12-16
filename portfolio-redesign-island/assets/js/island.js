@@ -1424,7 +1424,7 @@
      ===================================================================== */
   const alerts = { now: null, queue: [], timer: 0, notes: [] };
   const TINT = { timer: '#ff9f0a', ear: '#64d2ff', behind: '#ff453a', bell: '#bf5af2', gauge: '#ffd60a', keys: '#30d158', chat: '#0a84ff',
-    check: '#30d158', warn: '#ffcc4d', lock: '#fff', prompt: '#ff9f0a', island: '#fff', hand: '#64d2ff', wave: '#5e5ce6', cards: '#ff375f', nova: '#5e5ce6', battery: '#30d158' };
+    check: '#fff', warn: '#ffcc4d', lock: '#fff', prompt: '#ff9f0a', island: '#fff', hand: '#64d2ff', wave: '#5e5ce6', cards: '#ff375f', nova: '#5e5ce6', battery: '#30d158' };
   const tintOf = (a) => a.tint || TINT[a.glyph || a.sym] || '#fff';
   const symOf = (a, cls) => '<span class="' + cls + '" style="color:' + tintOf(a) + '">' + sym(a.glyph || a.sym || 'check') + '</span>';
   const noteText = (a) => a.title + (a.sub ? ' · ' + a.sub : '');
@@ -1896,7 +1896,15 @@
     }
     return ctl;
   }
+  // Island's LengthField: − [25 min] +, five minutes a step; type any length in the box.
+  function lengthCtl(id) {
+    const [min, max, unit] = numberSettings[id], v = num(id);
+    const step = (d, s) => '<button type="button" class="ln__b" data-len-step="' + id + '" data-d="' + d + '" aria-label="' + (d < 0 ? 'Less' : 'More') + '">' + s + '</button>';
+    return '<span class="ln">' + step(-5, '−') + '<label class="ln__f"><input type="number" step="any" min="' + min + '" max="' + max + '" value="' + v +
+      '" data-set-number="' + id + '" data-k="' + id + '-len" aria-label="' + esc(SET[id].path.at(-1)) + '"><span>' + esc(unit) + '</span></label>' + step(5, '+') + '</span>';
+  }
   const RS = (id, lab) => row(lab || SET[id].path.at(-1), setCtl(id), 'data-setting="' + id + '"');
+  const RL = (id) => row(SET[id].path.at(-1), lengthCtl(id), 'data-setting="' + id + '"');
   const demoBtn = (what, txt, hi) => pill(txt || 'Show the alert', 'data-demo="' + what + '"', hi);
   const draft = (k, def) => view.draft[k] ?? def;
   const NOTES = {
@@ -1916,8 +1924,7 @@
   };
   function toolHTML(id) {
     const t = TOOL[id], on = isOn(id);
-    let h = '<div class="ip" data-scroll><div class="ip__head"><span class="ip__sym' + (on ? '' : ' is-off') + '">' + sym(t.sym || t.glyph) + '</span>' +
-      '<span class="ip__st" data-live="status-' + id + '">' + esc(status(id)) + '</span>' + sw(on, 'data-sw="' + id + '"', t.name) + '</div>';
+    let h = '<div class="ip" data-scroll>';
     h += toolRows(id, on);
     if (NOTES[id]) h += '<p class="ip__note">' + esc(NOTES[id]) + '</p>';
     return h + '</div>';
@@ -1960,7 +1967,7 @@
         return pickerHTML() +
           row('Pomodoro', pill(timer.kind === 'pomo' ? 'Restart' : 'Start', 'data-t="pomo"') + (timer.kind === 'pomo' ? pill('Skip', 'data-t="skip"') : '') +
             (timer.kind === 'pomo' ? '<span class="sr__v" data-live="timerlabel">' + esc(timer.label()) + '</span>' : '')) +
-          RS('timer.focus') + RS('timer.shortBreak') + RS('timer.longBreak') + RS('timer.rounds') + RS('timer.autoContinue') + RS('timer.breakReminders', 'Break reminders') + RS('timer.sound');
+          RL('timer.focus') + RL('timer.shortBreak') + RL('timer.longBreak') + RS('timer.rounds') + RS('timer.autoContinue') + RS('timer.breakReminders', 'Break reminders') + RS('timer.sound');
       case 'prompter':
         return '<textarea class="i-area" data-k="script" data-input="script" rows="4" spellcheck="false" aria-label="Script" placeholder="Paste or type your script here">' +
           esc(S.script == null ? SAMPLE_SCRIPT : S.script) + '</textarea><div class="i-row">' +
@@ -2091,8 +2098,8 @@
 
   function pickerHTML() {
     const run = timer.running(), tint = run ? timer.tintKey() : wheels.kind;
-    const wheel = (k, lab, max) => '<div class="tw"><span class="tw__l">' + lab + '</span><div class="tw__w" data-wheel="' + k + '" tabindex="0" role="spinbutton" aria-label="' +
-      lab + '" aria-valuemin="0" aria-valuemax="' + max + '"' + (run ? ' aria-disabled="true"' : '') + '>' + '<span class="tw__n num"></span>'.repeat(7) + '</div></div>';
+    const wheel = (k, lab, max) => '<div class="tw"><div class="tw__w" data-wheel="' + k + '" tabindex="0" role="spinbutton" aria-label="' +
+      lab + '" aria-valuemin="0" aria-valuemax="' + max + '"' + (run ? ' aria-disabled="true"' : '') + '>' + '<span class="tw__n num"></span>'.repeat(7) + '</div><span class="tw__l">' + lab + '</span></div>';
     let btns;
     if (run) {
       btns = (timer.waiting ? pill('Start ' + (timer.waiting === 'focus' ? 'focus' : 'break'), 'data-t="continue"', true)
@@ -2351,6 +2358,12 @@
       return;
     }
     if (b.hasAttribute('data-sw')) { setToolOn(b.getAttribute('data-sw'), !isOn(b.getAttribute('data-sw'))); return; }
+    if (b.hasAttribute('data-len-step')) {
+      const id = b.getAttribute('data-len-step'), d = +b.getAttribute('data-d'), v = num(id);
+      putNumber(id, d > 0 ? Math.floor(v / 5) * 5 + 5 : Math.ceil(v / 5) * 5 - 5);
+      pageKey = ''; afterSet(id);
+      return;
+    }
     if (b.hasAttribute('data-set')) {
       const id = b.getAttribute('data-set'), s = SET[id];
       if (!s) return;

@@ -4,7 +4,7 @@ from urllib.parse import quote
 OUT = sys.argv[1]
 os.makedirs(os.path.join(OUT, "terminal"), exist_ok=True)
 V = "103"
-ISLAND_V = "99"
+ISLAND_V = "100"
 X = "xxxxx"
 def xs(n): return " ".join([X]*n)
 
