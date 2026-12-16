@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owl — impact frame preview</title>
+<style>
+  :root{ --paper:#09090A; --ink:#F4F4F0; --dim:#82827C; --edge:rgba(244,244,240,.22); --accent:#6D83FF; }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font:500 12px/1.5 "IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+       display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 16px 48px}
+  h1{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:500}
+  .stage{width:min(460px,92vw);border:1px solid var(--edge)}
+  .stage.bust{width:min(300px,70vw)}
+  .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+  button{font:inherit;background:transparent;color:var(--ink);border:1px solid var(--edge);
+         padding:7px 13px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase}
+  button:hover{border-color:var(--ink)}
+  button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  button.hit{border-color:var(--accent);color:var(--accent)}
+  button.hit:hover{background:var(--accent);color:var(--paper)}
+  label{display:flex;align-items:center;gap:8px;color:var(--dim);letter-spacing:.06em}
+  input[type=range]{width:130px;accent-color:var(--accent)}
+  .meta{color:var(--dim);letter-spacing:.08em;text-align:center;max-width:560px;line-height:1.7}
+  kbd{border:1px solid var(--edge);padding:1px 5px;color:var(--ink)}
+</style>
+</head>
+<body>
+  <h1>Owl · impact frame preview</h1>
+  <div class="stage" id="stage"></div>
+
+  <div class="row" id="states"></div>
+  <div class="row">
+    <button class="hit" id="burst">Burst ⚡</button>
+    <button id="blink">Blink</button>
+    <button id="say">Say 3s</button>
+    <button id="invert">Invert</button>
+    <button id="view">Bust view</button>
+  </div>
+  <div class="row">
+    <label>fps <input type="range" id="fps" min="4" max="24" value="12"><b id="fpsv">12</b></label>
+    <label>look <input type="range" id="look" min="-100" max="100" value="0"></label>
+  </div>
+  <p class="meta">Move the mouse over the stage and the owl turns to look · click it to burst · <kbd>space</kbd> burst · <kbd>b</kbd> blink</p>
+
+<script src="../assets/js/owl.js?v=2"></script>
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var owl = Owl.mount(stage, { state:'idle' });
+  var inverted = false;
+
+  var sb = document.getElementById('states');
+  Owl.states.forEach(function(s){
+    var b = document.createElement('button');
+    b.textContent = s; b.dataset.s = s;
+    b.setAttribute('aria-pressed', s === 'idle');
+    b.onclick = function(){
+      owl.setState(s);
+      [].forEach.call(sb.children, function(c){ c.setAttribute('aria-pressed', c.dataset.s === s); });
+    };
+    sb.appendChild(b);
+  });
+
+  document.getElementById('burst').onclick = function(){ owl.burst(); };
+  document.getElementById('blink').onclick = function(){ owl.blink(); };
+  document.getElementById('say').onclick   = function(){ owl.say(3000); };
+  document.getElementById('invert').onclick = function(){
+    inverted = !inverted;
+    owl.colors(inverted ? '#0C0C0D' : '#F4F4F0', inverted ? '#EDEDE9' : '#09090A');
+    this.setAttribute('aria-pressed', inverted);
+  };
+
+  var bust = false;
+  document.getElementById('view').onclick = function(){
+    bust = !bust;
+    stage.classList.toggle('bust', bust);
+    owl.setView(bust ? 'bust' : 'full');
+    this.setAttribute('aria-pressed', bust);
+  };
+
+  var fps = document.getElementById('fps'), fpsv = document.getElementById('fpsv');
+  fps.oninput = function(){ owl.baseFps = +this.value; fpsv.textContent = this.value; };
+  document.getElementById('look').oninput = function(){ owl.look(+this.value/100, 0); };
+
+  stage.addEventListener('mousemove', function(e){
+    var r = stage.getBoundingClientRect();
+    owl.look((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+  });
+  stage.addEventListener('click', function(){ owl.burst(); });
+  addEventListener('keydown', function(e){
+    if (e.code === 'Space'){ e.preventDefault(); owl.burst(); }
+    if (e.key === 'b') owl.blink();
+  });
+
+  window.owl = owl;
+})();
+</script>
+</body>
+</html>

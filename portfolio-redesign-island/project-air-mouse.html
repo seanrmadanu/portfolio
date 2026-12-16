@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Mouse — Sean Raj Madanu</title>
+<meta name="description" content="A macOS input utility that maps webcam-tracked hand landmarks to mouse actions and custom shortcuts.">
+<link rel="canonical" href="project-air-mouse.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sean Raj Madanu">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Air Mouse — Sean Raj Madanu">
+<meta property="og:description" content="A macOS input utility that maps webcam-tracked hand landmarks to mouse actions and custom shortcuts.">
+<meta property="og:image" content="assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sean Raj Madanu — software engineer, Los Angeles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Air Mouse — Sean Raj Madanu">
+<meta name="twitter:description" content="A macOS input utility that maps webcam-tracked hand landmarks to mouse actions and custom shortcuts.">
+<meta name="twitter:image" content="assets/img/og.jpg">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=103">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=103">
+<link rel="apple-touch-icon" href="assets/img/favicons/favicon-180x180.png?v=103">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=Jacquard+24&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=103">
+<script>if(location.protocol!=='file:' && !matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('ascii-pending');setTimeout(()=>document.documentElement.classList.remove('ascii-pending'),4000)}</script>
+<script>document.documentElement.classList.replace('no-js','js');try{document.documentElement.dataset.theme=localStorage.getItem('srm-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+</head>
+<body id="top" data-page="project-air-mouse">
+<a class="skip" href="#main">Skip to content</a>
+<div class="paper" aria-hidden="true"></div>
+
+<div class="rail" aria-hidden="true">
+  <div class="rail__txt">SEAN RAJ MADANU / LOS ANGELES / APPLIED AI / COMPUTER VISION / iOS / macOS / PORTFOLIO / SEAN RAJ MADANU / LOS ANGELES / APPLIED AI / COMPUTER VISION / iOS / macOS / PORTFOLIO</div>
+</div>
+
+<div class="hud hud--bl" aria-hidden="true"><span class="hud__dot"></span><b>LOS ANGELES</b> — <time data-clock>00:00:00</time></div>
+<div class="hud hud--br" aria-hidden="true">lat <b>34.03</b> / lon <b>118.44</b><br>scroll <b data-scroll>000</b>%</div>
+
+<header class="masthead">
+  <div class="band band--menu" aria-hidden="true"><video class="band__v" src="assets/img/footer/menu-band.mp4" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
+  <div class="wrap masthead__in">
+    <a class="wordmark" href="index.html">
+      <span class="wordmark__mark" aria-hidden="true"></span>
+      <span class="wordmark__name">Sean Raj Madanu</span>
+      <span class="wordmark__sub">portfolio</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="nav" id="nav" data-open="false" aria-label="Primary">
+        <a href="projects.html"><i>01</i>Projects</a>
+        <a href="computer.html"><i>02</i>Computer</a>
+        <a href="workshop.html"><i>03</i>Workshop</a>
+        <a href="trails.html"><i>04</i>Trails</a>
+        <a href="contact.html"><i>05</i>Contact</a>
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" stroke-linecap="round"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="pagehead wrap">
+  <p class="tag reveal"><a class="back" href="projects.html">&larr; All projects</a></p>
+  <p class="tag reveal">Case study // 05</p>
+  <h1 class="pagehead__t reveal">Air Mouse</h1>
+  <div class="pagehead__row reveal">
+    <p class="prose">Built a webcam-based macOS input utility for pointer movement, clicking, dragging, scrolling, and custom shortcuts. The application uses MediaPipe to track 21 hand landmarks and maps recognized poses to native input events.</p>
+    <p class="tag">Sole engineer &middot; Python, MediaPipe, macOS accessibility APIs</p>
+  </div>
+</section>
+<div class="wrap">  <div class="axis" aria-hidden="true"><div class="axis__nums" data-steps="13"></div></div>
+</div>
+<section class="section wrap">
+    <div class="shead">
+      <span class="shead__no">01</span>
+      <h2 class="shead__t">Interaction design</h2>
+      <span class="shead__meta"></span>
+    </div>
+
+  <div class="reveal"><p class="prose">Air Mouse began as a gesture-controlled smart glove: finger-state sensors, inertial sensing, a microcontroller, power, and wireless communication. I kept the interaction model and moved the sensing to a standard webcam, which removed the hardware from the problem entirely.</p><p class="prose">Normalized landmarks support pose recognition across changes in hand position and scale. A state machine turns continuous camera observations into discrete clicks, drags, and releases.</p></div>
+</section>
+
+<section class="section wrap">
+    <div class="shead">
+      <span class="shead__no">02</span>
+      <h2 class="shead__t">Cursor stability and recovery</h2>
+      <span class="shead__meta"></span>
+    </div>
+
+  <div class="reveal"><p class="prose">The cursor pipeline applies speed-adaptive smoothing and a velocity-adaptive dead zone in screen coordinates. The repository reports 0&nbsp;px of cursor jitter at rest and approximately 13&nbsp;ms of lag while moving.</p><p class="prose">Gesture debouncing suppresses transient detections. Tracking loss releases held inputs, including a drag interrupted by occlusion. Lighting, motion blur, and overlapping fingers remain the main sources of recognition error.</p></div>
+</section>
+
+<section class="section wrap">
+    <div class="shead">
+      <span class="shead__no">03</span>
+      <h2 class="shead__t">Tuning from daily use</h2>
+      <span class="shead__meta"></span>
+    </div>
+
+  <div class="reveal"><p class="prose">Using it every day changed the defaults. The pointer now follows the index fingertip instead of the palm, at twice the hand’s travel, so smaller movements cover the screen. The cursor holds still while a pinch is closed, so clicks land where I aimed. Pinch thresholds were raised and the time limit on taps was removed: a pinch without movement is always a click.</p><p class="prose">The window shows the live state (pointing, pinch held, dragging, scrolling, cursor parked) and briefly confirms each click or release. Air Mouse also runs as a tool inside Island, which starts and stops it.</p></div>
+</section>
+
+<section class="section wrap">
+    <div class="shead">
+      <span class="shead__no">04</span>
+      <h2 class="shead__t">Custom gestures</h2>
+      <span class="shead__meta"></span>
+    </div>
+
+  <div class="reveal"><p class="prose">A recording collects 40 pose samples for a custom gesture. Users can bind a single pose or an ordered pose sequence to an action. The app validates sequence prefixes to prevent shorter shortcuts from firing before a longer sequence finishes.</p></div>
+</section>
+
+<section class="section wrap"><div class="btn-row reveal"><a class="btn btn--ghost" href="https://github.com/seanrmadanu/AirMouse/blob/21e15cac369575f017ae75f4ccc09d70761cac5b/README.md" target=_blank rel=noopener>Repository and measurement notes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 19L19 5M9 5h10v10" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
+
+<section class="wrap">
+  <div class="nextup">
+    <a href="project-student-bazaar.html">
+      <span class="nextup__k">next case study</span>
+      <span class="nextup__t">Student Bazaar</span>
+    </a>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M5 19L19 5M9 5h10v10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+</main>
+<footer class="colophon">
+  <div class="band band--foot" aria-hidden="true"><video class="band__v" src="assets/img/footer/footer-band.mp4" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
+  <div class="wrap">
+      <div class="axis" aria-hidden="true"><div class="axis__nums" data-steps="17"></div></div>
+
+    <div class="colophon__grid">
+      <div>
+        <h3><a href="index.html">Sean Raj Madanu</a></h3>
+        <p class="prose" style="font-size:12px;max-width:34ch">Software engineer in
+        Los Angeles. Applied AI, computer vision, and native Apple apps.</p>
+      </div>
+      <div>
+        <h3>Pages</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="computer.html">Computer</a></li>
+          <li><a href="workshop.html">Workshop</a></li>
+          <li><a href="trails.html">Trails</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Elsewhere</h3>
+        <ul>
+          <li><a href="https://github.com/seanrmadanu" target=_blank rel=noopener>GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/seanrajmadanu/" target=_blank rel=noopener>LinkedIn</a></li>
+          <li><a href="assets/Sean-Raj-Madanu-Resume.pdf">Résumé</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <ul>
+          <li><a href="mailto:seanrmadanu@gmail.com">seanrmadanu@gmail.com</a></li>
+          <li>Los Angeles, California</li>
+          <li><a href="#top">Back to top</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon__note">
+      <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
+      <span>Los Angeles // open to relocation</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/site.js?v=103" defer></script>
+<script src="assets/js/portfolio.js?v=103" defer></script>
+<script type="module">if (document.documentElement.classList.contains("ascii-pending")) import("./assets/js/reveal.js?v=103")</script>
+<script src="https://srm-stats.vercel.app/t.js" async></script>
+</body>
+</html>
