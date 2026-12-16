@@ -23,30 +23,39 @@ http://localhost:4322/ to see the full transitions.
 
 ## Island in the notch (computer.html)
 
-The Computer demo draws Island with assets/js/island.js and assets/css/island.css.
-Run the site over HTTP and open computer.html. Click or hover the notch. The grid
-opens Search or Ask, where Command+1–4 switches categories. Arrow keys and Return
-select results, and Escape backs out.
+The Computer demo draws Island with assets/js/island.js and assets/css/island.css,
+copied from the Mac app as of 2026-12-15 (docs/ISLAND-REPLICA-SPEC.md). Run the
+site over HTTP and open computer.html. Hover the notch for a moment or click it to
+open Home. The magnifying glass opens Search or Ask, where Command+1–4 switches
+categories. Arrow keys and Return pick a result, and Escape backs out. The back
+chevron on any page goes to Home.
 
-- Scroll the panels under the clock to switch glance pages. In Active, click the
-  card text to open the scrollable stack. Click another name to pin it, or click
-  an icon for settings. Click the notification preview for the full history.
-- Swipe horizontally over the media card (or Shift-scroll) to change sources.
-  Scroll vertically on artwork to seek and on the volume knob to adjust that
-  source. Double-click the knob to reset it to 100%. Each source has separate
-  playback and volume. Click a visual to enlarge or favourite it.
-- Timer accepts minutes, spoken units and clock-style durations. It supports
-  adding a minute, skipping Pomodoro phases, and resuming after reload.
+- Home has three columns. On the left is the time on a live sky and a glance card
+  (weather, reminders, calendar and, when turned on, AI limits). Scroll or drag
+  the card up and down to change pages, or click the dots on the divider. In the
+  middle is the To-do list: type and press Return to add, click a circle to tick,
+  and hover a row for its delete cross. The bell pill opens Notifications.
+- Swipe sideways over the media card (or Shift-scroll) to change sources. Scroll
+  up and down on the artwork to seek, and on the knob to set that source's volume.
+  Double-click the knob to reset it to 100%. Click a visual to enlarge or
+  favourite it.
+- While music plays, the green bars beside the notch open Lyrics: a spinning CD
+  and word-by-word lines. Lyrics stays open when the pointer leaves. Close it
+  with the cross.
+- Timer has a Set timer card with hours, minutes and seconds wheels (scroll, drag
+  or use the arrow keys) and Study or Break colours. It also takes typed and
+  spoken durations, Pomodoro phases, and resumes after a reload.
 - Prompter can pause, resume listening, jump to a word, and return to the top.
-  Browser speech recognition may process audio remotely. Awareness and the
-  Prompter request the microphone through the browser when used.
+  Browser speech recognition may send audio to a server. Awareness and the
+  Prompter ask for the microphone through the browser when used.
 - syncType sends text to the selected demo fields, including attachment names.
-  The demo does not read or upload the selected files. Behind Me, AI Limits,
-  AI Updates, the Audio Sync approval flow, and the custom battery example
-  use sample events or data. System cursor control, installed app monitoring,
-  OS login items, real phone streaming, and opening external native apps
-  remain macOS app capabilities.
-
+  It does not read or upload the files. Behind Me, AI Limits, AI Updates,
+  Audio Sync, the notifications, the to-dos, the tracks and the lyrics are
+  sample data. Search > Island > "Preview: an AI using Island" shows the notch
+  while an AI drives it. System cursor control, watching other apps, login
+  items, real phone streaming and opening native apps need the Mac app.
+- The Tender app on the iPhone runs the Claude Design prototype in
+  assets/tender/. support.js is that prototype's runtime, which bundles React.
 
 ## Earlier design notes
 

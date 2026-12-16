@@ -263,7 +263,7 @@
       '<h4>Coming next</h4><ul>' +
       '<li><b>Air Mouse</b>: turn on your webcam and control this computer with your hand.</li>' +
       '<li><b>Race Engineer</b>: a recorded run with the guidance model’s cues in sync.</li>' +
-      '<li><b>Tender</b>: the iPhone app with sample data and its real budget logic.</li></ul></div>';
+      '<li><b>Tender</b>: the iPhone app’s interactive prototype, with sample data.</li></ul></div>';
   }
 
   // Fill a window or phone screen with an app's content.
@@ -574,7 +574,15 @@
     if (stack.length) nav.back('‹ ' + bare(APPS[stack[stack.length - 1].id].name));
     var entry = { id: id, ctl: null };
     stack.push(entry);
-    entry.ctl = fill(phoneApp.querySelector('.phone__body'), a, 'ios', nav);
+    var pbody = phoneApp.querySelector('.phone__body');
+    if (a.proto) {
+      // a full interactive prototype (Tender, from Claude Design) runs in its own frame
+      phoneApp.classList.add('is-proto');
+      pbody.innerHTML = '<iframe class="phone__proto" src="' + esc(a.proto) + '" title="' + esc(bare(a.name)) + ' prototype"></iframe>';
+    } else {
+      phoneApp.classList.remove('is-proto');
+      entry.ctl = fill(pbody, a, 'ios', nav);
+    }
     backBtn.focus({ preventScroll: true });
     fire('open', id);
   }

@@ -4,7 +4,7 @@ from urllib.parse import quote
 OUT = sys.argv[1]
 os.makedirs(os.path.join(OUT, "terminal"), exist_ok=True)
 V = "103"
-ISLAND_V = "98"
+ISLAND_V = "99"
 X = "xxxxx"
 def xs(n): return " ".join([X]*n)
 
@@ -1408,7 +1408,8 @@ OS_APPS = [
          "Island can open it from its tools list."], "href": "project-nova.html"},
     # ---- iPhone and web ----
     {"id": "tender", "name": "Tender", "glyph": "wallet", "device": "ios",
-     "kind": "app", "status": "Live demo planned: sample data, real budget logic",
+     "kind": "app", "proto": "assets/tender/index.html",
+     "status": "Interactive prototype: sample data",
      "stack": "SwiftUI · Swift Charts · Apple Vision · Plaid",
      "summary": ["An iPhone finance app for spending, monthly budgets, and upcoming "
                  "bills. Fixed expenses are reserved before the rest is assigned to "

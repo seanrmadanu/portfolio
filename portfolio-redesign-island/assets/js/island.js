@@ -1,4 +1,5 @@
-/* Island, the interactive notch on computer.html.
+/* Island, the interactive notch on computer.html: a web replica of Island,
+   Sean's macOS notch app, as of 2026-12-15 (docs/ISLAND-REPLICA-SPEC.md).
    Timers, sample media and browser speech run within the page. macOS-only
    integrations use sample data, and sample file attachments use names only. */
 (function () {
@@ -18,23 +19,57 @@
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="currentColor"/><path d="M12 10v4.5M12 17.4v.1" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg>',
     grid: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.3"/></svg>',
-    home: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 5.2V14H10v-4H6v4H2V7.2z"/></svg>',
-    back: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    up: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10L8 5.5 12.5 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    down: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6L8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    back: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.3 10.3L14 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     mic: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z"/></svg>',
+    play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 2.6v10.8c0 .5.5.8 1 .5l8.4-5.4c.4-.3.4-.8 0-1.1L5.2 2.1c-.5-.3-1 0-1 .5z"/></svg>',
     pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1"/></svg>',
-    prev: '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M10 3v10L3 8zM18 3v10l-7-5z"/></svg>',
-    next: '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M10 3v10l7-5zM2 3v10l7-5z"/></svg>',
-    x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    prev: '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M10 3.4v9.2c0 .4-.4.6-.7.4L3 8.4a.5.5 0 0 1 0-.8L9.3 3c.3-.2.7 0 .7.4zM18 3.4v9.2c0 .4-.4.6-.7.4L11 8.4a.5.5 0 0 1 0-.8L17.3 3c.3-.2.7 0 .7.4z"/></svg>',
+    next: '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M10 3.4v9.2c0 .4.4.6.7.4L17 8.4a.5.5 0 0 0 0-.8L10.7 3c-.3-.2-.7 0-.7.4zM2 3.4v9.2c0 .4.4.6.7.4L9 8.4a.5.5 0 0 0 0-.8L2.7 3c-.3-.2-.7 0-.7.4z"/></svg>',
+    x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     capsule: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="5" width="13" height="6" rx="3"/></svg>',
     sliders: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 11.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="5.5" cy="4.5" r="2"/><circle cx="10.5" cy="11.5" r="2"/></svg>',
     radio: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M4.6 4.6a4.8 4.8 0 0 0 0 6.8M11.4 4.6a4.8 4.8 0 0 1 0 6.8M2.5 2.5a7.8 7.8 0 0 0 0 11M13.5 2.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
-    bolt: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1L3 9h4l-1 6 6.5-8h-4z"/></svg>'
+    bolt: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1L3 9h4l-1 6 6.5-8h-4z"/></svg>',
+    bell: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8a3.8 3.8 0 0 0-3.8 3.8v2.6L2.8 11h10.4l-1.4-2.8V5.6A3.8 3.8 0 0 0 8 1.8z"/><path d="M6.4 12.3h3.2a1.6 1.6 0 0 1-3.2 0z"/></svg>',
+    heart: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s-5.8-3.5-5.8-7.6A3.1 3.1 0 0 1 8 4.6a3.1 3.1 0 0 1 5.8 1.8C13.8 10.5 8 14 8 14z"/></svg>',
+    plus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    lock: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="8.5" width="11" height="8.5" rx="2" fill="currentColor"/><path d="M7 8.5V6.5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>',
+    tick: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.7 2.7L12.2 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    loc: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 2L2 7.3l5.2 1.5L8.7 14z"/></svg>',
+    note: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 15.2V5.6l9-2v9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="5.6" cy="15.3" rx="2.4" ry="1.9" fill="currentColor"/><ellipse cx="14.6" cy="13.1" rx="2.4" ry="1.9" fill="currentColor"/></svg>'
   };
   const icon = (n) => '<span class="i-sym">' + ICON[n] + '</span>';
+
+  // SF Symbol stand-ins for the tools (Island draws ear.fill, timer, gauge, and so on)
+  const SYM = {
+    ear: '<path d="M6 8a4.4 4.4 0 1 1 8.1 2.5c-.9 1.2-2 1.8-2.2 3.4-.2 1.6-1.2 2.6-2.6 2.6-1.3 0-2.3-1-2.3-2.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8.6 8.3a1.6 1.6 0 1 1 2.5 1.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    timer: '<circle cx="10" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 2.6h4M10 11V7.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    bell: '<path d="M10 2.6a4.6 4.6 0 0 0-4.6 4.6V10L4 13.2h12L14.6 10V7.2A4.6 4.6 0 0 0 10 2.6z" fill="currentColor"/><path d="M8.1 14.8h3.8a1.9 1.9 0 0 1-3.8 0z" fill="currentColor"/>',
+    gauge: '<path d="M3.5 13.8a6.5 6.5 0 1 1 13 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M10 13.8l3.2-4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="13.8" r="1.6" fill="currentColor"/>',
+    keys: '<path d="M2.8 15l3.1-9.5L9 15M4.1 11.8h3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 4.3h3.4M12.6 15.7h3.4M14.3 4.3v11.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    behind: '<path d="M3 6.5v-2A1.5 1.5 0 0 1 4.5 3h2M13.5 3h2A1.5 1.5 0 0 1 17 4.5v2M17 13.5v2a1.5 1.5 0 0 1-1.5 1.5h-2M6.5 17h-2A1.5 1.5 0 0 1 3 15.5v-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="8.2" r="2.3" fill="currentColor"/><path d="M6 14.6c.5-2 2.1-3.1 4-3.1s3.5 1.1 4 3.1z" fill="currentColor"/>',
+    hand: '<path d="M7.4 3.6a1.3 1.3 0 0 1 2.6 0V9l.1-1.3a1.2 1.2 0 0 1 2.4.2l-.1.9a1.2 1.2 0 0 1 2.4.3v.6a1.1 1.1 0 0 1 2.1.4V12c0 3-2.2 5-5 5h-.6c-1.8 0-3-.8-4-2.2l-2.7-3.3a1.2 1.2 0 0 1 1.8-1.5l1 1.1z" fill="currentColor"/>',
+    cards: '<rect x="2.4" y="5" width="15.2" height="10.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 7.1l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="currentColor"/><path d="M7 17.6h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    chat: '<path d="M3 4.3h8.8a1.5 1.5 0 0 1 1.5 1.5v4.6a1.5 1.5 0 0 1-1.5 1.5H7.2l-3 2.6v-2.6H3a1.5 1.5 0 0 1-1.5-1.5V5.8A1.5 1.5 0 0 1 3 4.3z" fill="currentColor"/><path d="M14.8 7.8H17a1.5 1.5 0 0 1 1.5 1.5v4.4a1.5 1.5 0 0 1-1.5 1.5h-.6v2.4l-2.8-2.4H9.4a1.5 1.5 0 0 1-1.5-1.5v-.6h3.9a3 3 0 0 0 3-3z" fill="currentColor" opacity=".7"/>',
+    wave: '<rect x="2.4" y="3" width="7.2" height="14" rx="1.8" fill="currentColor"/><rect x="10.4" y="3" width="7.2" height="14" rx="1.8" fill="currentColor" opacity=".7"/><circle cx="6" cy="12.2" r="2.1" fill="#000"/><circle cx="14" cy="12.2" r="2.1" fill="#000"/><circle cx="6" cy="6.4" r="1" fill="#000"/><circle cx="14" cy="6.4" r="1" fill="#000"/>',
+    prompt: '<path d="M3 5h14M3 8.5h9M3 12h14M3 15.5h9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    nova: '<circle cx="10" cy="10" r="8" fill="currentColor"/><path d="M6.2 9.6v.8M8.1 7.8v4.4M10 6v8M11.9 8.3v3.4M13.8 9.3v1.4" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>',
+    island: '<rect x="2" y="7" width="16" height="6" rx="3" fill="currentColor"/>',
+    battery: '<rect x="2" y="6" width="14" height="8" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.9" y="7.9" width="4" height="4.2" rx=".8" fill="currentColor"/><path d="M17.6 8.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    lock: '<rect x="4.5" y="8.5" width="11" height="8.5" rx="2" fill="currentColor"/><path d="M7 8.5V6.5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.9"/>',
+    check: '<circle cx="10" cy="10" r="8" fill="currentColor"/><path d="M6.4 10.3l2.4 2.4 4.8-5.1" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    warn: '<path d="M10 2.8l8 14.2H2z" fill="currentColor"/><path d="M10 8.4v3.8M10 14.6v.1" stroke="#000" stroke-width="1.9" stroke-linecap="round"/>'
+  };
+  const sym = (n) => '<svg class="s" viewBox="0 0 20 20" aria-hidden="true" focusable="false">' + (SYM[n] || SYM.island) + '</svg>';
+  // the assistants' marks, drawn small for the Limits page and the compact island
+  const LOGO = {
+    claude: '<svg viewBox="0 0 20 20" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => {
+      const a = i * Math.PI / 5 + 0.2, r = i % 2 ? 6.4 : 8.2;
+      return '<path d="M' + (10 + Math.cos(a) * 1.6).toFixed(2) + ' ' + (10 + Math.sin(a) * 1.6).toFixed(2) + 'L' + (10 + Math.cos(a) * r).toFixed(2) + ' ' + (10 + Math.sin(a) * r).toFixed(2) + '"/>';
+    }).join('') + '</svg>',
+    chatgpt: '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6.4" y="2.6" width="7.2" height="14.8" rx="3.6"/><rect x="6.4" y="2.6" width="7.2" height="14.8" rx="3.6" transform="rotate(60 10 10)"/><rect x="6.4" y="2.6" width="7.2" height="14.8" rx="3.6" transform="rotate(120 10 10)"/></g></svg>'
+  };
 
   const KEY = 'srm-island';
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -96,7 +131,9 @@
 
     choice('audioSync.gain', 'audio-sync', ['Volume sent'], ['25%', ['50%', ['half']], '75%', ['100%', ['full']]], 3, { kw: ['stream volume', 'loudness'] }),
 
-    choice('song-gifs.interval', 'song-gifs', ['Refresh every'], ['10 s', '15 s', '30 s', '60 s'], 1, { kw: ['visual refresh rate', 'gif rotation'] }),
+    choice('song-gifs.interval', 'song-gifs', ['New GIFs every'], ['10 s', '15 s', '30 s', '60 s'], 1, { kw: ['refresh every', 'visual refresh rate', 'gif rotation'] }),
+    toggle('song-gifs.ai', 'song-gifs', ['AI'], false, ['ai gifs', 'pick gifs with ai']),
+    toggle('aiLimits.glance', 'ai-limits', ['Limits page'], true, ['limits glance', 'limits card']),
     toggle('island.openAtLogin', 'island', ['Open at login'], true, ['launch at login', 'start at login', 'startup', 'login item'])
   ];
   const numberSettings = {
@@ -139,15 +176,15 @@
     { id: 'prompter', name: 'Prompter', glyph: 'prompt', aliases: ['teleprompter'], live: true, def: true },
     { id: 'synctype', name: 'syncType', glyph: 'keys', aliases: ['sync type'], live: true, def: true },
     { id: 'ai-limits', name: 'AI Limits', glyph: 'gauge', aliases: ['limits', 'usage'], def: true },
-    { id: 'ai-updates', name: 'AI Updates', glyph: 'bell', aliases: [], def: true },
+    { id: 'ai-updates', name: 'AI Updates', glyph: 'bell', sym: 'chat', aliases: [], def: true },
     { id: 'behind-me', name: 'Behind Me', glyph: 'behind', aliases: ['stranger alerts', 'someone behind me'], def: false },
     { id: 'song-gifs', name: 'Song GIFs', glyph: 'cards', aliases: ['gif', 'gifs', 'visuals', 'song visuals'], def: true },
     { id: 'air-mouse', name: 'Air Mouse', glyph: 'hand', aliases: [], def: false },
-    { id: 'nova', name: 'Nova', glyph: 'chat', aliases: ['voice assistant'], def: false },
+    { id: 'nova', name: 'Nova', glyph: 'chat', sym: 'nova', aliases: ['voice assistant'], def: false },
     { id: 'chatresume', name: 'ChatResume', glyph: 'chat', aliases: [], def: false },
     { id: 'audio-sync', name: 'Audio Sync', glyph: 'wave', aliases: ['stream to iphone'], def: false }
   ];
-  const exampleTool = { id: 'battery-warning', name: 'Battery Warning', glyph: 'bell', aliases: ['battery example'], def: false };
+  const exampleTool = { id: 'battery-warning', name: 'Battery Warning', glyph: 'bell', sym: 'battery', aliases: ['battery example'], def: false };
   if (S.batteryExample) TOOLS.push(exampleTool);
   const TOOL = {};
   TOOLS.forEach((t) => { TOOL[t.id] = t; });
@@ -240,14 +277,25 @@
 
   /* ---------- the demo music: three short synth loops ---------- */
   const TRACKS = [
-    { title: 'Notch Lights', bpm: 96, root: 57, prog: [[0, 3, 7, 10], [-4, 0, 3, 7], [-2, 2, 5, 9], [-5, -1, 2, 5]], hue: 205 },
-    { title: 'Late Build', bpm: 84, root: 52, prog: [[0, 4, 7, 11], [-3, 0, 4, 7], [2, 5, 9, 12], [-1, 2, 5, 9]], hue: 285 },
-    { title: 'Night Drive', bpm: 112, root: 55, prog: [[0, 3, 7, 12], [-2, 2, 5, 10], [-4, 0, 3, 8], [-5, -2, 2, 7]], hue: 15 }
+    { title: 'Notch Lights', artist: 'Lowlight', bpm: 96, root: 57, prog: [[0, 3, 7, 10], [-4, 0, 3, 7], [-2, 2, 5, 9], [-5, -1, 2, 5]], hue: 205 },
+    { title: 'Late Build', artist: 'The Commit Logs', bpm: 84, root: 52, prog: [[0, 4, 7, 11], [-3, 0, 4, 7], [2, 5, 9, 12], [-1, 2, 5, 9]], hue: 285 },
+    { title: 'Night Drive', artist: 'Sunset Arcade', bpm: 112, root: 55, prog: [[0, 3, 7, 12], [-2, 2, 5, 10], [-4, 0, 3, 8], [-5, -2, 2, 7]], hue: 15 },
+    { title: 'Static Bloom (Instrumental)', artist: 'Lowlight', bpm: 100, root: 50, prog: [[0, 7, 10, 14], [-2, 5, 9, 12], [-4, 3, 7, 10], [-5, 2, 5, 9]], hue: 150 }
   ];
+  // original sample lyrics, timed to the demo loops (seconds into the track)
+  const LYRICS = {
+    'Notch Lights': { sync: 'word', lines: [[0.6, 'Glow along the edge of the screen'], [5.6, 'Little lights where the camera’s been'], [10.6, 'Every song you play, it shows'],
+      [15.6, 'Folding open when the cursor goes'], [20.6, 'Hover close and the island wakes'], [25.6, 'Holding every timer that it makes'], [30.6, 'Notch lights, notch lights'], [35, 'Keeping time all through the night']] },
+    'Late Build': { sync: 'word', lines: [[0.8, 'Coffee’s cold and the tests are red'], [6.5, 'One more push before I go to bed'], [12.2, 'Branch is clean but the build is slow'],
+      [17.9, 'Watching numbers in the window glow'], [23.6, 'Ship it now or ship it at dawn'], [29.3, 'Either way the bug is gone'], [35, 'Late build, late build'], [40.7, 'Green across the board at last']] },
+    'Night Drive': { sync: 'line', lines: [[0.5, 'Headlights on the empty road'], [4.8, 'Radio low and the city glow'], [9.1, 'Windows down, no place to be'], [13.4, 'Just the hum, the hills and me'],
+      [17.7, 'Night drive, night drive'], [22, 'Every signal turning green'], [26.3, 'Night drive, night drive'], [30.6, 'Somewhere far from every screen']] }
+  };
+  // the sources Island sees playing: each has its own playback and volume
   const MEDIA = [
-    { id: 'music', name: 'Island Music', artist: 'Island synth library', first: 0 },
-    { id: 'browser-audio', name: 'Browser Audio', artist: 'Demo browser tab', first: 1 },
-    { id: 'studio-audio', name: 'Studio', artist: 'Studio preview', first: 2 }
+    { id: 'spotify', name: 'Spotify', first: 0, heart: '#1ed760' },
+    { id: 'music', name: 'Music', first: 1, heart: '#ff375f' },
+    { id: 'safari', name: 'Safari', first: 3, heart: '#ff375f' }
   ];
   MEDIA.forEach(({ id }) => { Audio.vol[id] = Audio.vol[id] ?? 1; });
   const BARS = 16;
@@ -291,7 +339,7 @@
       const was = this.playing;
       this.pause();
       this.i = (i + TRACKS.length) % TRACKS.length;
-      if (this.source().id === 'music') { S.track = this.i; save(); }
+      if (this.mediaSource === MEDIA[0]) { S.track = this.i; save(); }
       this.elapsedBefore = 0;
       if (was) this.play(); else refresh();
     },
@@ -376,16 +424,19 @@
      Timer (FocusTimer): one-tap timers and Pomodoro
      ===================================================================== */
   const timer = {
-    kind: null, phase: 'focus', round: 1, total: 0, endAt: 0, paused: null, waiting: null,
+    kind: null, phase: 'focus', round: 1, total: 0, endAt: 0, paused: null, waiting: null, tint: 'study',
     running() { return !!this.kind; },
+    tintKey() { return this.kind === 'pomo' ? (this.phase === 'focus' ? 'study' : 'break') : this.tint === 'break' ? 'break' : 'study'; },
     left() { return this.paused != null ? this.paused : Math.max(0, (this.endAt - Date.now()) / 1000); },
     label() {
       if (this.kind === 'simple') return clockShort(this.total) + ' timer';
       return this.phase === 'focus' ? 'Focus ' + this.round + ' of ' + (num('timer.rounds')) : this.phase === 'short' ? 'Short break' : 'Long break';
     },
-    start(secs) {
+    start(secs, tint) {
       if (!isOn('timer')) { S.on.timer = true; save(); }
       if (!Number.isFinite(secs) || secs <= 0) return;
+      secs = Math.min(secs, 86399);
+      this.tint = tint || 'study';
       this.kind = 'simple'; this.total = secs; this.endAt = Date.now() + secs * 1000; this.paused = null; this.waiting = null;
       this.update();
     },
@@ -400,8 +451,8 @@
       this.update();
     },
     update() {
-      const { kind, phase, round, total, endAt, paused, waiting } = this;
-      S.timer = kind ? { kind, phase, round, total, endAt, paused, waiting } : null;
+      const { kind, phase, round, total, endAt, paused, waiting, tint } = this;
+      S.timer = kind ? { kind, phase, round, total, endAt, paused, waiting, tint } : null;
       save();
       refresh();
     },
@@ -425,7 +476,7 @@
       if (!this.kind || this.paused != null || this.waiting || this.left() > 0) return;
       chime(label('timer.sound'));
       if (this.kind === 'simple') {
-        showAlert({ glyph: 'timer', title: 'Time’s up', sub: clockShort(this.total) + ' timer', secs: 6 });
+        showAlert({ glyph: 'timer', tint: TIMER_TINT[this.tintKey()], title: 'Time’s up', sub: clockShort(this.total) + ' timer', secs: 6 });
         this.stop();
         return;
       }
@@ -437,8 +488,8 @@
     }
   };
   if (S.timer && isOn('timer') && ['simple', 'pomo'].includes(S.timer.kind)) {
-    const { kind, phase, round, total, endAt, paused, waiting } = S.timer;
-    Object.assign(timer, { kind, phase, round, total, endAt, paused, waiting });
+    const { kind, phase, round, total, endAt, paused, waiting, tint } = S.timer;
+    Object.assign(timer, { kind, phase, round, total, endAt, paused, waiting, tint: tint || 'study' });
   }
   // break reminders: count time this page is in front; five minutes away counts as a break
   const breaks = { used: 0, last: Date.now(), away: 0 };
@@ -718,36 +769,49 @@
   }
 
   /* =====================================================================
-     Weather (Los Angeles, Open-Meteo) and the glance pager
+     Weather (Los Angeles, Open-Meteo), with a believable sample day when
+     the network is out, and the glance card's pages
      ===================================================================== */
   const weather = {
     data: null, failed: false, loading: false,
     load() {
       if (this.data || this.loading) return;
       try {
-        const c = JSON.parse(sessionStorage.getItem('srm-island-wx') || 'null');
+        const c = JSON.parse(sessionStorage.getItem('srm-island-wx2') || 'null');
         if (c && Date.now() - c.at < 30 * 60000) { this.data = c.data; return; }
       } catch (e) {}
       this.loading = true;
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=34.05&longitude=-118.24&current=temperature_2m,weather_code' +
-            '&hourly=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=2')
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=34.05&longitude=-118.24&current=temperature_2m,weather_code,is_day' +
+            '&hourly=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min' +
+            '&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=2')
         .then((r) => r.ok ? r.json() : Promise.reject(r.status))
         .then((j) => {
           this.data = j;
-          try { sessionStorage.setItem('srm-island-wx', JSON.stringify({ at: Date.now(), data: j })); } catch (e) {}
+          try { sessionStorage.setItem('srm-island-wx2', JSON.stringify({ at: Date.now(), data: j })); } catch (e) {}
         })
         .catch(() => { this.failed = true; })
         .then(() => { this.loading = false; if (view.open && view.page === 'home') paintGlance(); });
     },
-    code() { return this.data && this.data.current ? this.data.current.weather_code : 0; },
-    hours() {
+    now() {
       const j = this.data;
-      if (!j || !j.hourly) return [];
-      const now = (j.current.time || '').slice(0, 13);
-      const i = j.hourly.time.findIndex((t) => t.slice(0, 13) === now);
-      if (i < 0) return [];
-      return [1, 2, 3, 4].map((k) => ({ t: j.hourly.time[i + k], temp: j.hourly.temperature_2m[i + k] })).filter((h) => h.t);
-    }
+      if (j && j.current && j.hourly && j.hourly.time) {
+        const key = (j.current.time || '').slice(0, 13);
+        const i = j.hourly.time.findIndex((t) => t.slice(0, 13) === key);
+        const hours = i < 0 ? [] : [1, 2, 3, 4].map((k) => ({
+          h: +String(j.hourly.time[i + k] || '').slice(11, 13), temp: j.hourly.temperature_2m[i + k],
+          code: j.hourly.weather_code[i + k], day: j.hourly.is_day ? j.hourly.is_day[i + k] !== 0 : true
+        })).filter((x) => x.temp != null);
+        return { temp: j.current.temperature_2m, code: j.current.weather_code, day: j.current.is_day !== 0,
+          hi: j.daily ? j.daily.temperature_2m_max[0] : null, lo: j.daily ? j.daily.temperature_2m_min[0] : null, hours, sample: false };
+      }
+      // sample: a clear December day in Los Angeles, warmest mid-afternoon
+      const h = new Date().getHours();
+      const curve = (x) => 64.5 + 10.5 * Math.cos((x - 15) / 24 * 2 * Math.PI);
+      const isDay = (x) => (x % 24) >= 7 && (x % 24) < 17;
+      return { temp: curve(h), code: h >= 12 && h < 16 ? 2 : 1, day: isDay(h), hi: 75, lo: 56,
+        hours: [1, 2, 3, 4].map((k) => ({ h: (h + k) % 24, temp: curve(h + k), code: (h + k) % 24 === 14 ? 2 : 1, day: isDay(h + k) })), sample: true };
+    },
+    code() { return this.now().code; }
   };
   function wxKind(c) {
     if (c === 0 || c === 1) return 'clear';
@@ -761,62 +825,129 @@
     return 'clear';
   }
   const WX_NAME = { clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorms' };
+  // multicolour weather symbols, like SF Symbols' sun.max.fill, cloud.sun.fill and so on
+  function wxIcon(kind, day) {
+    const cloud = (dy, fill) => '<path transform="translate(0 ' + dy + ')" d="M5.6 15h9a3.4 3.4 0 0 0 .3-6.8 4.8 4.8 0 0 0-9.2 1.3A2.8 2.8 0 0 0 5.6 15z" fill="' + (fill || '#fff') + '"/>';
+    const sun = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#ffd60a"/>' + Array.from({ length: 8 }, (_, i) => {
+      const a = i * Math.PI / 4;
+      return '<path d="M' + (x + Math.cos(a) * (r + 1.6)).toFixed(1) + ' ' + (y + Math.sin(a) * (r + 1.6)).toFixed(1) + 'L' + (x + Math.cos(a) * (r + 3.2)).toFixed(1) + ' ' + (y + Math.sin(a) * (r + 3.2)).toFixed(1) + '" stroke="#ffd60a" stroke-width="1.5" stroke-linecap="round"/>';
+    }).join('');
+    const moon = (x, y, s) => '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M7.6-6.2A7 7 0 1 0 7 7.4 5.6 5.6 0 0 1 7.6-6.2z" fill="#f2f2f7"/>';
+    let g;
+    switch (kind) {
+      case 'clear': g = day ? sun(10, 10, 3.8) : moon(9, 10, 1); break;
+      case 'partly': g = (day ? sun(13, 6.8, 2.8) : moon(12.6, 6.6, .62)) + cloud(1.6); break;
+      case 'cloudy': g = cloud(-1); break;
+      case 'fog': g = cloud(-3) + '<path d="M4 15.5h12M6 18h8" stroke="#c7c7cc" stroke-width="1.5" stroke-linecap="round"/>'; break;
+      case 'drizzle': g = cloud(-3) + '<path d="M8 15.4l-.6 1.6M12 15.4l-.6 1.6" stroke="#64d2ff" stroke-width="1.5" stroke-linecap="round"/>'; break;
+      case 'rain': g = cloud(-3) + '<path d="M7 15.2l-1 2.6M10.5 15.2l-1 2.6M14 15.2l-1 2.6" stroke="#64d2ff" stroke-width="1.6" stroke-linecap="round"/>'; break;
+      case 'snow': g = cloud(-3) + '<g fill="#fff"><circle cx="7" cy="16.5" r="1"/><circle cx="10.5" cy="18" r="1"/><circle cx="14" cy="16.5" r="1"/></g>'; break;
+      case 'storm': g = cloud(-3) + '<path d="M10.8 13.2l-2.4 3.6h2.2l-1 3 3.2-4.4h-2.2l1.2-2.2z" fill="#ffd60a"/>'; break;
+      default: g = sun(10, 10, 3.8);
+    }
+    return '<svg class="wx" viewBox="0 0 20 20" aria-hidden="true">' + g + '</svg>';
+  }
+  const deg = (v) => v == null ? '–' : Math.round(v) + '°';
+  const hourLabel = (h) => uses12h ? ((h % 12) || 12) + (h < 12 ? 'AM' : 'PM') : String(h).padStart(2, '0');
 
-  const GLANCE = ['weather', 'limits', 'reminders', 'calendar'];
-  let glanceI = Math.max(0, GLANCE.indexOf(S.glance || 'weather'));
+  const REMINDERS = [
+    { id: 'ship', t: 'Ship the portfolio computer', d: 'Today, 6:00 PM' },
+    { id: 'recruiter', t: 'Reply to the recruiter', d: 'Tomorrow, 9:00 AM' },
+    { id: 'airpods', t: 'Charge AirPods', d: 'Tonight' },
+    { id: 'dentist', t: 'Book a dentist visit', d: 'Friday' }
+  ];
+  // events that always sit a little ahead of now, so the card reads like a real day
+  function calendarEvents() {
+    const now = Date.now(), q = 15 * 60000;
+    const at = (mins) => new Date(Math.ceil((now + mins * 60000) / q) * q);
+    const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(9, 30, 0, 0);
+    return [
+      { t: 'Design review', at: at(35), len: 45, color: '#0a84ff', where: 'Zoom' },
+      { t: 'Gym · legs', at: at(150), len: 60, color: '#30d158', where: 'Campus gym' },
+      { t: 'Standup', at: t, len: 15, color: '#ff9f0a', where: 'Island team' }
+    ];
+  }
+  function glancePages() { return ['weather'].concat(get('aiLimits.glance') ? ['limits'] : [], ['reminders', 'calendar']); }
+  const glance = { i: 0, drag: 0, lockUntil: 0, idle: 0, v: 0, lastT: 0 };
+  glance.i = Math.max(0, glancePages().indexOf(S.glance || 'weather'));
+
   function glanceHTML(p) {
     if (p === 'weather') {
-      if (!weather.data) return '<button type="button" class="ig__msg ig__action" data-weather>' + (weather.failed ? 'Weather unavailable · Open forecast' : 'Loading the weather…') + '</button>';
-      const c = weather.data.current, k = wxKind(c.weather_code);
-      return '<button type="button" class="ig__wx ig__action" data-weather aria-label="Open Los Angeles weather forecast"><b class="num">' + Math.round(c.temperature_2m) + '°</b><span>' + WX_NAME[k] + '<small>Los Angeles</small></span></button>' +
-        '<div class="ig__hrs">' + weather.hours().map((h) => {
-          const hr = +h.t.slice(11, 13);
-          return '<span><small>' + ((hr % 12) || 12) + (hr < 12 ? 'a' : 'p') + '</small>' + Math.round(h.temp) + '°</span>';
-        }).join('') + '</div>';
+      const w = weather.now(), k = wxKind(w.code);
+      return '<button type="button" class="gw" data-weather aria-label="Los Angeles, ' + deg(w.temp) + ', ' + WX_NAME[k] + (w.sample ? ' (sample)' : '') + '. Open the forecast.">' +
+        '<span class="gw__top"><span class="gw__now">' + wxIcon(k, w.day) + '<b>' + deg(w.temp) + '</b></span>' +
+        '<span class="gw__hl"><b>H:' + deg(w.hi) + ' L:' + deg(w.lo) + '</b><small>' + ICON.loc + 'Los Angeles</small></span></span>' +
+        '<span class="gw__hrs">' + w.hours.map((h) => '<span><small>' + hourLabel(h.h) + '</small>' + wxIcon(wxKind(h.code), h.day) + '<b>' + deg(h.temp) + '</b></span>').join('') + '</span></button>';
     }
     if (p === 'limits') {
-      return '<div class="ig__lim">' + [['Claude', 34, 21], ['ChatGPT', 0, 12]].map((r) =>
-        '<div><b>' + r[0] + '</b><span class="ig__bar"><i style="width:' + r[1] + '%"></i></span><small>' + r[1] + '%</small>' +
-        '<span class="ig__bar"><i style="width:' + r[2] + '%"></i></span><small>' + r[2] + '%</small></div>').join('') +
-        '<p class="ig__tag">5h · week · sample</p></div>';
+      return '<div class="gl">' + [['claude', 'Claude', 34, 21], ['chatgpt', 'ChatGPT', 8, 12]].map((r) =>
+        '<div class="gl__row"><span class="gl__logo gl__logo--' + r[0] + '" title="' + r[1] + '">' + LOGO[r[0]] + '</span>' +
+        '<span class="gl__bars"><span class="gl__bar" title="5-hour: ' + r[2] + '%"><i style="width:' + r[2] + '%"></i></span>' +
+        '<span class="gl__bar" title="Weekly: ' + r[3] + '%"><i style="width:' + r[3] + '%"></i></span></span>' +
+        '<span class="gl__pc num"><b>' + r[2] + '%</b><small>' + r[3] + '%</small></span></div>').join('') + '</div>';
     }
-    const rows = p === 'reminders'
-      ? [['Ship the portfolio computer', 'today', 'ship'], ['Reply to recruiter', '', 'reply'], ['Charge AirPods', '', 'charge']]
-        .filter((row) => !(S.remindersDone || []).includes(row[2]))
-      : (() => {
-          const h = new Date().getHours();
-          const list = [[10, 'Standup'], [14, 'Design review'], [19, 'Gym']].filter((x) => x[0] > h);
-          return list.length ? list.map((x) => [x[1], ((x[0] % 12) || 12) + (x[0] < 12 ? ' AM' : ' PM')]) : [];
-        })();
-    if (!rows.length) return '<div class="ig__msg">' + (p === 'reminders' ? 'No reminders' : 'Nothing else today') + '</div>';
-    return '<ul class="ig__list">' + rows.map((r) => '<li>' + (r[2] ? '<button type="button" class="ig__done" data-reminder="' + r[2] +
-      '" aria-label="Mark done: ' + esc(r[0]) + '">○</button>' : '') + '<span>' + esc(r[0]) + '</span><small>' + esc(r[1]) + '</small></li>').join('') +
-      '</ul><p class="ig__tag">' + (p === 'reminders' ? 'Reminders' : 'Calendar') + ' · sample</p>';
+    if (p === 'reminders') {
+      const list = REMINDERS.filter((r) => !(S.remindersDone || []).includes(r.id));
+      if (!list.length) return '<div class="gr gr--empty"><b>All done</b><button type="button" class="gr__undo" data-reminders-reset>Bring them back</button></div>';
+      return '<div class="gr"><div class="gr__big"><button type="button" class="gr__tick" data-reminder="' + list[0].id + '" aria-label="Mark done: ' + esc(list[0].t) + '"></button>' +
+        '<span><b>' + esc(list[0].t) + '</b><small>' + esc(list[0].d) + '</small></span></div>' +
+        list.slice(1, 3).map((r) => '<p class="gr__dim"><i class="gr__o"></i>' + esc(r.t) + '</p>').join('') + '</div>';
+    }
+    const ev = calendarEvents();
+    const when = (e) => {
+      const mins = Math.round((e.at - Date.now()) / 60000);
+      return mins < 60 ? 'in ' + Math.max(1, mins) + ' min' : timeShort(e.at) + ' – ' + timeShort(new Date(e.at.getTime() + e.len * 60000));
+    };
+    return '<div class="gr"><div class="gr__big"><i class="gr__cap" style="background:' + ev[0].color + '"></i>' +
+      '<span><b>' + esc(ev[0].t) + '</b><small>' + esc(when(ev[0]) + ' · ' + ev[0].where) + '</small></span></div>' +
+      ev.slice(1).map((e) => '<p class="gr__dim"><i class="gr__c" style="background:' + e.color + '"></i>' + esc(e.t) + '<small>' +
+        (e.at.getDate() === new Date().getDate() ? timeShort(e.at) : 'Tomorrow') + '</small></p>').join('') + '</div>';
   }
   function paintGlance() {
     const g = page.querySelector('[data-glance]');
     if (!g) return;
-    g.innerHTML = '<div class="ig__pages">' + GLANCE.map((p) => '<div class="ig__panel">' + glanceHTML(p) + '</div>').join('') + '</div>';
-    paintGlancePosition();
+    const pages = glancePages();
+    glance.i = clamp(glance.i, 0, pages.length - 1);
+    g.innerHTML = '<div class="ig__track">' + pages.map((p) => '<div class="ig__page" data-gpage="' + p + '">' + glanceHTML(p) + '</div>').join('') + '</div>';
+    const dots = page.querySelector('.ig__dots');
+    if (dots) dots.innerHTML = pages.map((p, i) => '<button type="button" role="tab" data-gdot="' + i + '" aria-label="' + p + '"></button>').join('');
+    glanceApply(false);
   }
-  function paintGlancePosition() {
+  // rubber band past the first and last page, like a UIScrollView
+  const rubber = (x, dim) => Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.55 / dim + 1)) * dim;
+  function glanceApply(animate) {
     const g = page.querySelector('[data-glance]');
-    if (!g) return;
-    g.style.setProperty('--glance-page', glanceI);
-    Array.from(g.querySelectorAll('.ig__panel')).forEach((panel, i) => { panel.inert = i !== glanceI; });
+    const track = g && g.firstElementChild;
+    if (!track) return;
+    const H = g.clientHeight, n = track.children.length;
+    let off = glance.drag;
+    if ((glance.i === 0 && off > 0) || (glance.i === n - 1 && off < 0)) off = rubber(off, H);
+    track.style.transition = animate ? 'transform var(--sp-glance-d) var(--sp-glance)' : 'none';
+    track.style.transform = 'translateY(' + (-glance.i * H + off).toFixed(2) + 'px)';
+    Array.from(track.children).forEach((p, i) => { p.inert = i !== glance.i; });
     page.querySelectorAll('[data-gdot]').forEach((b) => {
-      const selected = Number(b.getAttribute('data-gdot')) === glanceI;
-      b.setAttribute('aria-selected', String(selected));
-      b.setAttribute('aria-current', String(selected));
-      b.tabIndex = selected ? 0 : -1;
+      const on = +b.getAttribute('data-gdot') === glance.i;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
     });
   }
   function glanceGo(i) {
-    glanceI = clamp(i, 0, GLANCE.length - 1);
-    S.glance = GLANCE[glanceI];
+    const pages = glancePages();
+    glance.i = clamp(i, 0, pages.length - 1);
+    glance.drag = 0;
+    S.glance = pages[glance.i];
     save();
-    paintGlancePosition();
+    glanceApply(true);
   }
+  // past a quarter of the card, or on a flick, it springs to the next page
+  function glanceSettle() {
+    const g = page.querySelector('[data-glance]');
+    const H = g ? g.clientHeight : 66;
+    const dir = Math.abs(glance.drag) > H * 0.25 || Math.abs(glance.v) > 0.5 ? -Math.sign(glance.drag || glance.v) : 0;
+    glance.v = 0;
+    glanceGo(glance.i + dir);
+  }
+
 
   /* =====================================================================
      The sky behind the clock: time of day and the weather
@@ -1253,14 +1384,66 @@
   }
 
   /* =====================================================================
+     Springs: SwiftUI's spring(response, dampingFraction), sampled into a
+     CSS linear() easing so the browser runs the same curve
+     ===================================================================== */
+  function springCurve(response, damping) {
+    const w = 2 * Math.PI / response, z = damping;
+    const settle = Math.min(1.4, -Math.log(0.002) / (z * w));
+    const N = 50, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const t = settle * i / N;
+      let x;
+      if (z < 1) {
+        const wd = w * Math.sqrt(1 - z * z);
+        x = 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+      } else x = 1 - Math.exp(-w * t) * (1 + w * t);
+      pts.push(+x.toFixed(4));
+    }
+    pts[N] = 1;
+    return { ease: 'linear(' + pts.join(', ') + ')', dur: Math.round(settle * 1000) };
+  }
+  const SPRINGS = { open: [0.42, 0.76], close: [0.38, 0.95], reveal: [0.44, 0.82], glance: [0.34, 0.86], todo: [0.3, 0.85],
+    flip: [0.3, 0.8], drum: [0.55, 0.86], sw: [0.25, 0.75], pop: [0.3, 0.5] };
+  const canLinear = !!(window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)'));
+  const EASE = {};
+  Object.keys(SPRINGS).forEach((k) => {
+    const c = springCurve(SPRINGS[k][0], SPRINGS[k][1]);
+    EASE[k] = { ease: canLinear ? c.ease : (SPRINGS[k][1] >= 0.9 ? 'cubic-bezier(.25,.9,.3,1)' : 'cubic-bezier(.34,1.36,.5,1)'), dur: reduce ? 1 : c.dur };
+    os.style.setProperty('--sp-' + k, EASE[k].ease);
+    os.style.setProperty('--sp-' + k + '-d', EASE[k].dur + 'ms');
+  });
+  const springAnim = (el, frames, k) => el && el.animate && el.animate(frames, { duration: EASE[k].dur, easing: EASE[k].ease });
+  // content grows out of the notch: one number, --shown, drives scale, blur and opacity
+  if (window.CSS && CSS.registerProperty) {
+    try { CSS.registerProperty({ name: '--shown', syntax: '<number>', inherits: true, initialValue: '0' }); } catch (e) {}
+  }
+
+  /* =====================================================================
      Alerts and notifications
      ===================================================================== */
   const alerts = { now: null, queue: [], timer: 0, notes: [] };
+  const TINT = { timer: '#ff9f0a', ear: '#64d2ff', behind: '#ff453a', bell: '#bf5af2', gauge: '#ffd60a', keys: '#30d158', chat: '#0a84ff',
+    check: '#30d158', warn: '#ffcc4d', lock: '#fff', prompt: '#ff9f0a', island: '#fff', hand: '#64d2ff', wave: '#5e5ce6', cards: '#ff375f', nova: '#5e5ce6', battery: '#30d158' };
+  const tintOf = (a) => a.tint || TINT[a.glyph || a.sym] || '#fff';
+  const symOf = (a, cls) => '<span class="' + cls + '" style="color:' + tintOf(a) + '">' + sym(a.glyph || a.sym || 'check') + '</span>';
+  const noteText = (a) => a.title + (a.sub ? ' · ' + a.sub : '');
+  (function seedNotes() {
+    const ago = (m) => new Date(Date.now() - m * 60000);
+    alerts.notes = [
+      { glyph: 'chat', title: 'Claude finished “Portfolio computer”', at: ago(4) },
+      { glyph: 'ear', title: 'Heard “excuse me, Sean”', at: ago(18) },
+      { glyph: 'timer', title: 'Focus done', sub: 'Take a 5 min break', at: ago(47) },
+      { glyph: 'gauge', title: 'Claude limit reset', sub: 'Your 5-hour limit is back to full', at: ago(96) },
+      { glyph: 'keys', title: 'Sent in 2 demo fields', sub: 'Messages, Notes', at: ago(161) }
+    ];
+  })();
   function showAlert(a) {
     a.at = new Date();
-    alerts.notes.unshift(a);
-    alerts.notes = alerts.notes.slice(0, 20);
-    pageKey = '';
+    if (!a.transient) {
+      alerts.notes.unshift(a);
+      alerts.notes = alerts.notes.slice(0, 30);
+    }
     alerts.queue.push(a);
     nextAlert();
   }
@@ -1281,22 +1464,30 @@
     setTimeout(nextAlert, 350);
   }
   function crumbHTML(parts) {
-    return '<span class="i-crumb">' + parts.map((p, i) => i === parts.length - 1 ? '<b>' + esc(p) + '</b>' : esc(p)).join('<i>›</i>') + '</span>';
+    return '<span class="i-crumb">' + parts.map((p, i) => i === parts.length - 1 ? '<b>' + esc(p) + '</b>' : esc(p) + '<i>›</i>').join('') + '</span>';
   }
-  function alertIcon(a, small) {
-    if (a.glyph) return tile(a.glyph);
-    return '<span class="i-sym i-sym--big" style="color:' + (a.tint || '#fff') + '">' + ICON[a.sym || 'check'] + '</span>';
+  function ago(at) {
+    const m = Math.floor((Date.now() - at) / 60000);
+    if (m < 1) return 'now';
+    if (m < 60) return m + ' min ago';
+    if (m < 60 * 24) return Math.floor(m / 60) + ' h ago';
+    return at.toLocaleDateString([], { month: 'short', day: 'numeric' });
   }
 
   /* =====================================================================
-     The island element
+     The island element: flares, the shape, and inside it the compact
+     views, the alert, and the open page (bar + page)
      ===================================================================== */
   host.className = 'isl';
   host.innerHTML =
-    '<button class="isl__notch" type="button" aria-label="Island" aria-expanded="false"><span class="isl__cam" aria-hidden="true"></span></button>' +
-    '<div class="isl__compact" aria-hidden="true"><span class="isl__cl"></span><span class="isl__cr"></span></div>' +
-    '<div class="isl__alert" role="status"></div>' +
-    '<div class="isl__body" role="region" aria-label="Island"><div class="isl__bar"></div><div class="isl__page"></div></div>';
+    '<span class="isl__flare isl__flare--l" aria-hidden="true"><svg viewBox="0 0 8 8"><path d="M0 0H8V8Q8 0 0 0Z"/></svg></span>' +
+    '<span class="isl__flare isl__flare--r" aria-hidden="true"><svg viewBox="0 0 8 8"><path d="M8 0H0V8Q0 0 8 0Z"/></svg></span>' +
+    '<div class="isl__shape">' +
+      '<div class="isl__compact"><span class="isl__cl"></span><span class="isl__cr"></span></div>' +
+      '<div class="isl__alert" role="status"></div>' +
+      '<div class="isl__body" role="region" aria-label="Island"><div class="isl__bar"></div><div class="isl__page"></div></div>' +
+    '</div>' +
+    '<button class="isl__notch" type="button" aria-label="Island" aria-expanded="false"><span class="isl__cam" aria-hidden="true"></span></button>';
   const notch = host.querySelector('.isl__notch');
   const compactL = host.querySelector('.isl__cl'), compactR = host.querySelector('.isl__cr');
   const alertBox = host.querySelector('.isl__alert');
@@ -1307,28 +1498,59 @@
   live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
   os.appendChild(live);
 
-  const view = { open: false, page: 'home', listOpen: false, notesOpen: false, stick: false, sizeKey: '' };
+  const view = { open: false, page: 'home', stick: false, gif: null, draft: {} };
   let quit = false;
   const NOTCH_W = () => innerWidth < 761 ? 120 : 180;
-  const BAND = 30;
+  const BAND = 30;               // the band (top bar) is the notch's height
+  const EAR = BAND + 12;         // each side of the compact island
+  const PAD_TOP = 6, INSET = 14, HOME_MIN = 148, TOOL_H = 360, LYRICS_H = 118;
+  const isTool = (p) => !!TOOL[p] || p === 'make';
+
+  // an AI working on Island: the stepping bar, and "Island is in use" on hover
+  const ai = {
+    on: false, pct: 0, step: 0, t: 0, started: 0, warned: false,
+    start() {
+      if (this.on) return;
+      close();
+      this.on = true; this.pct = 0; this.step = 0; this.started = Date.now();
+      clearInterval(this.t);
+      this.t = setInterval(() => {
+        this.step = (this.step + 1) % 4;
+        this.pct = Math.min(100, Math.floor((Date.now() - this.started) / 100));
+        paintLive();
+        if (this.pct >= 100) this.stop(true);
+      }, 130);
+      refresh();
+    },
+    stop(done) {
+      clearInterval(this.t);
+      this.on = false;
+      refresh();
+      if (done) showAlert({ glyph: 'chat', title: 'Claude is done with Island', sub: 'This preview changed nothing' });
+    }
+  };
 
   function mode() {
     if (quit) return 'collapsed';
     if (view.open) return 'page';
     if (alerts.now) return 'alert';
-    if (timer.running() || compactPlayer() || prompter.active) return 'compact';
+    if (ai.on || timer.running() || compactPlayer() || prompter.active) return 'compact';
     return 'collapsed';
   }
 
   function size(m) {
     const nw = NOTCH_W(), vw = innerWidth - 12;
-    if (m === 'compact') return [nw + 84, BAND];
+    if (m === 'compact') return [nw + 2 * EAR, BAND];
     if (m === 'alert') return [Math.min(vw, Math.max(nw + 150, alerts.now && alerts.now.crumb ? 480 : 400)), BAND + 62];
     if (m === 'page') {
-      const w = Math.min(vw, 660);
+      const w = Math.min(vw, 660), p = view.page;
       page.style.width = w + 'px';
-      const h = Math.min(innerHeight - 40, BAND + page.scrollHeight);
-      return [w, h];
+      let h;
+      if (isTool(p)) h = BAND + TOOL_H;
+      else if (p === 'lyrics') h = BAND + PAD_TOP + LYRICS_H + INSET;
+      else if (p === 'notes') h = BAND + PAD_TOP + Math.max(1, Math.min(9, alerts.notes.length)) * 34 - 4 + INSET;
+      else h = BAND + Math.max(PAD_TOP + HOME_MIN + INSET, page.scrollHeight);
+      return [w, Math.min(innerHeight - 40, h)];
     }
     return [nw, BAND];
   }
@@ -1336,7 +1558,10 @@
   // only what changed: an input inside the page keeps its focus and caret
   function refresh() {
     const m = mode();
+    const was = host.getAttribute('data-mode');
     host.setAttribute('data-mode', m);
+    if (was !== m) host.setAttribute('data-grow', m === 'collapsed' || (was === 'page' && m !== 'page') || (was === 'alert' && m === 'compact') ? 'close' : 'open');
+    host.setAttribute('data-page', view.open ? view.page : '');
     notch.setAttribute('aria-expanded', view.open ? 'true' : 'false');
     paintCompact(m);
     paintAlert(m);
@@ -1348,19 +1573,27 @@
     if (window.SRMOS) window.SRMOS.islandMode = m;
   }
 
+  /* ---------- compact: music, a timer, an AI, or the Prompter beside the notch ---------- */
+  const RR_SMALL = 'M12 1.25H17.75A5 5 0 0 1 22.75 6.25V17.75A5 5 0 0 1 17.75 22.75H6.25A5 5 0 0 1 1.25 17.75V6.25A5 5 0 0 1 6.25 1.25Z';
+  let compactKey = '';
   function paintCompact(m) {
-    if (m !== 'compact') return;
-    if (timer.running()) {
-      const k = timer.total ? timer.left() / timer.total : 0;
-      compactL.innerHTML = '<svg class="isl__ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100" style="stroke-dasharray:' + (k * 100).toFixed(1) + ' 100"/></svg>';
-      compactR.innerHTML = '<span class="num" data-live="countdown">' + clock(timer.left()) + '</span>';
+    if (m !== 'compact') { compactKey = ''; return; }
+    const player = compactPlayer();
+    const key = ai.on ? 'ai' : timer.running() ? 'timer' + timer.tintKey() : prompter.active ? 'prompt' : 'music' + player.source().id + player.i;
+    if (key === compactKey) return;
+    compactKey = key;
+    if (ai.on) {
+      compactL.innerHTML = '<span class="isl__ai"><span class="num" data-live="aipct"></span><i class="isl__aibar" data-live="aibar"></i></span>';
+      compactR.innerHTML = '<span class="isl__logo">' + LOGO.claude + '</span>';
+    } else if (timer.running()) {
+      compactL.innerHTML = '<span class="isl__tring" style="color:' + TIMER_TINT[timer.tintKey()] + '"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5"/><circle cx="11" cy="11" r="9.5" pathLength="100" data-live="tring"/></svg>' + sym('timer') + '</span>';
+      compactR.innerHTML = '<span class="isl__tleft num" data-live="countdown"></span>';
     } else if (prompter.active) {
-      compactL.innerHTML = tile('prompt');
+      compactL.innerHTML = '<span class="isl__psym">' + sym('prompt') + '</span>';
       compactR.innerHTML = '<span class="isl__dot"></span>';
     } else {
-      const player = compactPlayer();
-      compactL.innerHTML = '<span class="isl__art isl__art--s" style="--h:' + player.track().hue + '"><svg class="isl__prog" viewBox="0 0 52 52" aria-hidden="true"><rect x="1.5" y="1.5" width="49" height="49" rx="12" pathLength="100" data-live="compact-prog"/></svg></span>';
-      compactR.innerHTML = '<span class="isl__bars"><i></i><i></i><i></i><i></i></span>';
+      compactL.innerHTML = '<span class="isl__art isl__art--s" style="--h:' + player.track().hue + '"><svg class="isl__ring" viewBox="0 0 24 24" aria-hidden="true"><path class="isl__ring-bg" d="' + RR_SMALL + '"/><path d="' + RR_SMALL + '" pathLength="100" data-live="compact-prog"/></svg></span>';
+      compactR.innerHTML = '<button type="button" class="isl__bars" data-a="lyrics" aria-label="Show lyrics"><i></i><i></i><i></i><i></i></button>';
     }
   }
   function paintAlert(m) {
@@ -1369,21 +1602,20 @@
     const key = a.at.getTime() + a.title;
     if (alertBox.getAttribute('data-k') === key) return;
     alertBox.setAttribute('data-k', key);
-    alertBox.innerHTML = '<span class="isl__aic">' + alertIcon(a) + '</span><span class="isl__atx"><b>' + esc(a.title) + '</b>' +
+    alertBox.innerHTML = symOf(a, 'isl__aic') + '<span class="isl__atx"><b>' + esc(a.title) + '</b>' +
       (a.crumb ? crumbHTML(a.crumb) : a.sub ? '<span>' + esc(a.sub) + '</span>' : '') + '</span>';
   }
 
-  /* ---------- the page: home or a tool ---------- */
+  /* ---------- the top bar: back chevron + title, and search (or × on Lyrics) ---------- */
   function paintBar() {
     const p = view.page;
-    const title = p === 'home' ? '' : p === 'make' ? 'Make a tool' : TOOL[p].name;
-    const key = p;
-    if (bar.getAttribute('data-k') === key) return;
-    bar.setAttribute('data-k', key);
-    bar.innerHTML = '<div class="isl__bl">' + (p !== 'home' ? '<button type="button" class="i-btn" data-a="browse" aria-label="Back to tools">' + ICON.back + '</button>' : '') +
-      '<span class="isl__title">' + esc(title) + '</span></div>' +
-      '<div class="isl__br">' + (p !== 'home' ? '<button type="button" class="i-btn" data-a="home" aria-label="Home">' + ICON.home + '</button>' : '') +
-      '<button type="button" class="i-btn" data-a="browse" aria-label="Search and browse tools">' + ICON.grid + '</button></div>';
+    if (bar.getAttribute('data-k') === p) return;
+    bar.setAttribute('data-k', p);
+    const title = p === 'home' ? '' : p === 'lyrics' ? 'Lyrics' : p === 'notes' ? 'Notifications' : p === 'make' ? 'Make a tool' : TOOL[p].name;
+    bar.innerHTML = '<div class="isl__bl">' + (p !== 'home' && p !== 'lyrics' ? '<button type="button" class="i-btn" data-a="home" aria-label="Back to Home">' + ICON.back + '</button>' : '') +
+      '<span class="isl__title">' + esc(title) + '</span></div><div class="isl__br">' +
+      (p === 'lyrics' ? '<button type="button" class="i-btn" data-a="close-lyrics" aria-label="Close lyrics">' + ICON.x + '</button>'
+                      : '<button type="button" class="i-btn" data-a="browse" aria-label="Search or Ask">' + ICON.search + '</button>') + '</div>';
   }
 
   // structural render; skipped when nothing structural changed, so typing isn't interrupted
@@ -1396,190 +1628,277 @@
     const ae = d.activeElement;
     const k = ae && page.contains(ae) ? ae.getAttribute('data-k') : null;
     const selection = k && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
-    const oldList = page.querySelector('.it__list,.it__notes.is-full');
-    const listTop = oldList ? oldList.scrollTop : 0;
     const oldPage = page.getAttribute('data-page');
-    const oldSettings = new Map(Array.from(page.querySelectorAll('[data-setting] .i-chips'), (row) =>
-      [row.closest('[data-setting]').getAttribute('data-setting'), row.scrollLeft]));
-    const pageTop = oldPage === view.page ? page.scrollTop : 0;
+    const scroller = page.querySelector('[data-scroll]');
+    const top = oldPage === view.page && scroller ? scroller.scrollTop : 0;
+    const todoTop = oldPage === view.page && page.querySelector('.td__list') ? page.querySelector('.td__list').scrollTop : 0;
+    const oldChips = new Map(Array.from(page.querySelectorAll('[data-setting] .i-chips'), (row) => [row.closest('[data-setting]').getAttribute('data-setting'), row.scrollLeft]));
     page.setAttribute('data-page', view.page);
-    page.innerHTML = view.page === 'home' ? homeHTML() : view.page === 'make' ? makeHTML() : toolHTML(view.page);
-    if (view.page === 'home') {
+    const p = view.page;
+    page.innerHTML = p === 'home' ? homeHTML() : p === 'notes' ? notesPageHTML() : p === 'lyrics' ? lyricsHTML() : p === 'make' ? makeHTML() : toolHTML(p);
+    if (oldPage !== p) springAnim(page, [{ opacity: 0.2 }, { opacity: 1 }], 'reveal');
+    sky.stop();
+    if (p === 'home') {
       paintGlance();
-      const cv = page.querySelector('canvas');
+      const cv = page.querySelector('.ih__time canvas');
       if (cv) sky.attach(cv);
-      const labels = page.querySelectorAll('.im__title,.im__artist');
-      requestAnimationFrame(() => {
-        labels.forEach((label) => {
-          const overhang = label.firstElementChild.scrollWidth - label.clientWidth;
-          label.style.setProperty('--marquee-offset', -overhang + 'px');
-          label.classList.toggle('is-overwide', overhang > 2);
-        });
-      });
-    } else sky.stop();
-    if (view.page === 'synctype') paintSync();
-    page.scrollTop = pageTop;
-    const list = page.querySelector('.it__list,.it__notes.is-full');
-    if (list) list.scrollTop = listTop;
-    if (oldPage === view.page) page.querySelectorAll('[data-setting] .i-chips').forEach((row) => {
-      row.scrollLeft = oldSettings.get(row.closest('[data-setting]').getAttribute('data-setting')) || 0;
-    });
+      page.querySelectorAll('[data-marquee]').forEach(marquee);
+      const list = page.querySelector('.td__list');
+      if (list) list.scrollTop = todoTop;
+    }
+    if (p === 'lyrics') { page.querySelectorAll('[data-marquee]').forEach(marquee); lyrics.key = ''; loop.kick(); }
+    if (p === 'notes') notesTilt();
+    if (p === 'timer') { wheels.attach(); loop.kick(); }
+    if (p === 'synctype') paintSync();
+    const sc = page.querySelector('[data-scroll]');
+    if (sc) sc.scrollTop = top;
+    if (oldPage === p) page.querySelectorAll('[data-setting] .i-chips').forEach((row) => { row.scrollLeft = oldChips.get(row.closest('[data-setting]').getAttribute('data-setting')) || 0; });
     if (k) {
       const n = page.querySelector('[data-k="' + k + '"]');
-      if (n) { n.focus({ preventScroll: true }); if (selection) n.setSelectionRange(...selection); }
+      if (n) { n.focus({ preventScroll: true }); if (selection && n.setSelectionRange) try { n.setSelectionRange(...selection); } catch (e) {} }
     }
   }
   function structKey() {
     const p = view.page;
-    const parts = [p, view.listOpen, view.notesOpen, alerts.notes.length, music.playing, music.i, mediaIndex,
-      visuals.favourite(), (S.likes || {})[trackKey()], S.front, timer.running(), prompter.active, previewPhone, behindPreview, behindIgnored, S.batteryExample, S.batteryAllowed, TOOLS.map((t) => +isOn(t.id)).join('')];
-    if (p !== 'home') parts.push(JSON.stringify(S.set), JSON.stringify(S.number), timer.kind, timer.phase, timer.paused != null, timer.waiting, prompter.active, sync.picked.join(), SR ? speech.owner : '');
+    const parts = [p, alerts.notes.length, TOOLS.map((t) => +isOn(t.id)).join(''), S.batteryExample, S.batteryAllowed];
+    if (p === 'home' || p === 'lyrics') parts.push(mediaIndex, music.i, visuals.favourite(), view.gif, get('aiLimits.glance'));
+    if (p !== 'home' && p !== 'lyrics' && p !== 'notes') parts.push(JSON.stringify(S.set), JSON.stringify(S.number), timer.kind, timer.phase, timer.paused != null, timer.waiting,
+      prompter.active, sync.picked.join(), SR ? speech.owner : '', previewPhone, behindPreview, behindIgnored, wheels.kind, (S.known || []).join());
     return parts.join('|');
   }
 
+  /* ---------- controls ---------- */
   function sw(on, data, lab) {
     return '<button type="button" class="i-sw" role="switch" aria-checked="' + on + '" ' + data + ' aria-label="' + esc(lab) + '"><i></i></button>';
   }
-  function front() {
-    return TOOL[S.front] ? S.front : (TOOLS.find((t) => isOn(t.id)) || TOOLS[0]).id;
-  }
+  const pill = (text, attrs, hi) => '<button type="button" class="i-pill' + (hi ? ' i-pill--hi' : '') + '" ' + (attrs || '') + '>' + esc(text) + '</button>';
+  const field = (k, value, ph, attrs) => '<input type="text" class="i-field" data-k="' + k + '" data-input="' + k + '" value="' + esc(value) + '" placeholder="' + esc(ph || '') +
+    '" spellcheck="false" autocomplete="off" aria-label="' + esc(ph || k) + '" ' + (attrs || '') + '>';
+  const row = (lab, ctl, attrs) => '<div class="sr" ' + (attrs || '') + '><span class="sr__l">' + esc(lab) + '</span><div class="sr__c">' + ctl + '</div></div>';
 
+  /* ---------- Home: [clock 150] | [to-do] | [media 230] ---------- */
   function homeHTML() {
     const now = new Date();
     let h = '<div class="ih">';
-    // clock
-    h += '<div class="ih__clock"><div class="ih__sky"><canvas aria-hidden="true"></canvas>' +
-      '<div class="ih__time"><b class="num" data-live="hm">' + hm(now) + '</b><span><i class="num" data-live="sec">' + sec(now) + '</i><i data-live="ampm">' + ampm(now) + '</i></span></div>' +
+    h += '<div class="ih__clock"><div class="ih__time"><canvas aria-hidden="true"></canvas><span class="ih__shade" aria-hidden="true"></span>' +
+      '<div class="ih__tm"><b class="num" data-live="hm">' + hm(now) + '</b><span><i class="num" data-live="sec">' + sec(now) + '</i><i data-live="ampm">' + ampm(now) + '</i></span></div>' +
       '<div class="ih__date" data-live="date">' + esc(dateStr(now)) + '</div></div>' +
-      '<div class="ig" data-glance aria-live="polite"></div></div>';
-    h += '<div class="ih__div"><span class="ig__dots" role="tablist" aria-label="Glance">' + GLANCE.map((g, i) =>
-      '<button type="button" role="tab" data-gdot="' + i + '" aria-label="' + g + '" aria-current="' + (i === glanceI) + '"></button>').join('') + '</span></div>';
-    // active
-    h += '<div class="ih__tasks"><div class="ih__head"><span class="i-h">' + (view.notesOpen ? 'Notifications' : 'Active') + '</span>' +
-      (view.listOpen || view.notesOpen ? '<button type="button" class="i-mini" data-a="closelist" aria-label="Close the list">' + ICON.up + '</button>'
-                                       : '<button type="button" class="i-mini" data-a="list" aria-label="Show every tool">' + ICON.down + '</button>') + '</div>';
-    if (view.notesOpen) h += notesHTML(true);
-    else {
-      const f = front();
-      const others = TOOLS.filter((t) => t.id !== f).sort((a, b) => Number(isOn(b.id)) - Number(isOn(a.id)) || a.name.localeCompare(b.name));
-      if (view.listOpen) h += '<div class="it__list">' + toolCard(TOOL[f], true) + others.map((t) => toolCard(t, true)).join('') + '</div>';
-      else h += toolCard(TOOL[f], false) + notesHTML(false);
+      '<div class="ig" data-glance aria-label="Glance: swipe or scroll for more"></div></div>';
+    h += '<div class="ih__div"><span class="ig__dots" role="tablist" aria-label="Glance pages"></span></div>';
+    h += '<div class="ih__todo">' + todoHTML() + '</div>';
+    h += '<div class="ih__div"></div>';
+    h += '<div class="ih__media">' + mediaHTML() + '</div></div>';
+    if (view.gif != null) h += gifPreviewHTML(view.gif);
+    return h;
+  }
+
+  /* ---------- the To-do column ---------- */
+  const DEFAULT_TODOS = [['Email Prof. Kim about TA hours', false], ['Finish the Tender budgets screen', false], ['Groceries: oat milk, eggs', false],
+    ['Book a flight home', true], ['Renew the parking permit', false]];
+  const todos = () => {
+    if (!Array.isArray(S.todos)) S.todos = DEFAULT_TODOS.map((t, i) => ({ id: 't' + i, text: t[0], done: t[1] }));
+    return S.todos;
+  };
+  function todoRowHTML(t) {
+    return '<div class="td__row' + (t.done ? ' is-done' : '') + '" data-todo="' + esc(t.id) + '">' +
+      '<button type="button" class="td__check" data-todo-toggle role="checkbox" aria-checked="' + t.done + '" aria-label="' + esc(t.text) + '">' + ICON.tick + '</button>' +
+      '<button type="button" class="td__text" data-todo-toggle tabindex="-1"><span>' + esc(t.text) + '</span></button>' +
+      '<button type="button" class="td__del" data-todo-del aria-label="Delete ' + esc(t.text) + '">' + ICON.x + '</button></div>';
+  }
+  function bellHTML() {
+    const n = alerts.notes.length;
+    return n ? '<button type="button" class="td__bell" data-a="notes" aria-label="' + n + ' notifications">' + ICON.bell + '<b class="num">' + n + '</b></button>' : '';
+  }
+  function todoHTML() {
+    return '<div class="td__head"><span class="i-h">To-do</span>' + bellHTML() + '</div>' +
+      '<div class="td__list" role="list">' + todos().map(todoRowHTML).join('') +
+      '<label class="td__add"><span class="td__plus">' + ICON.plus + '</span><input type="text" data-k="todo-add" data-todo-input placeholder="Add a task" aria-label="Add a task" autocomplete="off" spellcheck="false"></label></div>';
+  }
+  const todo = {
+    add(text) {
+      text = text.trim();
+      if (!text) return;
+      const t = { id: 't' + Date.now().toString(36), text, done: false };
+      todos().push(t); save();
+      const list = page.querySelector('.td__list'), add = list && list.querySelector('.td__add');
+      if (!add) return;
+      add.insertAdjacentHTML('beforebegin', todoRowHTML(t));
+      const rowEl = add.previousElementSibling;
+      springAnim(rowEl, [{ height: '0px', opacity: 0, transform: 'translateY(-6px)', marginTop: '-2px' }, { height: '24px', opacity: 1, transform: 'none', marginTop: '0px' }], 'todo');
+      list.scrollTo({ top: list.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+    },
+    toggle(id) {
+      const t = todos().find((x) => x.id === id);
+      if (!t) return;
+      t.done = !t.done; save();
+      const r = page.querySelector('[data-todo="' + CSS.escape(id) + '"]');
+      if (!r) return;
+      r.classList.toggle('is-done', t.done);
+      r.querySelector('.td__check').setAttribute('aria-checked', String(t.done));
+      if (t.done) springAnim(r.querySelector('.td__check'), [{ transform: 'scale(.6)' }, { transform: 'scale(1)' }], 'pop');
+    },
+    del(id) {
+      S.todos = todos().filter((x) => x.id !== id); save();
+      const r = page.querySelector('[data-todo="' + CSS.escape(id) + '"]');
+      if (!r) return;
+      r.style.pointerEvents = 'none';
+      const next = r.nextElementSibling;
+      const anim = springAnim(r, [{ height: '24px', opacity: 1, marginTop: '0px' }, { height: '0px', opacity: 0, marginTop: '-2px' }], 'todo');
+      const done = () => { r.remove(); if (next) { const b = next.querySelector('.td__check, input'); if (b && body.contains(d.activeElement) === false) b.focus({ preventScroll: true }); } };
+      if (anim) { anim.onfinish = done; } else done();
     }
-    h += '</div><div class="ih__div ih__div--2"></div>';
-    return h + '<div class="ih__media">' + mediaHTML() + '</div></div>';
-  }
+  };
 
-  function toolCard(t, expanded) {
-    return '<div class="' + (expanded ? 'it__row' : 'it__card') + '"><button type="button" class="it__icon" data-tool="' + t.id + '" aria-label="Open ' + esc(t.name) + ' settings">' +
-      tile(t.glyph, !isOn(t.id)) + '</button><button type="button" class="it__open" data-pick-tool="' + t.id + '" aria-expanded="' + expanded + '">' +
-      '<span><b>' + esc(t.name) + '</b><small data-live="status-' + t.id + '">' + esc(status(t.id)) + '</small></span></button>' +
-      sw(isOn(t.id), 'data-sw="' + t.id + '"', t.name) + '</div>';
-  }
-
+  /* ---------- the media column: a stack of source cards ---------- */
+  const RR_ART = 'M29 1.25H42.75A14 14 0 0 1 56.75 15.25V42.75A14 14 0 0 1 42.75 56.75H15.25A14 14 0 0 1 1.25 42.75V15.25A14 14 0 0 1 15.25 1.25Z';
+  const BADGE = {
+    spotify: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1ed760"/><path d="M5 7.6c3.4-1 7.2-.7 10.2.9M5.7 10.4c2.8-.8 5.9-.5 8.3.8M6.4 13c2.2-.6 4.5-.4 6.4.6" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    music: '<svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="isl-mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fc5c7d"/><stop offset="1" stop-color="#fa233b"/></linearGradient></defs><rect width="20" height="20" rx="4.6" fill="url(#isl-mg)"/><path d="M8 13.6V6.4l6-1.4v7" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="6.6" cy="13.8" r="1.7" fill="#fff"/><circle cx="12.6" cy="12.2" r="1.7" fill="#fff"/></svg>',
+    safari: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff"/><circle cx="10" cy="10" r="8.4" fill="#1e88f7"/><path d="M13.6 6.4L11 11 6.4 13.6 9 9z" fill="#fff"/><path d="M13.6 6.4L11 11 9 9z" fill="#ff3b30"/></svg>'
+  };
   function transportHTML() {
-    return '<div class="im__btns"><button type="button" data-m="prev" aria-label="Previous">' + ICON.prev + '</button>' +
-      '<button type="button" data-m="play" aria-label="' + (music.playing ? 'Pause' : 'Play') + '">' + (music.playing ? ICON.pause : ICON.play) + '</button>' +
+    return '<div class="mc__btns"><button type="button" data-m="prev" aria-label="Previous">' + ICON.prev + '</button>' +
+      '<button type="button" data-m="play" data-live="play" aria-label="' + (music.playing ? 'Pause' : 'Play') + '">' + (music.playing ? ICON.pause : ICON.play) + '</button>' +
       '<button type="button" data-m="next" aria-label="Next">' + ICON.next + '</button></div>';
   }
-
+  function frontCardHTML(cd) {
+    const tr = music.track(), src = music.source(), liked = !!(S.likes || {})[trackKey()];
+    const art = cd
+      ? '<span class="mc__cd" data-seek tabindex="0" role="slider" aria-label="Playback position: scroll to seek" style="--h:' + tr.hue + '"><span class="mc__disc" data-live="cd"></span><span class="mc__sheen"></span>' +
+        '<svg class="mc__cdring" viewBox="0 0 62 62" aria-hidden="true"><circle class="mc__ring-bg" cx="31" cy="31" r="29.75"/><circle cx="31" cy="31" r="29.75" pathLength="100" data-live="prog"/></svg>' +
+        '<span class="mc__scrub num" data-live="scrub" hidden></span></span>'
+      : '<button type="button" class="mc__art" data-m="app" data-seek style="--h:' + tr.hue + '" aria-label="Open ' + esc(src.name) + '. Scroll here to seek.">' +
+        '<svg class="mc__ring" viewBox="0 0 58 58" aria-hidden="true"><path class="mc__ring-bg" d="' + RR_ART + '"/><path d="' + RR_ART + '" pathLength="100" data-live="prog"/></svg>' +
+        '<span class="mc__badge">' + BADGE[src.id] + '</span><span class="mc__scrub num" data-live="scrub" hidden></span></button>';
+    return '<div class="mc__front' + (cd ? ' mc__front--cd' : '') + '" style="--heart:' + src.heart + '">' + art +
+      '<div class="mc__meta"><div class="mc__name"><button type="button" class="mc__title" data-m="app" data-marquee aria-label="' + esc(tr.title) + '"><span>' + esc(tr.title) + '</span></button>' +
+      '<button type="button" class="mc__heart" data-m="like" aria-pressed="' + liked + '" aria-label="Like ' + esc(tr.title) + '">' + ICON.heart + '</button></div>' +
+      '<span class="mc__artist">' + esc(tr.artist) + '</span>' + transportHTML() + '</div>' +
+      knobHTML(src.id, 'Volume for ' + src.name) + '</div>';
+  }
+  function sourceDots() {
+    return '<div class="mc__dots" aria-label="Audio sources">' + MEDIA.map((s, i) => '<button type="button" data-source="' + i + '" aria-label="' + esc(s.name) +
+      '" aria-pressed="' + (i === mediaIndex) + '" title="' + esc(s.name) + '"></button>').join('') + '</div>';
+  }
   function mediaHTML() {
-    const tr = music.track(), source = music.source();
-    const title = esc(tr.title);
-    const dots = MEDIA.map((entry, i) => '<button type="button" data-source="' + i + '" aria-label="' + esc(entry.name) +
-      '" aria-pressed="' + (i === mediaIndex) + '" title="' + esc(entry.name) + '"></button>').join('');
-    return '<div class="im__card" data-media-card>' +
-      '<button type="button" class="isl__art im__art" data-m="app" data-seek style="--h:' + tr.hue + '" aria-label="Open ' + esc(source.name) + '" title="Scroll to seek. Click to open ' +
-      esc(source.name) + '."><svg class="isl__prog" viewBox="0 0 52 52" aria-hidden="true"><rect x="1.5" y="1.5" width="49" height="49" rx="12" pathLength="100" data-live="prog"/></svg>' +
-      '<span class="im__scrub num" data-live="scrub" hidden></span></button>' +
-      '<div class="im__meta"><div class="im__name"><button type="button" class="im__title" data-m="app" title="' + title + '"><span>' + title + '</span></button>' +
-      '<button type="button" class="im__heart" data-m="like" aria-label="Like track" aria-pressed="' + !!(S.likes || {})[trackKey()] + '">♥</button></div>' +
-      '<button type="button" class="im__artist" data-m="app"><span>' + esc(source.name) + '</span></button>' + transportHTML() + '</div>' +
-      knobHTML(source.id, 'Volume for ' + source.name) + '</div>' +
-      '<div class="im__sources" aria-label="Audio sources">' + dots + '</div>' +
-      (isOn('song-gifs') ? '<div class="im__visuals" aria-label="Song visuals">' + visualButtons() + '</div>' : '');
+    const peeks = Math.min(2, MEDIA.length - 1);
+    return '<div class="mc" data-media-card>' + (peeks > 1 ? '<span class="mc__peek mc__peek--2"></span>' : '') + (peeks > 0 ? '<span class="mc__peek mc__peek--1"></span>' : '') +
+      frontCardHTML(false) + '</div>' + sourceDots() +
+      (isOn('song-gifs') ? '<div class="mc__gifs" aria-label="Song GIFs">' + gifTilesHTML() + '</div>' : '');
   }
-
-  function visualButtons() {
-    return visuals.ids().map((i) =>
-      '<button type="button" class="im__visual" data-visual="' + i + '" aria-label="Open visual ' + (i + 1) + '"><span class="im__frame im__frame--' + i +
-      '" aria-hidden="true"></span></button>').join('');
+  function gifTilesHTML() {
+    const fav = visuals.favourite();
+    return visuals.ids().map((i) => '<div class="mc__gif"><button type="button" class="mc__gopen" data-visual="' + i + '" aria-label="Enlarge GIF ' + (i + 1) + '">' +
+      '<span class="im__frame im__frame--' + i + '" aria-hidden="true"></span></button><button type="button" class="mc__gheart" data-gfav="' + i + '" aria-pressed="' + (fav === i) +
+      '" aria-label="' + (fav === i ? 'Remove favourite' : 'Favourite') + '">' + ICON.heart + '</button></div>').join('');
   }
-
+  function gifPreviewHTML(i) {
+    const fav = visuals.favourite() === i, q = encodeURIComponent(music.track().title);
+    return '<div class="gp" data-gp><div class="gp__box" role="dialog" aria-label="GIF preview"><span class="im__frame im__frame--' + i + ' gp__frame"></span>' +
+      '<div class="gp__bar"><span class="gp__t"><b>' + esc(music.track().title) + '</b><small>Song GIF ' + (i + 1) + ' · sample</small></span>' +
+      '<a class="i-pill" href="https://giphy.com/search/' + q + '" target="_blank" rel="noopener noreferrer">Open on GIPHY</a>' +
+      '<button type="button" class="i-pill gp__fav" data-gfav="' + i + '" aria-pressed="' + fav + '">' + ICON.heart + (fav ? 'Favourite' : 'Favourite') + '</button>' +
+      '<button type="button" class="i-btn" data-a="gif-close" aria-label="Close preview">' + ICON.x + '</button></div></div></div>';
+  }
   function trackKey() { return music.source().id + ':' + music.track().title; }
 
-  function handleTransport(action) {
-    if (action === 'play') music.toggle();
-    else if (action === 'prev') music.prev();
-    else if (action === 'next') music.next();
-    else if (action === 'app') { close(); showMediaDialog(); }
-    else if (action === 'like') {
-      S.likes = S.likes || {};
-      const key = trackKey();
-      if (S.likes[key]) delete S.likes[key]; else S.likes[key] = true;
-      save();
-      refresh();
-    }
-  }
-
-  const mediaDialog = d.createElement('dialog');
-  mediaDialog.className = 'im__dialog';
-  mediaDialog.setAttribute('aria-label', 'Island media');
-  os.appendChild(mediaDialog);
-  let dialogVisual = null;
-  function paintMediaDialog() {
-    const visual = dialogVisual !== null;
-    mediaDialog.innerHTML = '<div class="im__dialog-head"><b>' + esc(visual ? music.track().title : music.source().name) +
-      '</b><form method="dialog"><button type="submit" aria-label="Close">×</button></form></div>' +
-      (visual
-        ? '<div class="im__frame im__frame--' + dialogVisual + '"></div><button type="button" class="i-pill" data-favourite aria-pressed="' +
-          (visuals.favourite() === dialogVisual) + '">' + (visuals.favourite() === dialogVisual ? 'Remove visual favourite' : 'Favourite visual') + '</button>'
-        : '<p>' + esc(music.track().title) + ' · ' + esc(music.source().artist) + '</p>' + transportHTML() +
-          '<label>Playback position <input type="range" data-dialog-seek min="0" max="' + Math.floor(music.dur() - 1) +
-          '" value="' + Math.floor(music.elapsed()) + '"></label>');
-  }
-  function showMediaDialog(visual = null) {
-    dialogVisual = visual;
-    paintMediaDialog();
-    mediaDialog.showModal();
-  }
-  mediaDialog.addEventListener('click', (event) => {
-    const action = event.target.closest('[data-m]');
-    if (action) { handleTransport(action.getAttribute('data-m')); paintMediaDialog(); mediaDialog.querySelector('[data-m="' + action.getAttribute('data-m') + '"]').focus(); }
-    if (event.target.closest('[data-favourite]')) { visuals.choose(dialogVisual); paintMediaDialog(); mediaDialog.querySelector('[data-favourite]').focus(); }
-  });
-  mediaDialog.addEventListener('change', (event) => {
-    if (event.target.matches('[data-dialog-seek]')) music.seek(Number(event.target.value));
-  });
-
   function knobHTML(which, lab) {
-    const v = Audio.vol[which];
-    return '<span class="i-knob" role="slider" tabindex="0" data-knob="' + which + '" aria-label="' + lab + '" aria-valuemin="0" aria-valuemax="150" aria-valuenow="' + Math.round(v * 100) + '">' +
-      '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" pathLength="100" class="i-knob__track"/><circle cx="22" cy="22" r="18" pathLength="100" class="i-knob__fill" data-live="knob-' + which + '"/></svg>' +
-      '<b class="num" data-live="knobv-' + which + '">' + Math.round(v * 100) + '</b></span>';
-  }
-  function notesHTML(full) {
-    if (!alerts.notes.length) return '<p class="it__none">No notifications</p>';
-    const list = full ? alerts.notes : alerts.notes.slice(0, 2);
-    return '<div class="it__notes' + (full ? ' is-full' : '') + '">' + (full ? '' : '<button type="button" class="it__more" data-a="notes" aria-label="Show every notification"></button>') +
-      list.map((a) => '<div class="it__note"><b>' + esc(a.title) + '</b><span>' + esc(a.crumb ? a.crumb.join(' › ') : a.sub || '') + '</span><time>' + timeShort(a.at) + '</time></div>').join('') +
-      (full ? '<button type="button" class="i-pill" data-a="clearnotes">Clear</button>' : '') + '</div>';
+    return '<span class="i-knob" role="slider" tabindex="0" data-knob="' + which + '" aria-label="' + esc(lab) + '" aria-valuemin="0" aria-valuemax="150" aria-valuenow="100" title="Scroll to change. Double-click for 100.">' +
+      '<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(135 20 20)"><circle class="i-knob__track" cx="20" cy="20" r="15.5" pathLength="100"/>' +
+      '<circle class="i-knob__fill" cx="20" cy="20" r="15.5" pathLength="100" data-live="knob-' + which + '"/><circle class="i-knob__boost" cx="20" cy="20" r="15.5" pathLength="100" data-live="knobb-' + which + '"/></g>' +
+      '<line class="i-knob__needle" x1="20" y1="16" x2="20" y2="9" data-live="knobn-' + which + '"/></svg><b class="num" data-live="knobv-' + which + '"></b></span>';
   }
 
-  /* ---------- tool pages ---------- */
-  function setRow(s) {
-    const lab = s.path.length > 1 ? s.path.slice(-1)[0] + '<small>' + esc(s.path[0]) + '</small>' : esc(s.path[0]);
-    let ctl;
-    if (s.type === 'toggle') ctl = sw(!!get(s.id), 'data-set="' + s.id + '"', s.path.join(' '));
-    else ctl = '<span class="i-chips" role="radiogroup" aria-label="' + esc(s.path.join(' ')) + '">' + optionsOf(s).map((o, i) =>
-      '<button type="button" role="radio" aria-checked="' + (!Number.isFinite(S.number[s.id]) && get(s.id) === i) + '" data-set="' + s.id + '" data-i="' + i + '" data-k="' + s.id + '-' + i + '">' + esc(o.label) + '</button>').join('') + '</span>';
-    if (numberSettings[s.id]) {
-      const [min, max, unit] = numberSettings[s.id];
-      ctl = '<div class="i-set__number">' + ctl + '<label><input type="number" step="any" min="' + min + '" max="' + max +
-        '" value="' + (Number.isFinite(S.number[s.id]) ? S.number[s.id] : '') + '" data-set-number="' + s.id + '" data-k="' + s.id +
-        '-number" aria-label="Custom ' + esc(s.path.at(-1)) + '" placeholder="Custom"> ' + unit + '</label></div>';
-    }
-    return '<div class="i-set" data-setting="' + s.id + '"><span class="i-set__l">' + lab + '</span>' + ctl + '</div>';
+  /* ---------- Notifications ---------- */
+  function notesPageHTML() {
+    if (!alerts.notes.length) return '<div class="nt"><p class="nt__none">No notifications</p></div>';
+    return '<div class="nt" data-notes data-scroll>' + alerts.notes.map((a) => '<div class="nt__row">' + symOf(a, 'nt__ic') +
+      '<span class="nt__tx">' + esc(noteText(a)) + '</span><time data-ago="' + a.at.getTime() + '">' + ago(a.at) + '</time></div>').join('') + '</div>';
   }
+  function notesTilt() {
+    const box = page.querySelector('[data-notes]');
+    if (!box) return;
+    const top = box.scrollTop, H = box.clientHeight;
+    box.querySelectorAll('.nt__row').forEach((r) => {
+      const y = r.offsetTop - top, h = r.offsetHeight;
+      let k = 0;
+      if (y < 0) { k = Math.min(1, -y / h); r.style.transformOrigin = '50% 100%'; r.style.transform = 'perspective(260px) rotateX(' + (k * 40).toFixed(1) + 'deg)'; }
+      else if (y + h > H) { k = Math.min(1, (y + h - H) / h); r.style.transformOrigin = '50% 0%'; r.style.transform = 'perspective(260px) rotateX(' + (-k * 40).toFixed(1) + 'deg)'; }
+      else r.style.transform = '';
+      r.style.opacity = (1 - k * 0.85).toFixed(2);
+    });
+  }
+
+  /* ---------- Lyrics ---------- */
+  function lyricsHTML() {
+    return '<div class="ly"><div class="ly__left"><div class="mc mc--solo" data-media-card>' + frontCardHTML(true) + '</div>' + sourceDots() + '</div>' +
+      '<div class="ly__div"></div><div class="ly__right"><span class="ly__tag" data-live="lytag"></span><div class="ly__drum" data-drum></div></div></div>';
+  }
+  const lyrics = { key: '', phase: '', idx: -9, words: [], findUntil: 0 };
+  function lyricsData(tr) {
+    const L = LYRICS[tr.title];
+    if (!L) return null;
+    const dur = BARS * 4 * 60 / tr.bpm;
+    return { sync: L.sync, lines: L.lines.map((ln, i) => {
+      const t0 = ln[0], t1 = i + 1 < L.lines.length ? L.lines[i + 1][0] : dur;
+      const ws = ln[1].split(' ');
+      return { t: t0, words: ws.map((w, j) => ({ w, t: t0 + (t1 - t0) * 0.8 * j / ws.length })) };
+    }) };
+  }
+  function lyricsFrame() {
+    const drum = page.querySelector('[data-drum]');
+    if (!drum) return;
+    const key = trackKey();
+    if (lyrics.key !== key) { lyrics.key = key; lyrics.findUntil = performance.now() + 650; lyrics.phase = ''; }
+    const data = lyricsData(music.track());
+    const phase = performance.now() < lyrics.findUntil ? 'finding' : data ? 'lines' : 'none';
+    const tag = page.querySelector('[data-live="lytag"]');
+    if (phase !== lyrics.phase) {
+      lyrics.phase = phase; lyrics.idx = -9;
+      drum.classList.toggle('is-line', !!data && data.sync === 'line');
+      if (phase !== 'lines') drum.innerHTML = '<p class="ly__state">' + (phase === 'finding' ? 'Finding lyrics…' : 'No lyrics found') + '</p>';
+      else drum.innerHTML = data.lines.map((ln, i) => '<p class="ly__line" data-l="' + i + '">' + ln.words.map((w) => '<span>' + esc(w.w) + '</span>').join(' ') + '</p>').join('');
+      if (tag) tag.textContent = phase === 'lines' ? (data.sync === 'word' ? 'Word-synced' : 'Line-synced') : '';
+    }
+    if (phase !== 'lines') return;
+    const t = mediaScrub.target ?? music.elapsed();
+    let idx = 0;
+    data.lines.forEach((ln, i) => { if (t >= ln.t) idx = i; });
+    const lines = drum.children;
+    if (idx !== lyrics.idx) {
+      const first = lyrics.idx === -9;
+      lyrics.idx = idx;
+      Array.from(lines).forEach((el, i) => {
+        const k = i - idx, a = Math.abs(k);
+        el.style.transition = first ? 'none' : '';
+        el.style.transform = 'translateY(-50%) translateZ(-66px) rotateX(' + (-34 * k) + 'deg) translateZ(66px) scale(' + (k ? 0.7 : 1) + ')';
+        el.style.opacity = a === 0 ? 1 : a === 1 ? 0.4 : 0;
+        el.classList.toggle('is-now', k === 0);
+      });
+    }
+    if (data.sync === 'word') {
+      const cur = lines[idx];
+      if (cur) Array.from(cur.children).forEach((s, j) => s.classList.toggle('is-sung', t >= data.lines[idx].words[j].t));
+      Array.from(lines).forEach((el, i) => { if (i !== idx) Array.from(el.children).forEach((s) => s.classList.remove('is-sung')); });
+    }
+  }
+
+  /* ---------- tool pages: SettingRow, chips, pills and switches ---------- */
+  function setCtl(id) {
+    const s = SET[id];
+    if (s.type === 'toggle') return sw(!!get(id), 'data-set="' + id + '"', s.path.join(' '));
+    let ctl = '<span class="i-chips" role="radiogroup" aria-label="' + esc(s.path.join(' ')) + '">' + optionsOf(s).map((o, i) =>
+      '<button type="button" role="radio" aria-checked="' + (!Number.isFinite(S.number[id]) && get(id) === i) + '" data-set="' + id + '" data-i="' + i + '">' + esc(o.label) + '</button>').join('') + '</span>';
+    if (numberSettings[id]) {
+      const [min, max, unit] = numberSettings[id];
+      ctl += '<label class="i-num"><input type="number" step="any" min="' + min + '" max="' + max + '" value="' + (Number.isFinite(S.number[id]) ? S.number[id] : '') +
+        '" data-set-number="' + id + '" data-k="' + id + '-number" aria-label="Custom ' + esc(s.path.at(-1)) + '" placeholder="Custom">' + esc(unit) + '</label>';
+    }
+    return ctl;
+  }
+  const RS = (id, lab) => row(lab || SET[id].path.at(-1), setCtl(id), 'data-setting="' + id + '"');
+  const demoBtn = (what, txt, hi) => pill(txt || 'Show the alert', 'data-demo="' + what + '"', hi);
+  const draft = (k, def) => view.draft[k] ?? def;
   const NOTES = {
     awareness: 'Here: say one of the words above and the alert drops out of the notch. ' + LISTEN_NOTE + ' Knock detection needs the Mac’s own audio pipeline, so here it’s a button.',
     timer: 'Works here as on the Mac: a running timer shows beside the notch, and break reminders count the time this page is in front.',
@@ -1587,134 +1906,293 @@
     synctype: 'On the Mac you pick fields in any app and type in the box under the notch. Here the three fields stand in for those apps.',
     'ai-limits': 'On the Mac it reads Claude’s and ChatGPT’s 5-hour and weekly usage from their local logs. The numbers here are a sample.',
     'ai-updates': 'On the Mac it watches the chat windows, Dock badges and notification banners. Here it shows the alert it drops.',
-    'behind-me': 'On the Mac it uses the camera and Apple Vision, and nothing is saved or sent. Here it shows the alert it drops.',
+    'behind-me': 'On the Mac it uses the camera and Apple Vision, and nothing is saved or sent. Here the camera, faces and people are a sample.',
     chatresume: 'On the Mac it watches one ChatGPT chat and picks it back up when the limit resets. Here it shows the alert it drops.',
     'audio-sync': 'The pairing and permission flow uses a sample phone.',
-    'song-gifs': 'This demo rotates local animated visuals. Favourites are saved in this browser.',
+    'song-gifs': 'This demo rotates local animated visuals. Favourites are saved in this browser, and keys typed here stay in this browser.',
     'air-mouse': 'Opening the demo app shows the portfolio’s Air Mouse window. System cursor control is available in the Mac app.',
     nova: 'Opening the demo app shows the portfolio’s Nova window.',
     'battery-warning': 'This example uses a sample battery level and runs within the demo.'
   };
   function toolHTML(id) {
     const t = TOOL[id], on = isOn(id);
-    const blurb = (appInfo(id).summary || [])[0] || '';
-    let h = '<div class="ip"><div class="ip__head">' + tile(t.glyph, !on) + '<span><b>' + esc(t.name) + '</b><small data-live="status-' + id + '">' + esc(status(id)) + '</small></span>' +
-      sw(on, 'data-sw="' + id + '"', t.name) + '</div>';
-    if (blurb) h += '<p class="ip__blurb">' + esc(blurb) + '</p>';
-    h += widgetHTML(id, on);
-    const sets = SETTINGS.filter((s) => s.tool === id);
-    if (sets.length) h += '<div class="ip__sets">' + sets.map(setRow).join('') + '</div>';
-    h += '<p class="ip__note">' + esc(NOTES[id] || '') + '</p>';
+    let h = '<div class="ip" data-scroll><div class="ip__head"><span class="ip__sym' + (on ? '' : ' is-off') + '">' + sym(t.sym || t.glyph) + '</span>' +
+      '<span class="ip__st" data-live="status-' + id + '">' + esc(status(id)) + '</span>' + sw(on, 'data-sw="' + id + '"', t.name) + '</div>';
+    h += toolRows(id, on);
+    if (NOTES[id]) h += '<p class="ip__note">' + esc(NOTES[id]) + '</p>';
     return h + '</div>';
   }
-  function demoBtn(what, txt) { return '<button type="button" class="i-pill" data-demo="' + what + '">' + esc(txt || 'Show the alert') + '</button>'; }
-  function widgetHTML(id, on) {
+  function toolRows(id, on) {
     switch (id) {
       case 'awareness':
-        return '<div class="ip__w"><label class="i-field"><span>Listen for</span><input type="text" data-k="listenFor" data-input="listenFor" value="' +
-          esc(S.listenFor == null ? 'excuse me, Sean' : S.listenFor) + '" spellcheck="false" autocomplete="off"></label>' +
-          '<label class="i-field"><span>Call-out words</span><input type="text" data-k="callOutWords" data-input="callOutWords" value="' +
-          esc(S.callOutWords ?? 'hey, yo, bro') + '" spellcheck="false" autocomplete="off"></label>' +
-          '<p class="ip__heard" data-live="heard"></p><div class="i-row">' + demoBtn('callout', 'Test a call-out') + demoBtn('knock', 'Test a knock') + '</div></div>';
-      case 'timer': {
-        let h = '<div class="ip__w ip__timer"><b class="num ip__big" data-live="timerbig">' + (timer.running() ? clock(timer.left()) : clock(num('timer.focus') * 60)) + '</b>' +
-          '<span class="ip__phase" data-live="timerlabel">' + esc(timer.running() ? timer.label() : 'Pomodoro: ' + label('timer.focus') + ' focus') + '</span><div class="i-row">';
-        if (timer.running()) {
-          if (timer.waiting) h += '<button type="button" class="i-pill i-pill--hi" data-t="continue">Start ' + (timer.waiting === 'focus' ? 'focus' : 'break') + '</button>';
-          else h += '<button type="button" class="i-pill i-pill--hi" data-t="' + (timer.paused != null ? 'resume' : 'pause') + '">' +
-            (timer.paused != null ? 'Resume' : 'Pause') + '</button><button type="button" class="i-pill" data-t="extend">+1 min</button>';
-          if (timer.kind === 'pomo') h += '<button type="button" class="i-pill" data-t="skip">Skip</button>';
-          h += '<button type="button" class="i-pill" data-t="stop">Stop</button>';
-        }
-        return h + '</div><div class="i-row ip__duration"><label class="i-field"><span>Duration</span><input type="text" data-k="timer-duration" data-timer-duration value="' + esc(view.timerDuration ?? '5 min') + '" placeholder="5 min or 1:30" autocomplete="off"></label>' +
-          '<button type="button" class="i-pill" data-t="custom">Start timer</button></div><div class="i-row">' +
-          '<button type="button" class="i-pill" data-t="pomo">' + (timer.kind === 'pomo' ? 'Restart' : 'Start') + ' Pomodoro</button>' +
-          [1, 5, 15, 30, 60].map((m) => '<button type="button" class="i-pill" data-t="m' + m + '">' + m + ' min</button>').join('') + '</div></div>';
-      }
+        return row('Test alert', demoBtn('callout', 'Call-out') + demoBtn('knock', 'Knock')) +
+          row('Last heard', '<span class="sr__v" data-live="heard">' + (awareness.heard ? '“' + esc(awareness.heard) + '”' : 'Nothing yet') + '</span>') +
+          row('Listen for', field('listenFor', draft('listenFor', S.listenFor == null ? 'excuse me, Sean' : S.listenFor), 'Words, separated by commas') + pill('Save', 'data-save="listenFor"')) +
+          row('Casual call-outs', setCtl('awareness.callOuts') + field('callOutWords', draft('callOutWords', S.callOutWords ?? 'hey, yo, bro'), 'Call-out words') + pill('Save', 'data-save="callOutWords"'), 'data-setting="awareness.callOuts"') +
+          row('Knocks & doorbells', setCtl('awareness.knocks') + setCtl('awareness.knockSensitivity'), 'data-setting="awareness.knockSensitivity"') +
+          row('Microphone', '<span class="i-chips"><button type="button" role="radio" aria-checked="true">Browser default</button></span>') +
+          RS('awareness.alertSound') + RS('awareness.alertSeconds') + RS('awareness.cooldown') + RS('awareness.language') +
+          row('Direction', demoBtn('calibrate', 'Calibrate front')) +
+          row('Advanced', demoBtn('settings-file', 'Settings file') + demoBtn('reload-file', 'Reload file') + demoBtn('log', 'Log'));
+      case 'behind-me':
+        return row('Test alert', demoBtn('behind', 'Try a warning')) + RS('behindMe.range') + RS('behindMe.voice') + RS('behindMe.sound') + RS('behindMe.feet') + RS('behindMe.testMode') +
+          row('My face', '<span class="sr__v">Saved · 12 photos · sample</span>' + demoBtn('face', 'Retake')) +
+          row('Someone you know', field('knownName', draft('knownName', ''), 'Their name') + pill('Add', 'data-save="knownName"')) +
+          row('Known people', '<span class="sr__tags">' + (S.known || ['Mom', 'Alex', 'Priya']).map((n) => '<span>' + esc(n) + '</span>').join('') + '</span>') +
+          RS('behindMe.showKnown') + RS('behindMe.tolerance') +
+          row('Camera view', demoBtn('camera', behindPreview ? 'Hide' : 'Show') + (behindPreview ? '<span class="sr__v">Sample feed · ' + (behindIgnored ? 'person ignored' : 'stranger ~2 m behind') + '</span>' : '')) +
+          row('People folder', demoBtn('folder', 'Show in Finder')) +
+          row('Ignore everyone in view', demoBtn('ignore', behindIgnored ? 'Stop ignoring' : 'Ignore'));
+      case 'air-mouse':
+        return row('Open AirMouse window', demoBtn('open-air-mouse', 'Open', true)) + row('Folder', demoBtn('folder', 'Show in Finder'));
+      case 'song-gifs':
+        return row('Show GIFs', sw(on, 'data-sw="song-gifs"', 'Show GIFs')) + RS('song-gifs.interval') +
+          row('GIPHY API key', field('giphyKey', S.giphyKey || '', 'Paste a key', 'type="password"')) +
+          row('KLIPY API key', field('klipyKey', S.klipyKey || '', 'Paste a key', 'type="password"')) + RS('song-gifs.ai');
+      case 'ai-limits':
+        return '<div class="ip__lim">' + [['claude', 'Claude', 34, 21, 'resets 11:40 PM'], ['chatgpt', 'ChatGPT', 8, 12, 'resets Thu']].map((r) =>
+          '<div class="gl__row"><span class="gl__logo gl__logo--' + r[0] + '">' + LOGO[r[0]] + '</span><b>' + r[1] + '</b><span class="gl__bars"><span class="gl__bar"><i style="width:' + r[2] + '%"></i></span>' +
+          '<span class="gl__bar"><i style="width:' + r[3] + '%"></i></span></span><span class="gl__pc num"><b>5h ' + r[2] + '%</b><small>week ' + r[3] + '%</small></span><small class="ip__rs">' + r[4] + '</small></div>').join('') + '</div>' +
+          RS('aiLimits.glance') + RS('aiLimits.resetAlerts') + RS('aiLimits.interval') + row('Claude Code status line', demoBtn('statusline', 'Set up')) + row('Test alert', demoBtn('reset', 'Limit reset'));
+      case 'ai-updates':
+        return row('Test alert', demoBtn('claude', 'Claude finished') + demoBtn('chatgpt', 'ChatGPT finished')) + row('Watching', '<span class="sr__v">Claude, ChatGPT</span>');
+      case 'timer':
+        return pickerHTML() +
+          row('Pomodoro', pill(timer.kind === 'pomo' ? 'Restart' : 'Start', 'data-t="pomo"') + (timer.kind === 'pomo' ? pill('Skip', 'data-t="skip"') : '') +
+            (timer.kind === 'pomo' ? '<span class="sr__v" data-live="timerlabel">' + esc(timer.label()) + '</span>' : '')) +
+          RS('timer.focus') + RS('timer.shortBreak') + RS('timer.longBreak') + RS('timer.rounds') + RS('timer.autoContinue') + RS('timer.breakReminders', 'Break reminders') + RS('timer.sound');
       case 'prompter':
-        return '<div class="ip__w"><textarea class="i-area" data-k="script" data-input="script" rows="4" spellcheck="false" aria-label="Script" placeholder="Paste or type your script here">' +
+        return '<textarea class="i-area" data-k="script" data-input="script" rows="4" spellcheck="false" aria-label="Script" placeholder="Paste or type your script here">' +
           esc(S.script == null ? SAMPLE_SCRIPT : S.script) + '</textarea><div class="i-row">' +
-          (prompter.active ? '<button type="button" class="i-pill i-pill--hi" data-pr="stop">Stop</button>' : '<button type="button" class="i-pill i-pill--hi" data-pr="start">Start reading</button>') +
-          '<button type="button" class="i-pill" data-pr="sample">Sample script</button></div></div>';
+          (prompter.active ? pill('Stop', 'data-pr="stop"', true) : pill('Start reading', 'data-pr="start"', true)) +
+          pill('Top', 'data-pr="top"') + pill('Done', 'data-pr="done"') + pill('Sample script', 'data-pr="sample"') + '</div>' + RS('prompter.textSize');
       case 'synctype':
-        return '<div class="ip__w sy"><div class="sy__apps">' + sync.fields.map((f, i) =>
+        return row('Start now', pill('Start', 'data-sync-start', true)) +
+          '<div class="sy"><div class="sy__apps">' + sync.fields.map((f, i) =>
           '<button type="button" class="sy__f" data-sy="' + i + '" aria-pressed="false"><span class="sy__n"></span><b>' + f.name + '</b><span class="sy__s"></span><span class="sy__d"></span></button>').join('') +
           '</div><textarea class="i-area sy__box" data-k="syncbox" data-input="sync" rows="2" ' + (on ? '' : 'disabled ') +
           'aria-label="Type once" placeholder="' + (on ? 'Pick fields above, then type here' : 'Turn syncType on to type') + '"></textarea>' +
           '<div class="i-row"><button type="button" class="i-pill" data-sync-attach ' + (!on || !sync.picked.length ? 'disabled' : '') +
           '>Add attachments</button><input type="file" data-sync-file-input multiple hidden><span class="ip__hint" data-sync-files></span></div>' +
           '<p class="ip__hint">Return sends to the selected demo fields · Shift+Return adds a line · Esc cancels · ⌘U adds attachment names</p></div>';
-      case 'ai-limits':
-        return '<div class="ip__w ig__lim ig__lim--big">' + [['Claude', 34, 21, 'resets 11:40 PM'], ['ChatGPT', 0, 12, 'resets Thu']].map((r) =>
-          '<div><b>' + r[0] + '</b><span class="ig__bar"><i style="width:' + r[1] + '%"></i></span><small>5h ' + r[1] + '%</small>' +
-          '<span class="ig__bar"><i style="width:' + r[2] + '%"></i></span><small>Week ' + r[2] + '%</small></div>').join('') +
-          '<div class="i-row">' + demoBtn('reset', 'Show the reset alert') + '</div></div>';
-      case 'ai-updates': return '<div class="ip__w i-row">' + demoBtn('claude', 'Claude finished') + demoBtn('chatgpt', 'ChatGPT finished') + '</div>';
-      case 'behind-me':
-        return '<div class="ip__w"><div class="i-row">' + demoBtn('camera', behindPreview ? 'Hide camera preview' : 'Show camera preview') +
-          demoBtn('ignore', behindIgnored ? 'Stop ignoring people' : 'Ignore everyone in view') + demoBtn('behind', 'Try a warning') + '</div>' +
-          (behindPreview ? '<p class="ip__sample">Sample camera feed · ' + (behindIgnored ? 'Person ignored' : 'Person detected ~2 m behind') + '</p>' : '') + '</div>';
-      case 'chatresume': return '<div class="ip__w i-row">' + demoBtn('resume') + '</div>';
       case 'audio-sync':
-        return '<div class="ip__w i-row">' + (previewPhone === 'none' ? demoBtn('phone-connect', 'Connect demo iPhone') :
-          previewPhone === 'pending' ? demoBtn('phone-allow', 'Allow Demo iPhone') + demoBtn('phone-disconnect', 'Deny') :
-          demoBtn('phone-disconnect', 'Stop Demo iPhone listening')) + '</div>';
-      case 'air-mouse': return '<div class="ip__w i-row">' + demoBtn('open-air-mouse', 'Open Air Mouse') + '</div>';
-      case 'nova': return '<div class="ip__w i-row">' + demoBtn('open-nova', 'Open Nova') + '</div>';
+        return row('Stream', previewPhone === 'none' ? demoBtn('phone-connect', 'Connect demo iPhone') :
+          previewPhone === 'pending' ? demoBtn('phone-allow', 'Allow Demo iPhone', true) + demoBtn('phone-disconnect', 'Deny') :
+          demoBtn('phone-disconnect', 'Stop streaming') + '<span class="sr__v">Demo iPhone · sample</span>') + RS('audioSync.gain');
+      case 'nova': return row('Launcher', demoBtn('open-nova', 'Open Nova', true));
+      case 'chatresume': return row('Test alert', demoBtn('resume'));
       case 'battery-warning':
-        return '<div class="ip__w i-row">' + (S.batteryAllowed ? demoBtn('battery-test', 'Test low battery alert') : demoBtn('battery-allow', 'Allow example')) + '</div>';
+        return row('Example', S.batteryAllowed ? demoBtn('battery-test', 'Test low battery alert') : demoBtn('battery-allow', 'Allow example', true));
     }
     return '';
   }
   const toolPrompt = 'Create an Island tool folder with tool.json and a small executable. Include a name, identifier and entry point. Print bounded JSON lines for status and alerts. Ask me to review the files before enabling the tool.';
   function makeHTML() {
-    return '<div class="ip"><p class="ip__blurb">Try the Battery Warning example or copy a starter prompt for writing an Island tool.</p>' +
+    return '<div class="ip" data-scroll><p class="ip__blurb">Try the Battery Warning example or copy a starter prompt for writing an Island tool.</p>' +
       '<textarea class="i-area" data-k="tool-prompt" aria-label="Tool creation prompt" rows="4" readonly>' + esc(toolPrompt) + '</textarea>' +
-      '<div class="i-row"><button type="button" class="i-pill" data-demo="copy-tool">Copy the prompt</button>' +
-      demoBtn('battery-add', S.batteryExample ? 'Open example' : 'Add an example') +
+      '<div class="i-row">' + demoBtn('copy-tool', 'Copy the prompt') + demoBtn('battery-add', S.batteryExample ? 'Open example' : 'Add an example') +
       '<a class="i-pill" href="project-island.html">Island case study</a></div></div>';
   }
 
-  /* ---------- live bits that change every second ---------- */
+  /* ---------- the Timer's "Set timer" card: three number wheels ---------- */
+  const TIMER_TINT = { study: '#ff9f0a', break: '#30d158' };
+  const ROW = 26;
+  const pickSaved = S.pick && typeof S.pick === 'object' ? S.pick : { h: 0, m: 25, s: 0, kind: 'study' };
+  const wheels = {
+    kind: pickSaved.kind === 'break' ? 'break' : 'study',
+    w: { h: { max: 24 }, m: { max: 60 }, s: { max: 60 } },
+    drag: null, idle: 0, ran: false,
+    mod(k, i) { const n = this.w[k].max; return ((Math.round(i) % n) + n) % n; },
+    value(k) { return this.mod(k, this.w[k].target); },
+    seconds() { return this.value('h') * 3600 + this.value('m') * 60 + this.value('s'); },
+    store() { S.pick = { h: this.value('h'), m: this.value('m'), s: this.value('s'), kind: this.kind }; save(); },
+    set(h, m, s, jump) {
+      [['h', h], ['m', m], ['s', s]].forEach(([k, v]) => {
+        const w = this.w[k], cur = Math.round(w.target);
+        let delta = v - this.mod(k, cur);
+        if (delta > w.max / 2) delta -= w.max;
+        if (delta < -w.max / 2) delta += w.max;
+        w.target = cur + delta;
+        if (jump) { w.pos = w.target; w.vel = 0; }
+      });
+    },
+    setSecs(secs, jump) { secs = Math.max(0, Math.ceil(secs)); this.set(Math.floor(secs / 3600) % 24, Math.floor(secs % 3600 / 60), secs % 60, jump); },
+    attach() { this.paint(); },
+    frame(dt) {
+      const running = timer.running();
+      if (running) this.setSecs(timer.left());
+      else if (this.ran) this.set(S.pick ? S.pick.h : 0, S.pick ? S.pick.m : 25, S.pick ? S.pick.s : 0);
+      this.ran = running;
+      Object.keys(this.w).forEach((k) => {
+        const w = this.w[k];
+        if (this.drag && this.drag.k === k) { w.pos = w.target; w.vel = 0; return; }
+        const a = 437 * (w.target - w.pos) - 36 * w.vel;   // spring(0.3, 0.86)
+        w.vel += a * dt; w.pos += w.vel * dt;
+        if (Math.abs(w.target - w.pos) < 0.001 && Math.abs(w.vel) < 0.01) { w.pos = w.target; w.vel = 0; }
+      });
+      this.paint();
+      return true;
+    },
+    paint() {
+      Object.keys(this.w).forEach((k) => {
+        const el = page.querySelector('[data-wheel="' + k + '"]');
+        if (!el) return;
+        const w = this.w[k], base = Math.round(w.pos);
+        Array.from(el.children).forEach((n, j) => {
+          const i = base + j - 3, dd = i - w.pos, ad = Math.min(Math.abs(dd), 3);
+          const txt = String(this.mod(k, i)).padStart(2, '0');
+          if (n.textContent !== txt) n.textContent = txt;
+          n.setAttribute('data-i', i);
+          n.style.transform = 'translateY(' + (dd * ROW - ROW / 2).toFixed(2) + 'px) rotateX(' + (-dd * 24).toFixed(1) + 'deg) scale(' + (1 - ad * 0.14).toFixed(3) + ')';
+          n.style.opacity = Math.max(0, 1 - ad * 0.34).toFixed(2);
+          n.classList.toggle('is-sel', Math.abs(dd) < 0.5);
+        });
+        el.setAttribute('aria-valuenow', this.mod(k, w.target));
+      });
+      const barEl = page.querySelector('[data-live="tpbar"]');
+      if (barEl) barEl.style.transform = 'scaleX(' + (timer.running() && timer.total ? clamp(1 - timer.left() / timer.total, 0, 1) : 0).toFixed(4) + ')';
+    },
+    onWheel(k, dy, discrete) {
+      if (timer.running()) return;
+      const w = this.w[k];
+      clearTimeout(this.idle);
+      if (discrete) { w.target = Math.round(w.target) + Math.sign(dy); this.store(); return; }
+      w.target += dy / 30;
+      this.idle = setTimeout(() => { w.target = Math.round(w.target); this.store(); }, 140);
+    },
+    down(e, el) {
+      const k = el.getAttribute('data-wheel');
+      this.drag = { k, id: e.pointerId, y0: e.clientY, t0: this.w[k].target, moved: false };
+      try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    },
+    move(e) {
+      const dr = this.drag;
+      if (!dr || dr.id !== e.pointerId) return;
+      const dy = e.clientY - dr.y0;
+      if (Math.abs(dy) > 3) dr.moved = true;
+      if (dr.moved) this.w[dr.k].target = dr.t0 - dy / ROW;
+    },
+    up(e) {
+      const dr = this.drag;
+      if (!dr || dr.id !== e.pointerId) return;
+      this.drag = null;
+      const w = this.w[dr.k];
+      if (!dr.moved) {
+        const n = d.elementFromPoint(e.clientX, e.clientY);
+        const item = n && n.closest('.tw__n');
+        if (item && item.parentElement.getAttribute('data-wheel') === dr.k) w.target = +item.getAttribute('data-i');
+      } else blockClickUntil = performance.now() + 300;
+      w.target = Math.round(w.target);
+      this.store();
+    }
+  };
+  ['h', 'm', 's'].forEach((k) => { const w = wheels.w[k]; w.pos = w.target = pickSaved[k] || 0; w.vel = 0; });
+  if (timer.running()) wheels.setSecs(timer.left(), true);
+
+  function pickerHTML() {
+    const run = timer.running(), tint = run ? timer.tintKey() : wheels.kind;
+    const wheel = (k, lab, max) => '<div class="tw"><span class="tw__l">' + lab + '</span><div class="tw__w" data-wheel="' + k + '" tabindex="0" role="spinbutton" aria-label="' +
+      lab + '" aria-valuemin="0" aria-valuemax="' + max + '"' + (run ? ' aria-disabled="true"' : '') + '>' + '<span class="tw__n num"></span>'.repeat(7) + '</div></div>';
+    let btns;
+    if (run) {
+      btns = (timer.waiting ? pill('Start ' + (timer.waiting === 'focus' ? 'focus' : 'break'), 'data-t="continue"', true)
+                            : pill(timer.paused != null ? 'Resume' : 'Pause', 'data-t="' + (timer.paused != null ? 'resume' : 'pause') + '"', true) + pill('+1 min', 'data-t="extend"')) +
+        pill('Stop', 'data-t="stop"');
+    } else btns = pill('Start', 'data-t="start"', true) + pill('Reset', 'data-t="reset"');
+    return '<div class="tp" style="--tint:' + TIMER_TINT[tint] + '"><div class="tp__head"><span class="tp__ttl"><b>Set timer</b><small>Swipe or click each number.</small></span>' +
+      '<span class="tp__seg" role="radiogroup" aria-label="Kind">' + ['study', 'break'].map((k) => '<button type="button" role="radio" data-tkind="' + k + '" aria-checked="' + (tint === k) + '"' +
+      (run ? ' disabled' : '') + '>' + (k === 'study' ? 'Study' : 'Break') + '</button>').join('') + '</span></div>' +
+      '<div class="tp__wheels"><span class="tp__band" aria-hidden="true"></span>' + wheel('h', 'HOURS', 23) + '<span class="tp__colon">:</span>' +
+      wheel('m', 'MIN', 59) + '<span class="tp__colon">:</span>' + wheel('s', 'SEC', 59) + '</div>' +
+      '<span class="tp__bar"><i data-live="tpbar"></i></span><div class="tp__btns">' + btns + '</div></div>';
+  }
+
+  /* ---------- the animation loop: lyrics drum, the spinning CD, the wheels ---------- */
+  let cdAngle = 0;
+  const loop = {
+    raf: 0, last: 0,
+    kick() { if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame((t) => this.tick(t)); } },
+    tick(t) {
+      this.raf = 0;
+      const dt = Math.min(0.05, Math.max(0, (t - this.last) / 1000));
+      this.last = t;
+      if (!view.open || (view.page !== 'lyrics' && view.page !== 'timer')) return;
+      if (view.page === 'lyrics') {
+        lyricsFrame();
+        if (music.playing && !reduce) cdAngle = (cdAngle + dt * 90) % 360;   // one turn every 4 s
+        const disc = page.querySelector('[data-live="cd"]');
+        if (disc) disc.style.transform = 'rotate(' + cdAngle.toFixed(2) + 'deg)';
+      } else wheels.frame(dt);
+      this.raf = requestAnimationFrame((t2) => this.tick(t2));
+    }
+  };
+
+  // a long title scrolls: waits 1.5 s, moves 30 pt/s, with a 30 pt gap, edges fade
+  function marquee(el) {
+    const inner = el.firstElementChild;
+    if (!inner || reduce) return;
+    requestAnimationFrame(() => {
+      const w = inner.scrollWidth;
+      if (w - el.clientWidth <= 2) return;
+      el.classList.add('is-overwide');
+      const text = inner.textContent;
+      inner.innerHTML = '<span>' + esc(text) + '</span><span aria-hidden="true">' + esc(text) + '</span>';
+      const dist = w + 30, scroll = dist / 30, wait = 1.5, total = scroll + wait;
+      inner.animate([{ transform: 'translateX(0)', offset: 0 }, { transform: 'translateX(0)', offset: wait / total }, { transform: 'translateX(' + (-dist) + 'px)', offset: 1 }],
+        { duration: total * 1000, iterations: Infinity });
+    });
+  }
+
+  /* ---------- live bits that change every quarter second ---------- */
   function paintLive() {
-    const set = (k, v) => { const n = d.querySelector('[data-live="' + k + '"]'); if (n && n.textContent !== v) n.textContent = v; };
+    const set = (k, v) => { const n = host.querySelector('[data-live="' + k + '"]'); if (n && n.textContent !== v) n.textContent = v; };
     const now = new Date();
     if (view.open && view.page === 'home') {
       set('hm', hm(now)); set('sec', sec(now)); set('ampm', ampm(now)); set('date', dateStr(now));
+    }
+    if (view.open && (view.page === 'home' || view.page === 'lyrics')) {
       const elapsed = mediaScrub.target ?? music.elapsed();
       const pr = page.querySelector('[data-live="prog"]');
-      if (pr) pr.style.strokeDasharray = (100 * clamp(elapsed / music.dur(), 0, 1)).toFixed(1) + ' 100';
-      const scrubLabel = page.querySelector('[data-live="scrub"]');
-      if (scrubLabel) {
-        scrubLabel.hidden = mediaScrub.target == null;
-        if (!scrubLabel.hidden) scrubLabel.textContent = clock(elapsed) + ' / ' + clock(music.dur());
+      if (pr) pr.style.strokeDasharray = (100 * clamp(elapsed / music.dur(), 0, 1)).toFixed(2) + ' 100';
+      const scrub = page.querySelector('[data-live="scrub"]');
+      if (scrub) {
+        scrub.hidden = mediaScrub.target == null;
+        if (!scrub.hidden) scrub.textContent = clock(elapsed) + ' / ' + clock(music.dur());
       }
+      page.querySelectorAll('[data-live="play"]').forEach((b) => {
+        const st = music.playing ? 'pause' : 'play';
+        if (b.getAttribute('data-state') === st) return;
+        b.setAttribute('data-state', st);
+        b.innerHTML = ICON[st];
+        b.setAttribute('aria-label', music.playing ? 'Pause' : 'Play');
+      });
     }
+    if (view.open && view.page === 'notes') page.querySelectorAll('[data-ago]').forEach((t) => { const v = ago(new Date(+t.getAttribute('data-ago'))); if (t.textContent !== v) t.textContent = v; });
     Object.keys(Audio.vol).forEach((w) => {
-      set('vol-' + w, Math.round(Audio.vol[w] * 100) + '%');
-      set('knobv-' + w, String(Math.round(Audio.vol[w] * 100)));
-      const k = d.querySelector('[data-live="knob-' + w + '"]');
-      if (k) k.style.strokeDasharray = (Audio.vol[w] / 1.5 * 75).toFixed(1) + ' 100';
-      const kn = d.querySelector('[data-knob="' + w + '"]');
-      if (kn) {
-        kn.setAttribute('aria-valuenow', Math.round(Audio.vol[w] * 100));
-        kn.classList.toggle('is-boosted', Audio.vol[w] > 1);
-      }
+      const kn = host.querySelector('[data-knob="' + w + '"]');
+      if (!kn) return;
+      const v = Audio.vol[w];
+      set('knobv-' + w, String(Math.round(v * 100)));
+      kn.querySelector('.i-knob__fill').style.strokeDasharray = (Math.min(v, 1) / 1.5 * 75).toFixed(2) + ' 100';
+      kn.querySelector('.i-knob__boost').style.strokeDasharray = '0 50 ' + (Math.max(0, v - 1) / 1.5 * 75).toFixed(2) + ' 100';
+      kn.querySelector('.i-knob__needle').setAttribute('transform', 'rotate(' + (135 + v / 1.5 * 270 - 270).toFixed(1) + ' 20 20)');
+      kn.setAttribute('aria-valuenow', Math.round(v * 100));
+      kn.classList.toggle('is-boosted', v > 1);
     });
     TOOLS.forEach((t) => set('status-' + t.id, status(t.id)));
-    const compactProgress = compactL.querySelector('[data-live="compact-prog"]');
     const player = compactPlayer();
-    if (compactProgress && player) compactProgress.style.strokeDasharray = (100 * clamp(player.elapsed() / player.dur(), 0, 1)).toFixed(1) + ' 100';
-    if (mediaDialog.open && dialogVisual === null) {
-      const slider = mediaDialog.querySelector('[data-dialog-seek]');
-      if (slider && d.activeElement !== slider) slider.value = Math.floor(music.elapsed());
-    }
+    const cp = compactL.querySelector('[data-live="compact-prog"]');
+    if (cp && player) cp.style.strokeDasharray = (100 * clamp(player.elapsed() / player.dur(), 0, 1)).toFixed(2) + ' 100';
     if (timer.running()) {
       set('countdown', clock(timer.left()));
-      set('timerbig', clock(timer.left()));
       set('timerlabel', timer.label());
-      const ring = host.querySelector('.isl__ring circle + circle');
-      if (ring) ring.style.strokeDasharray = ((timer.total ? timer.left() / timer.total : 0) * 100).toFixed(1) + ' 100';
+      const ring = compactL.querySelector('[data-live="tring"]');
+      if (ring) ring.style.strokeDasharray = ((timer.total ? timer.left() / timer.total : 0) * 100).toFixed(2) + ' 100';
+    }
+    if (ai.on) {
+      set('aipct', ai.pct + '%');
+      const b = compactL.querySelector('[data-live="aibar"]');
+      if (b) b.style.transform = 'rotate(' + ai.step * 45 + 'deg)';
     }
   }
 
@@ -1731,22 +2209,25 @@
   /* =====================================================================
      Open and close; hover intent
      ===================================================================== */
+  function focusFirst() {
+    setTimeout(() => { const f = body.querySelector('.isl__page button:not([disabled]), .isl__page [tabindex="0"], .isl__page input, .isl__page textarea, .isl__bar button'); if (f) f.focus({ preventScroll: true }); }, 60);
+  }
   function open(pg, keyboard) {
     if (quit) { relaunch(); return; }
     if (os.getAttribute('data-device') !== 'mac') return;
     browse.close(true);
     if (alerts.now) { clearTimeout(alerts.timer); alerts.now = null; }
-    view.page = pg || view.page || 'home';
-    if (!view.open) { view.listOpen = false; view.notesOpen = false; }
+    view.page = pg || 'home';
+    view.gif = null;
     view.open = true;
     weather.load();
     pageKey = '';
     refresh();
-    if (keyboard) setTimeout(() => { const f = body.querySelector('button, [tabindex="0"], input, textarea'); if (f) f.focus({ preventScroll: true }); }, 60);
+    if (keyboard) focusFirst();
   }
   function close(toNotch) {
     if (!view.open) return;
-    view.open = false; view.stick = false;
+    view.open = false; view.stick = false; view.gif = null;
     clearTimeout(hov.leaveT); hov.leaveT = 0;
     sky.stop();
     const had = body.contains(d.activeElement);
@@ -1756,36 +2237,42 @@
   }
   function openPage(id, stick) {
     view.stick = !!stick;
-    open(id);
-    view.page = id; pageKey = ''; refresh();
+    if (!view.open) { open(id); return; }
+    view.page = id; view.gif = null; pageKey = ''; refresh();
   }
-
+  function goHome() { view.page = 'home'; view.gif = null; pageKey = ''; refresh(); }
   function relaunch() {
     quit = false;
     awareness.apply();
     showAlert({ sym: 'check', title: 'Island is running', sub: 'Hover the notch to open it' });
   }
 
-  // Use the native notch's rounded 24 px hover zone and its short dwell.
+  // the notch's rounded 24 pt hover zone and its 0.08 s dwell
   const hov = { dwell: 0, inside: false, leaveT: 0, visited: false };
   function area(r, x, y, pad) {
     const dx = Math.max(r.left - x, x - r.right, 0), dy = Math.max(r.top - y, y - r.bottom, 0);
     return Math.hypot(dx, dy) <= pad;
   }
+  const typingInIsland = () => body.contains(d.activeElement) && /INPUT|TEXTAREA/.test(d.activeElement.tagName);
+  const closeDelay = () => view.page === 'home' ? 350 : 700;
   d.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || quit || os.getAttribute('data-device') !== 'mac') return;
     const inside = (el, pad) => area(el.getBoundingClientRect(), e.clientX, e.clientY, pad);
     if (view.open) {
       if (inside(host, 14)) { hov.visited = true; clearTimeout(hov.leaveT); hov.leaveT = 0; return; }
-      if ((view.stick && !hov.visited) || body.contains(d.activeElement) && /INPUT|TEXTAREA/.test(d.activeElement.tagName) || e.buttons) return;
-      if (!hov.leaveT) hov.leaveT = setTimeout(() => { hov.leaveT = 0; close(); }, view.page === 'home' ? 350 : 700);
+      if (view.page === 'lyrics') return;     // Lyrics stays open until its × is clicked
+      if ((view.stick && !hov.visited) || typingInIsland() || e.buttons) return;
+      if (!hov.leaveT) hov.leaveT = setTimeout(() => { hov.leaveT = 0; close(); }, closeDelay());
       return;
     }
-    if (browse.isOpen || mediaDialog.open) return;
-    const inZone = alerts.now ? inside(notch, 0) : inside(notch, 24) || mode() === 'compact' && inside(host, 8);
+    if (browse.isOpen) return;
+    const bars = host.querySelector('.isl__bars');
+    const onBars = bars && mode() === 'compact' && inside(bars, 3);
+    const inZone = !onBars && (alerts.now ? inside(notch, 0) : inside(notch, 24) || (mode() === 'compact' && inside(host, 8)));
     if (inZone && !hov.inside) {
       hov.inside = true;
-      hov.dwell = setTimeout(() => { if (hov.inside && !view.open && !browse.isOpen && !mediaDialog.open) open('home'); }, 80);
+      if (ai.on && !alerts.now) { showAlert({ sym: 'lock', title: 'Island is in use', sub: 'Island is currently being used by Claude', secs: 2.5, transient: true }); return; }
+      hov.dwell = setTimeout(() => { if (hov.inside && !view.open && !browse.isOpen && !ai.on) { hov.visited = true; view.stick = false; open('home'); } }, 80);
     } else if (!inZone) {
       hov.inside = false;
       clearTimeout(hov.dwell);
@@ -1794,9 +2281,9 @@
   d.addEventListener('pointerleave', () => {
     hov.inside = false;
     clearTimeout(hov.dwell);
-    if (view.open && !view.stick && !body.contains(d.activeElement)) {
+    if (view.open && !view.stick && view.page !== 'lyrics' && !typingInIsland()) {
       clearTimeout(hov.leaveT);
-      hov.leaveT = setTimeout(() => { hov.leaveT = 0; close(); }, view.page === 'home' ? 350 : 700);
+      hov.leaveT = setTimeout(() => { hov.leaveT = 0; close(); }, closeDelay());
     }
   });
 
@@ -1805,63 +2292,68 @@
     if (quit) { relaunch(); return; }
     if (alerts.now) { dismissAlert(); return; }
     if (view.open) close(true);
-    else { hov.visited = false; view.stick = e.detail === 0 || e.pointerType === 'touch'; open('home', e.detail === 0); }
+    else if (!ai.on) { hov.visited = false; view.stick = e.detail === 0 || e.pointerType === 'touch'; open('home', e.detail === 0); }
   });
   alertBox.addEventListener('click', dismissAlert);
   host.addEventListener('click', (e) => {
-    if (e.target.closest('.isl__compact')) { hov.visited = false; open('home'); }
+    if (e.target.closest('.isl__bars')) { clearTimeout(hov.dwell); hov.inside = false; hov.visited = false; openPage('lyrics', true); return; }
+    if (e.target.closest('.isl__compact') && !ai.on) { hov.visited = false; open('home'); }
   });
   d.addEventListener('pointerdown', (e) => {
-    if (view.open && !host.contains(e.target) && !e.target.closest('.islb')) close();
+    if (view.open && view.page !== 'lyrics' && !host.contains(e.target) && !e.target.closest('.islb')) close();
   });
   host.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !view.open) return;
     e.stopPropagation();
-    if (view.notesOpen || view.listOpen) dismissList();
-    else close(true);
+    if (view.gif != null) { view.gif = null; pageKey = ''; refresh(); const t = page.querySelector('.mc__gopen'); if (t) t.focus(); return; }
+    if (view.page === 'notes') { goHome(); focusFirst(); return; }
+    close(true);
   });
 
-  function dismissList() {
-    if (view.notesOpen) view.notesOpen = false;
-    else view.listOpen = false;
-    refresh();
-    const button = page.querySelector('[data-pick-tool="' + front() + '"]');
-    if (button) button.focus({ preventScroll: true });
-  }
-
   /* ---------- clicks inside the island ---------- */
+  let blockClickUntil = 0;
   body.addEventListener('click', (e) => {
-    const b = e.target.closest('button, [data-gdot]');
+    if (e.target.closest('[data-gp]') && !e.target.closest('.gp__box')) { view.gif = null; pageKey = ''; refresh(); return; }
+    const b = e.target.closest('button, a');
     if (!b) return;
-    if (performance.now() < blockClickUntil && b.closest('[data-glance],[data-media-card]')) { e.preventDefault(); return; }
-    if (b.hasAttribute('data-reminder')) {
-      S.remindersDone = [...(S.remindersDone || []), b.getAttribute('data-reminder')];
-      save(); paintGlance();
-      const next = page.querySelector('[data-reminder]') || page.querySelector('[data-gdot="2"]');
-      if (next) next.focus();
-      return;
-    }
-    if (b.hasAttribute('data-weather')) { close(); window.open('https://forecast.weather.gov/MapClick.php?lat=34.05&lon=-118.24', '_blank', 'noopener,noreferrer'); return; }
-    if (b.hasAttribute('data-pick-tool')) {
-      const id = b.getAttribute('data-pick-tool');
-      if (view.listOpen) { S.front = id; save(); dismissList(); }
-      else { view.listOpen = true; refresh(); page.querySelector('[data-pick-tool="' + id + '"]').focus({ preventScroll: true }); }
-      return;
-    }
-    if (b.hasAttribute('data-source')) { changeSource(Number(b.getAttribute('data-source'))); page.querySelector('[data-source="' + mediaIndex + '"]').focus(); return; }
-    if (b.hasAttribute('data-visual')) { showMediaDialog(Number(b.getAttribute('data-visual'))); return; }
+    if (performance.now() < blockClickUntil && b.closest('[data-glance],[data-media-card],.tp')) { e.preventDefault(); return; }
+    if (b.tagName === 'A') return;
     const a = b.getAttribute('data-a');
     if (a === 'browse') { close(); browse.open(); return; }
-    if (a === 'home') { view.page = 'home'; pageKey = ''; refresh(); return; }
-    if (a === 'list') { view.listOpen = true; refresh(); return; }
-    if (a === 'closelist') { dismissList(); return; }
-    if (a === 'notes') { view.notesOpen = true; view.listOpen = false; refresh(); page.querySelector('[data-a="closelist"]').focus(); return; }
-    if (a === 'clearnotes') { alerts.notes = []; view.notesOpen = false; refresh(); return; }
+    if (a === 'home') { goHome(); focusFirst(); return; }
+    if (a === 'close-lyrics') { close(true); return; }
+    if (a === 'notes') { openPage('notes', view.stick); focusFirst(); return; }
+    if (a === 'gif-close') { view.gif = null; pageKey = ''; refresh(); return; }
+    if (b.hasAttribute('data-reminder')) {
+      const id = b.getAttribute('data-reminder');
+      b.classList.add('is-done');
+      setTimeout(() => { S.remindersDone = [...(S.remindersDone || []), id]; save(); paintGlance(); const n = page.querySelector('[data-reminder]'); if (n) n.focus({ preventScroll: true }); }, 280);
+      return;
+    }
+    if (b.hasAttribute('data-reminders-reset')) { S.remindersDone = []; save(); paintGlance(); return; }
+    if (b.hasAttribute('data-weather')) { close(); window.open('https://forecast.weather.gov/MapClick.php?lat=34.05&lon=-118.24', '_blank', 'noopener,noreferrer'); return; }
     if (b.hasAttribute('data-gdot')) { glanceGo(+b.getAttribute('data-gdot')); return; }
+    if (b.hasAttribute('data-todo-toggle')) { todo.toggle(b.closest('[data-todo]').getAttribute('data-todo')); return; }
+    if (b.hasAttribute('data-todo-del')) { todo.del(b.closest('[data-todo]').getAttribute('data-todo')); return; }
+    if (b.hasAttribute('data-source')) {
+      const i = +b.getAttribute('data-source');
+      if (i !== mediaIndex) changeSource(i, Math.sign(i - mediaIndex));
+      const n = page.querySelector('[data-source="' + mediaIndex + '"]');
+      if (n) n.focus({ preventScroll: true });
+      return;
+    }
+    if (b.hasAttribute('data-visual')) { view.gif = +b.getAttribute('data-visual'); pageKey = ''; refresh(); const f = page.querySelector('.gp__fav'); if (f) f.focus({ preventScroll: true }); return; }
+    if (b.hasAttribute('data-gfav')) {
+      const i = +b.getAttribute('data-gfav');
+      visuals.choose(i);
+      const n = page.querySelector(view.gif != null ? '.gp__fav' : '[data-gfav="' + i + '"]');
+      if (n) n.focus({ preventScroll: true });
+      return;
+    }
     if (b.hasAttribute('data-sw')) { setToolOn(b.getAttribute('data-sw'), !isOn(b.getAttribute('data-sw'))); return; }
-    if (b.hasAttribute('data-tool')) { const id = b.getAttribute('data-tool'); view.page = id; pageKey = ''; refresh(); return; }
     if (b.hasAttribute('data-set')) {
       const id = b.getAttribute('data-set'), s = SET[id];
+      if (!s) return;
       put(id, s.type === 'toggle' ? !get(id) : +b.getAttribute('data-i'));
       afterSet(id);
       return;
@@ -1871,34 +2363,47 @@
       commitScrub();
       handleTransport(m);
       const replacement = page.querySelector('[data-m="' + m + '"]');
-      if (m !== 'app' && replacement) replacement.focus({ preventScroll: true });
+      if (m !== 'app' && m !== 'like' && replacement) replacement.focus({ preventScroll: true });
+      return;
+    }
+    if (b.hasAttribute('data-tkind')) {
+      wheels.kind = b.getAttribute('data-tkind');
+      if (wheels.kind === 'break') wheels.set(0, 5, 0); else wheels.set(0, 25, 0);
+      wheels.store(); refresh();
       return;
     }
     const t = b.getAttribute('data-t');
     if (t) {
-      if (t === 'pomo') timer.pomodoro();
-      else if (t[0] === 'm') timer.start(+t.slice(1) * 60);
+      if (t === 'start') {
+        const secs = wheels.seconds();
+        if (secs) timer.start(secs, wheels.kind);
+        else springAnim(page.querySelector('.tp__wheels'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], 'pop');
+      } else if (t === 'reset') { wheels.set(0, 0, 0); wheels.store(); }
+      else if (t === 'pomo') timer.pomodoro();
       else if (t === 'pause') timer.pause();
       else if (t === 'resume') timer.resume();
       else if (t === 'continue') timer.begin(timer.waiting);
       else if (t === 'stop') timer.stop();
       else if (t === 'extend') timer.extend(60);
       else if (t === 'skip') timer.skip();
-      else if (t === 'custom') {
-        const field = page.querySelector('[data-timer-duration]');
-        const seconds = P.timerDuration(field.value);
-        if (seconds) timer.start(seconds);
-        else { field.setCustomValidity('Enter a duration, such as 5 min or 1:30.'); field.reportValidity(); }
-      }
+      const again = page.querySelector('[data-t="' + t + '"]') || page.querySelector('.tp__btns button');
+      if (again) again.focus({ preventScroll: true });
       return;
     }
     const pr = b.getAttribute('data-pr');
     if (pr) {
       if (pr === 'start') prompter.start();
       else if (pr === 'stop') prompter.stop();
+      else if (pr === 'top') {
+        if (prompter.active) { prompter.pos = 0; prompter.paint(); }
+        const area = page.querySelector('[data-input="script"]');
+        if (area) { area.scrollTop = 0; area.focus(); area.setSelectionRange(0, 0); }
+      } else if (pr === 'done') { const area = page.querySelector('[data-input="script"]'); if (area) area.blur(); goHome(); }
       else { S.script = null; save(); pageKey = ''; refresh(); }
       return;
     }
+    if (b.hasAttribute('data-save')) { saveField(b.getAttribute('data-save')); return; }
+    if (b.hasAttribute('data-sync-start')) { sync.open(); return; }
     if (b.hasAttribute('data-sy')) {
       if (!isOn('synctype')) return;
       const text = page.querySelector('.sy__box').value;
@@ -1912,10 +2417,48 @@
     const demo = b.getAttribute('data-demo');
     if (demo) runDemo(demo);
   });
+  function saveField(k) {
+    const input = page.querySelector('[data-input="' + k + '"]');
+    const value = (input ? input.value : view.draft[k] || '').trim();
+    delete view.draft[k];
+    if (k === 'knownName') {
+      if (!value) { if (input) input.focus(); return; }
+      S.known = [...(S.known || ['Mom', 'Alex', 'Priya']), value];
+      save(); pageKey = ''; refresh();
+      showAlert({ sym: 'check', title: value + ' added', crumb: ['Island', 'Behind Me', 'Known people'] });
+      return;
+    }
+    S[k] = value; save();
+    if (input) input.blur();
+    showAlert({ sym: 'check', title: (k === 'listenFor' ? 'Listen for' : 'Call-out words') + ' saved', crumb: ['Island', 'Awareness', k === 'listenFor' ? 'Listen for' : 'Casual call-outs'] });
+  }
+  function handleTransport(action) {
+    if (action === 'play') music.toggle();
+    else if (action === 'prev') music.prev();
+    else if (action === 'next') music.next();
+    else if (action === 'app') close(true);
+    else if (action === 'like') {
+      S.likes = S.likes || {};
+      const key = trackKey();
+      if (S.likes[key]) delete S.likes[key]; else S.likes[key] = true;
+      save();
+      page.querySelectorAll('[data-m="like"]').forEach((h) => {
+        h.setAttribute('aria-pressed', String(!!S.likes[key]));
+        if (h.animate) h.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+      });
+    }
+  }
   function runDemo(what) {
     switch (what) {
       case 'callout': awareness.callOut('Heard “' + (awareness.words()[0] || 'excuse me') + '”'); break;
       case 'knock': chime(label('awareness.alertSound')); showAlert({ glyph: 'ear', title: 'Knock at the door', sub: 'Knocks & doorbells', secs: num('awareness.alertSeconds') }); break;
+      case 'calibrate': showAlert({ glyph: 'ear', title: 'Front set', sub: 'Sample: sounds from straight ahead count as “front”' }); break;
+      case 'settings-file': showAlert({ sym: 'check', title: 'awareness.json', crumb: ['Island', 'Awareness', 'Advanced', 'Settings file'] }); break;
+      case 'reload-file': showAlert({ sym: 'check', title: 'Settings file reloaded', crumb: ['Island', 'Awareness', 'Advanced'] }); break;
+      case 'log': showAlert({ glyph: 'ear', title: 'Last heard: “' + (awareness.heard || 'nothing yet') + '”', sub: 'The full log lives in the Mac app' }); break;
+      case 'face': showAlert({ glyph: 'behind', title: 'Face retaken', sub: 'Sample: 12 new photos, kept on this Mac only' }); break;
+      case 'folder': showAlert({ sym: 'check', title: 'Opens in Finder on the Mac', sub: 'The web demo has no folders to show' }); break;
+      case 'statusline': showAlert({ glyph: 'gauge', title: 'Status line set up', sub: 'Sample: Claude Code shows your limits as you work' }); break;
       case 'camera': behindPreview = !behindPreview; refresh(); break;
       case 'ignore': behindIgnored = !behindIgnored; refresh(); break;
       case 'phone-connect': setToolOn('audio-sync', true); previewPhone = 'pending'; refresh(); break;
@@ -1924,35 +2467,21 @@
       case 'open-air-mouse': close(); if (OS) OS.open('air-mouse'); break;
       case 'open-nova': close(); if (OS) OS.open('nova'); break;
       case 'copy-tool': {
-        const field = page.querySelector('[data-k="tool-prompt"]');
+        const f = page.querySelector('[data-k="tool-prompt"]');
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(toolPrompt).then(
-            () => showAlert({ sym: 'check', title: 'Tool prompt copied' }),
-            () => { field.focus(); field.select(); }
-          );
-        } else { field.focus(); field.select(); }
+          navigator.clipboard.writeText(toolPrompt).then(() => showAlert({ sym: 'check', title: 'Tool prompt copied' }), () => { f.focus(); f.select(); });
+        } else { f.focus(); f.select(); }
         break;
       }
       case 'battery-add':
-        if (!S.batteryExample) {
-          S.batteryExample = true;
-          TOOLS.push(exampleTool);
-          TOOL[exampleTool.id] = exampleTool;
-          save();
-        }
+        if (!S.batteryExample) { S.batteryExample = true; TOOLS.push(exampleTool); TOOL[exampleTool.id] = exampleTool; save(); }
         openPage(exampleTool.id, true);
         break;
-      case 'battery-allow':
-        S.batteryAllowed = true;
-        save();
-        setToolOn(exampleTool.id, true);
-        break;
-      case 'battery-test':
-        showAlert({ glyph: 'bell', title: 'Demo battery is low', sub: 'Sample battery level: 15%' });
-        break;
+      case 'battery-allow': S.batteryAllowed = true; save(); setToolOn(exampleTool.id, true); break;
+      case 'battery-test': showAlert({ glyph: 'battery', title: 'Demo battery is low', sub: 'Sample battery level: 15%' }); break;
       case 'reset': showAlert({ glyph: 'gauge', title: 'Claude limit reset', sub: 'Your 5-hour limit is back to full' }); break;
-      case 'claude': showAlert({ glyph: 'bell', title: 'Claude · Done', sub: '“Portfolio computer” finished answering' }); break;
-      case 'chatgpt': showAlert({ glyph: 'bell', title: 'ChatGPT · Done', sub: '“Trip plan” finished answering' }); break;
+      case 'claude': showAlert({ glyph: 'chat', title: 'Claude · Done', sub: '“Portfolio computer” finished answering' }); break;
+      case 'chatgpt': showAlert({ glyph: 'chat', title: 'ChatGPT · Done', sub: '“Trip plan” finished answering' }); break;
       case 'resume': showAlert({ glyph: 'chat', title: 'ChatResume · Limit reset', sub: 'Re-sent your last prompt' }); break;
       case 'behind': {
         if (behindIgnored) { showAlert({ glyph: 'behind', title: 'Sample person ignored', sub: 'Stop ignoring people to try the warning' }); break; }
@@ -1970,14 +2499,10 @@
   }
   body.addEventListener('input', (e) => {
     const k = e.target.getAttribute('data-input');
-    if (k === 'listenFor') { S.listenFor = e.target.value; save(); }
+    if (k === 'listenFor' || k === 'callOutWords' || k === 'knownName') view.draft[k] = e.target.value;
+    if (k === 'giphyKey' || k === 'klipyKey') { S[k] = e.target.value; save(); }
     if (k === 'script') { S.script = e.target.value; save(); }
-    if (k === 'callOutWords') { S.callOutWords = e.target.value; save(); }
     if (k === 'sync') sync.type(e.target.value);
-    if (e.target.hasAttribute('data-timer-duration')) {
-      e.target.setCustomValidity('');
-      view.timerDuration = e.target.value;
-    }
   });
   body.addEventListener('change', (e) => {
     const id = e.target.getAttribute('data-set-number');
@@ -1995,33 +2520,33 @@
   body.addEventListener('keydown', (e) => {
     if (view.page === 'synctype') {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sync.end(); close(true); return; }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'u' && sync.picked.length) {
-        e.preventDefault(); page.querySelector('[data-sync-file-input]').click(); return;
-      }
-      if (e.target.getAttribute('data-input') === 'sync' && e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault(); if (sync.send()) e.target.value = ''; return;
-      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'u' && sync.picked.length) { e.preventDefault(); page.querySelector('[data-sync-file-input]').click(); return; }
+      if (e.target.getAttribute('data-input') === 'sync' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (sync.send()) e.target.value = ''; return; }
     }
-    const glance = e.target.closest('[data-gdot],[data-glance]');
-    if (glance && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+    if (e.key === 'Enter' && e.target.hasAttribute('data-todo-input')) {
       e.preventDefault();
-      glanceGo(e.key === 'Home' ? 0 : e.key === 'End' ? GLANCE.length - 1 : glanceI + (['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1));
-      page.querySelector('[data-gdot="' + glanceI + '"]').focus({ preventScroll: true });
-    }
-    const artwork = e.target.closest('[data-seek]');
-    if (artwork && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
-      e.preventDefault();
-      seekBy(e.key === 'ArrowUp' ? 5 : -5);
-    }
-    if (e.key === 'Enter' && e.target.hasAttribute('data-set-number')) {
-      e.preventDefault();
-      e.target.blur();
+      todo.add(e.target.value);
+      e.target.value = '';
       return;
     }
-    if (e.key === 'Enter' && e.target.hasAttribute('data-timer-duration')) {
+    if (e.key === 'Escape' && e.target.hasAttribute('data-todo-input') && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ''; return; }
+    if (e.key === 'Enter' && e.target.matches('[data-input="listenFor"],[data-input="callOutWords"],[data-input="knownName"]')) { e.preventDefault(); saveField(e.target.getAttribute('data-input')); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('.td__check')) { e.preventDefault(); todo.del(e.target.closest('[data-todo]').getAttribute('data-todo')); return; }
+    const wh = e.target.closest('[data-wheel]');
+    if (wh && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
       e.preventDefault();
-      page.querySelector('[data-t="custom"]').click();
+      if (!timer.running()) { const w = wheels.w[wh.getAttribute('data-wheel')]; w.target = Math.round(w.target) + (e.key === 'ArrowUp' ? 1 : -1); wheels.store(); }
+      return;
     }
+    const gl = e.target.closest('[data-gdot],[data-glance]');
+    if (gl && ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      glanceGo(e.key === 'Home' ? 0 : e.key === 'End' ? glancePages().length - 1 : glance.i + (e.key === 'ArrowDown' ? 1 : -1));
+      const dot = page.querySelector('[data-gdot="' + glance.i + '"]');
+      if (dot) dot.focus({ preventScroll: true });
+    }
+    if (e.target.closest('[data-seek]') && ['ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); seekBy(e.key === 'ArrowUp' ? 5 : -5); }
+    if (e.key === 'Enter' && e.target.hasAttribute('data-set-number')) { e.preventDefault(); e.target.blur(); return; }
     const kn = e.target.closest('[data-knob]');
     if (kn) {
       const w = kn.getAttribute('data-knob');
@@ -2030,8 +2555,10 @@
       if (e.key === 'Home' || e.key === 'End' || e.key === 'Enter') { e.preventDefault(); setVol(w, e.key === 'Home' ? 0 : e.key === 'End' ? 1.5 : 1); }
     }
   });
+  body.addEventListener('scroll', (e) => { if (e.target.matches && e.target.matches('[data-notes]')) notesTilt(); }, true);
+
   function setVol(w, v) {
-    v = Math.round(Math.max(0, Math.min(1.5, v)) * 100) / 100;
+    v = Math.round(clamp(v, 0, 1.5) * 100) / 100;
     Audio.setVol(w, v);
     S.vol = Audio.vol; save();
     paintLive();
@@ -2044,134 +2571,172 @@
     mediaScrub.target = null;
     music.seek(target);
   }
-
   function seekBy(seconds) {
     mediaScrub.target = clamp((mediaScrub.target ?? music.elapsed()) + seconds, 0, music.dur() - 1);
     clearTimeout(mediaScrub.timer);
-    mediaScrub.timer = setTimeout(commitScrub, 350);
+    mediaScrub.timer = setTimeout(commitScrub, 500);
     paintLive();
   }
-
-  function changeSource(index) {
+  // a new source flips to the front from the side it came from: spring(0.3, 0.8)
+  function changeSource(index, dir) {
     commitScrub();
     mediaIndex = (index + players.length) % players.length;
     music = players[mediaIndex];
     S.mediaSource = music.source().id;
     save();
     refresh();
+    springAnim(page.querySelector('.mc__front'), [{ transform: 'translateX(' + (dir || 1) * 14 + 'px) scale(.95)', opacity: 0.35 }, { transform: 'none', opacity: 1 }], 'flip');
+  }
+  function frontOffset(px, animate) {
+    const f = page.querySelector('[data-media-card] .mc__front');
+    if (!f) return;
+    f.style.transition = animate ? 'transform var(--sp-flip-d) var(--sp-flip)' : 'none';
+    f.style.transform = px ? 'translateX(' + px.toFixed(2) + 'px)' : '';
   }
 
-  const wheel = { target: null, total: 0, done: false, timer: 0 };
+  /* ---------- wheel: glance pages, media swipes, seek, volume, timer wheels ---------- */
+  const mswipe = { total: 0, done: false, t: 0 };
+  function mediaSwipeWheel(x, discrete) {
+    clearTimeout(mswipe.t);
+    mswipe.t = setTimeout(() => { mswipe.total = 0; mswipe.done = false; frontOffset(0, true); }, 220);
+    if (mswipe.done) return;
+    mswipe.total += x;
+    if (discrete || Math.abs(mswipe.total) >= 40) {
+      mswipe.done = true;
+      frontOffset(0, false);
+      changeSource(mediaIndex + Math.sign(mswipe.total), Math.sign(mswipe.total));
+    } else frontOffset(clamp(-mswipe.total * 0.45, -14, 14), false);
+  }
+  function glanceWheel(y, discrete) {
+    const now = performance.now();
+    if (now < glance.lockUntil) { if (!discrete && glance.lockSoft) glance.lockUntil = Math.max(glance.lockUntil, now + 120); return; }
+    if (discrete) { glance.lockUntil = now + 350; glance.lockSoft = false; glanceGo(glance.i + Math.sign(y)); return; }
+    glance.drag -= y;
+    glance.v = -y / Math.max(8, now - (glance.lastT || now - 16));
+    glance.lastT = now;
+    glanceApply(false);
+    clearTimeout(glance.idle);
+    const g = page.querySelector('[data-glance]'), H = g ? g.clientHeight : 66;
+    const settle = () => { glance.lockUntil = performance.now() + 250; glance.lockSoft = true; glanceSettle(); };
+    if (Math.abs(glance.drag) > H * 0.6) settle();
+    else glance.idle = setTimeout(settle, 110);
+  }
   let knobWheel = { source: null, raw: 0, at: 0 };
-  function swipeOffset(target, amount) {
-    const node = page.querySelector(target === 'media' ? '[data-media-card]' : '[data-glance]');
-    if (node) node.style.setProperty('--swipe-offset', amount + 'px');
-  }
-
-  function wheelStep(target, delta, discrete, step) {
-    if (wheel.target !== target) {
-      if (wheel.target) swipeOffset(wheel.target, 0);
-      wheel.target = target; wheel.total = 0; wheel.done = false;
-    }
-    clearTimeout(wheel.timer);
-    wheel.timer = setTimeout(() => { swipeOffset(target, 0); wheel.target = null; }, 240);
-    if (wheel.done) return;
-    wheel.total += delta;
-    if (discrete || Math.abs(wheel.total) >= 30) {
-      wheel.done = true;
-      swipeOffset(target, 0);
-      step(Math.sign(wheel.total));
-    } else swipeOffset(target, -wheel.total * .55);
-  }
-
   body.addEventListener('wheel', (e) => {
     if (e.ctrlKey) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1;
-    const x = (e.deltaX || (e.shiftKey ? e.deltaY : 0)) * unit, y = e.deltaY * unit;
+    const x = (e.deltaX || (e.shiftKey ? e.deltaY : 0)) * unit, y = (e.shiftKey ? 0 : e.deltaY) * unit;
     const discrete = e.deltaMode !== 0 || (Math.abs(x || y) >= 80 && Number.isInteger(x || y));
+    const tw = e.target.closest('[data-wheel]');
+    if (tw) { e.preventDefault(); wheels.onWheel(tw.getAttribute('data-wheel'), y, discrete); return; }
     const deck = e.target.closest('[data-media-card]');
-    const glance = e.target.closest('[data-glance]');
+    const g = e.target.closest('[data-glance]');
     const knob = e.target.closest('[data-knob]');
     const seek = e.target.closest('[data-seek]');
     const chips = e.target.closest('.i-chips');
-    if (deck && (e.shiftKey || Math.abs(x) > Math.abs(y))) {
+    if (deck && x && Math.abs(x) > Math.abs(y)) {
       e.preventDefault();
-      wheelStep('media', x, discrete, (direction) => changeSource(mediaIndex + direction));
+      mediaSwipeWheel(x, discrete);
     } else if (knob && y) {
       e.preventDefault();
       const source = knob.getAttribute('data-knob'), now = performance.now();
       if (knobWheel.source !== source || now - knobWheel.at > 300) knobWheel = { source, raw: Audio.vol[source], at: now };
-      knobWheel.raw = clamp(knobWheel.raw + (discrete ? -Math.sign(y) * .05 : -y / 200), 0, 1.5);
+      knobWheel.raw = clamp(knobWheel.raw + (discrete ? -Math.sign(y) * 0.05 : -y / 200), 0, 1.5);
       knobWheel.at = now;
-      setVol(source, Math.abs(knobWheel.raw - 1) < .04 ? 1 : knobWheel.raw);
+      setVol(source, Math.abs(knobWheel.raw - 1) < 0.06 ? 1 : knobWheel.raw);   // sticks at 100
     } else if (seek && y) {
       e.preventDefault();
-      seekBy(discrete ? -Math.sign(y) * 5 : -y * .15);
-    } else if (glance && y) {
+      seekBy(discrete ? -Math.sign(y) * 5 : -y * 0.15);
+    } else if (g && y) {
       e.preventDefault();
-      wheelStep('glance', y, discrete, (direction) => glanceGo(glanceI + direction));
+      glanceWheel(y, discrete);
     } else if (chips && y && !x && chips.scrollWidth > chips.clientWidth) {
       e.preventDefault();
       chips.scrollLeft += y;
     }
   }, { passive: false });
-
   body.addEventListener('dblclick', (e) => {
     const knob = e.target.closest('[data-knob]');
     if (knob) { knobWheel.source = null; setVol(knob.getAttribute('data-knob'), 1); }
   });
 
+  /* ---------- pointer drags: glance, media deck, timer wheels (and touch seek/volume) ---------- */
   let swipe = null;
-  let blockClickUntil = 0;
   body.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' || !e.isPrimary) return;
-    const target = e.target.closest('[data-knob],[data-seek],[data-glance],[data-media-card]');
-    if (target) swipe = { id: e.pointerId, target, x: e.clientX, y: e.clientY };
+    if (!e.isPrimary || e.button > 0) return;
+    const tw = e.target.closest('[data-wheel]');
+    if (tw) { if (!timer.running()) wheels.down(e, tw); return; }
+    if (e.target.closest('input, textarea')) return;
+    const knob = e.target.closest('[data-knob]'), seek = e.target.closest('[data-seek]');
+    const g = e.target.closest('[data-glance]'), deck = e.target.closest('[data-media-card]');
+    if (!knob && !seek && !g && !deck) return;
+    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: null, lastY: e.clientY, lastT: performance.now(), v: 0,
+      knob, seek, g, deck, touch: e.pointerType !== 'mouse', vol: knob ? Audio.vol[knob.getAttribute('data-knob')] : 0, at: music.elapsed() };
   });
-  function clearSwipe() {
-    swipeOffset('media', 0);
-    swipeOffset('glance', 0);
-    swipe = null;
-  }
-  body.addEventListener('pointercancel', (e) => { if (swipe && swipe.id === e.pointerId) clearSwipe(); });
   body.addEventListener('pointermove', (e) => {
+    if (wheels.drag) { wheels.move(e); return; }
     if (!swipe || swipe.id !== e.pointerId) return;
     const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-    if (swipe.target.hasAttribute('data-glance')) swipeOffset('glance', clamp(dy, -42, 42) * .55);
-    else if (swipe.target.closest('[data-media-card]') && Math.abs(dx) > Math.abs(dy)) swipeOffset('media', clamp(dx, -30, 30) * .55);
+    if (!swipe.mode) {
+      if (Math.hypot(dx, dy) < 6) return;
+      const vert = Math.abs(dy) > Math.abs(dx);
+      if (swipe.knob && vert && swipe.touch) swipe.mode = 'knob';
+      else if (swipe.seek && vert && swipe.touch) swipe.mode = 'seek';
+      else if (swipe.g && vert) swipe.mode = 'glance';
+      else if (swipe.deck && !vert && !swipe.knob) swipe.mode = 'media';
+      else { swipe = null; return; }
+      try { body.setPointerCapture(e.pointerId); } catch (x) {}
+    }
+    const now = performance.now();
+    swipe.v = (e.clientY - swipe.lastY) / Math.max(8, now - swipe.lastT);
+    swipe.lastY = e.clientY; swipe.lastT = now;
+    if (swipe.mode === 'glance') { glance.drag = dy; glanceApply(false); }
+    else if (swipe.mode === 'media') frontOffset(clamp(dx * 0.45, -14, 14), false);
+    else if (swipe.mode === 'knob') { const id = swipe.knob.getAttribute('data-knob'), v = swipe.vol - dy / 200; setVol(id, Math.abs(v - 1) < 0.05 ? 1 : v); }
+    else if (swipe.mode === 'seek') { mediaScrub.target = clamp(swipe.at - dy * 0.15, 0, music.dur() - 1); paintLive(); }
   });
-  body.addEventListener('pointerup', (e) => {
+  function endSwipe(e, cancel) {
+    if (wheels.drag && wheels.drag.id === e.pointerId) { if (cancel) wheels.drag = null; else wheels.up(e); return; }
     if (!swipe || swipe.id !== e.pointerId) return;
-    const { target, x, y } = swipe;
-    clearSwipe();
-    const dx = x - e.clientX, dy = y - e.clientY;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-    blockClickUntil = performance.now() + 450;
-    if (target.closest('[data-media-card]') && Math.abs(dx) > Math.abs(dy)) changeSource(mediaIndex + Math.sign(dx));
-    else if (target.hasAttribute('data-glance')) glanceGo(glanceI + Math.sign(dy));
-    else if (target.hasAttribute('data-knob')) {
-      const id = target.getAttribute('data-knob');
-      const value = Audio.vol[id] + dy / 200;
-      setVol(id, Math.abs(value - 1) < .04 ? 1 : value);
-    } else if (target.hasAttribute('data-seek')) seekBy(dy * .15);
-  });
+    const s = swipe;
+    swipe = null;
+    if (!s.mode) return;
+    blockClickUntil = performance.now() + 400;
+    const dx = e.clientX - s.x;
+    if (s.mode === 'glance') { glance.v = cancel ? 0 : s.v; glanceSettle(); }
+    else if (s.mode === 'media') {
+      if (!cancel && Math.abs(dx) > 40) { frontOffset(0, false); changeSource(mediaIndex - Math.sign(dx), -Math.sign(dx)); }
+      else frontOffset(0, true);
+    } else if (s.mode === 'seek') { clearTimeout(mediaScrub.timer); mediaScrub.timer = setTimeout(commitScrub, 300); }
+  }
+  body.addEventListener('pointerup', (e) => endSwipe(e, false));
+  body.addEventListener('pointercancel', (e) => endSwipe(e, true));
 
   /* =====================================================================
-     Search and browse, under the notch
+     Search and Ask, under the notch (the island stays closed)
      ===================================================================== */
   const CATS = [['tools', 'Tools', 'grid'], ['active', 'Active', 'radio'], ['settings', 'Settings', 'sliders'], ['island', 'Island', 'capsule']];
   const browse = (() => {
     const el = d.createElement('div');
     el.className = 'islb';
     el.hidden = true;
-    el.innerHTML = '<div class="islb__search">' + icon('search') +
+    el.innerHTML = '<div class="islb__search"><span class="islb__chip" hidden></span>' +
       '<input type="text" placeholder="Search or Ask" aria-label="Search or ask Island" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="islb-list">' +
-      (SR ? '<button type="button" class="islb__mic" aria-label="Dictate">' + ICON.mic + '</button>' : '') + '</div>' +
+      (SR ? '<button type="button" class="islb__mic" aria-label="Dictate">' + ICON.mic + '</button>' : '<span class="islb__mic is-off" aria-hidden="true">' + ICON.mic + '</span>') + '</div>' +
       '<div class="islb__list" id="islb-list" role="listbox" aria-label="Island"></div>';
     os.appendChild(el);
-    const input = el.querySelector('input'), list = el.querySelector('.islb__list'), mic = el.querySelector('.islb__mic');
+    const input = el.querySelector('input'), list = el.querySelector('.islb__list'), chip = el.querySelector('.islb__chip');
+    const mic = el.querySelector('button.islb__mic');
     const st = { cat: null, sel: 0, rows: [], isOpen: false };
+    const toolRow = (t, withAcc) => ({ tool: t, off: !isOn(t.id), title: t.name, detail: status(t.id), acc: withAcc ? (isOn(t.id) ? 'On' : 'Off') : '', act: { t: 'tool', id: t.id } });
 
+    const islandRows = () => [
+      { sym: 'capsule', title: 'Open at login', detail: 'Sample preference', acc: label('island.openAtLogin'), act: { t: 'cmd', cmd: { t: 'toggle', id: 'island.openAtLogin', on: !get('island.openAtLogin') } } },
+      { sym: 'grid', title: 'Make a tool', detail: 'Add your own tool to Island', act: { t: 'make' } },
+      { logo: 'claude', title: 'Preview: an AI using Island', detail: 'What it looks like while Claude drives Island', act: { t: 'ai' } },
+      { sym: 'capsule', title: 'About Island', detail: 'The project, screenshots and source', act: { t: 'about' } },
+      { sym: 'x', title: 'Quit Island', acc: '↩', act: { t: 'quit' } }
+    ];
     function rowsFor(q) {
       const out = [];
       if (q.trim()) {
@@ -2182,43 +2747,45 @@
         const query = P.words(q).join(' ');
         ACTIONS.filter((a) => (!r.cmd || r.cmd.id !== a.id) && a.phrases.some((phrase) => phrase.includes(query)) && query.length >= 3)
           .forEach((a) => out.push({ sym: 'bolt', title: a.title, crumb: ['Island', TOOL[a.tool].name], act: { t: 'cmd', cmd: { t: 'action', id: a.id } } }));
-        P.searchTools(q).forEach((t) => out.push({ glyph: t.glyph, off: !isOn(t.id), title: t.name, detail: status(t.id), acc: isOn(t.id) ? 'On' : 'Off', act: { t: 'tool', id: t.id } }));
+        P.searchTools(q).forEach((t) => out.push(toolRow(t, true)));
+        const lq = q.trim().toLowerCase();
+        if (lq.length >= 3) islandRows().filter((r) => r.title.toLowerCase().includes(lq) || (r.detail || '').toLowerCase().includes(lq)).forEach((r) => out.push(r));
         P.searchSettings(q).slice(0, 8).forEach((s) => out.push({ sym: 'sliders', title: s.path[s.path.length - 1], crumb: crumb(s), acc: label(s.id), act: { t: 'tool', id: s.tool } }));
         if (!out.length) out.push({ sym: 'search', title: 'Nothing matches', detail: 'Try “turn on knock alerts”, “open Timer” or “start a 5 minute timer”', act: { t: 'none' }, dim: true });
         return out;
       }
       if (!st.cat) return CATS.map((c, i) => ({ sym: c[2], title: c[1], acc: '⌘' + (i + 1), act: { t: 'cat', c: c[0] } }));
-      if (st.cat === 'tools') return TOOLS.map((t) => ({ glyph: t.glyph, off: !isOn(t.id), title: t.name, detail: status(t.id), acc: isOn(t.id) ? 'On' : 'Off', act: { t: 'tool', id: t.id } }))
-        .concat([['cards', 'Sprite Vault'], ['wheel', 'Racing Trainer'], ['gauge', 'USD/INR Watch']].map(([glyph, title]) =>
-          ({ glyph, title, acc: 'In development', act: { t: 'none' }, dim: true })));
+      if (st.cat === 'tools') return TOOLS.map((t) => toolRow(t, true))
+        .concat([['cards', 'Sprite Vault'], ['wheel', 'Racing Trainer'], ['gauge', 'USD/INR Watch']].map(([g, title]) =>
+          ({ glyph: g, title, acc: 'In development', act: { t: 'none' }, dim: true })));
       if (st.cat === 'active') {
         const on = TOOLS.filter((t) => isOn(t.id));
-        return on.length ? on.map((t) => ({ glyph: t.glyph, title: t.name, detail: status(t.id), act: { t: 'tool', id: t.id } }))
-                         : [{ sym: 'radio', title: 'Nothing running', act: { t: 'none' }, dim: true }];
+        return on.length ? on.map((t) => toolRow(t, false)) : [{ sym: 'radio', title: 'Nothing running', act: { t: 'none' }, dim: true }];
       }
       if (st.cat === 'settings') return SETTINGS.map((s) => ({ sym: 'sliders', title: s.path[s.path.length - 1], crumb: crumb(s), acc: label(s.id), act: s.tool === 'island' ? { t: 'cmd', cmd: { t: 'toggle', id: s.id, on: !get(s.id) } } : { t: 'tool', id: s.tool } }));
-      return [
-        { sym: 'capsule', title: 'Open Island at login', detail: 'Sample preference', acc: label('island.openAtLogin'), act: { t: 'cmd', cmd: { t: 'toggle', id: 'island.openAtLogin', on: !get('island.openAtLogin') } } },
-        { sym: 'grid', title: 'Make a tool', detail: 'Add your own tool to Island', act: { t: 'make' } },
-        { glyph: 'island', title: 'About Island', detail: 'The project, screenshots and source', act: { t: 'about' } },
-        { sym: 'x', title: 'Quit Island', act: { t: 'quit' } }
-      ];
+      return islandRows();
+    }
+    function iconOf(r) {
+      if (r.tool) return '<span class="islb__ic' + (r.off ? ' is-off' : '') + '">' + sym(r.tool.sym || r.tool.glyph) + '</span>';
+      if (r.logo) return '<span class="islb__ic islb__ic--logo">' + LOGO[r.logo] + '</span>';
+      if (r.glyph) return '<span class="islb__ic is-off">' + glyph(r.glyph) + '</span>';
+      return '<span class="islb__ic">' + ICON[r.sym] + '</span>';
     }
     function render() {
       st.rows = rowsFor(input.value);
       if (st.sel >= st.rows.length) st.sel = 0;
       if (st.rows[st.sel] && st.rows[st.sel].dim) { const k = st.rows.findIndex((r) => !r.dim); if (k >= 0) st.sel = k; }
-      const head = st.cat && !input.value.trim() ? '<div class="islb__cat"><button type="button" data-back aria-label="Back to categories">' + ICON.back + '</button>' + esc(CATS.find((c) => c[0] === st.cat)[1]) + '</div>' : '';
-      list.innerHTML = head + st.rows.map((r, i) => '<div class="islb__row' + (r.dim ? ' is-dim' : '') + '" role="option" id="islb-r' + i + '" data-r="' + i + '" aria-selected="' + (i === st.sel) + '">' +
-        (r.glyph ? tile(r.glyph, r.off) : '<span class="i-tile i-tile--sym">' + ICON[r.sym] + '</span>') +
-        '<span class="islb__t"><b>' + esc(r.title) + '</b>' + (r.crumb ? crumbHTML(r.crumb) : r.detail ? '<small>' + esc(r.detail) + '</small>' : '') + '</span>' +
+      chip.hidden = !st.cat;
+      chip.textContent = st.cat ? CATS.find((c) => c[0] === st.cat)[1] : '';
+      list.innerHTML = st.rows.map((r, i) => '<div class="islb__row' + (r.dim ? ' is-dim' : '') + '" role="option" id="islb-r' + i + '" data-r="' + i + '" aria-selected="' + (i === st.sel) + '">' +
+        iconOf(r) + '<span class="islb__t"><b>' + esc(r.title) + '</b>' + (r.crumb ? crumbHTML(r.crumb) : r.detail ? '<small>' + esc(r.detail) + '</small>' : '') + '</span>' +
         (r.acc ? '<span class="islb__acc">' + esc(r.acc) + '</span>' : '') + '</div>').join('');
       input.setAttribute('aria-activedescendant', st.rows.length ? 'islb-r' + st.sel : '');
       const s = list.querySelector('[aria-selected="true"]');
       if (s) {
-        const row = s.getBoundingClientRect(), viewport = list.getBoundingClientRect();
-        if (row.top < viewport.top) list.scrollTop -= viewport.top - row.top;
-        else if (row.bottom > viewport.bottom) list.scrollTop += row.bottom - viewport.bottom;
+        const rr = s.getBoundingClientRect(), vp = list.getBoundingClientRect();
+        if (rr.top < vp.top + 10) list.scrollTop -= vp.top + 10 - rr.top;
+        else if (rr.bottom > vp.bottom - 10) list.scrollTop += rr.bottom - vp.bottom + 10;
       }
     }
     function act(r) {
@@ -2228,11 +2795,12 @@
       if (a.t === 'tool') { closeB(true); openPage(a.id, true); return; }
       if (a.t === 'cmd') { run(a.cmd); return; }
       if (a.t === 'make') { closeB(true); openPage('make', true); return; }
+      if (a.t === 'ai') { closeB(true); ai.start(); return; }
       if (a.t === 'about') { closeB(true); if (OS) OS.open('island'); return; }
       if (a.t === 'quit') {
         closeB(true);
         quit = true;
-        timer.stop(); prompter.stop(); players.forEach((player) => player.pause()); speech.release('awareness');
+        timer.stop(); prompter.stop(); players.forEach((player) => player.pause()); speech.release('awareness'); ai.stop();
         alerts.now = null; alerts.queue = [];
         refresh();
       }
@@ -2259,27 +2827,24 @@
     input.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        const direction = e.key === 'ArrowDown' ? 1 : -1;
-        const count = st.rows.length;
+        const direction = e.key === 'ArrowDown' ? 1 : -1, count = st.rows.length;
         for (let step = 1; step <= count; step++) {
           const next = (st.sel + direction * step + count) % count;
           if (!st.rows[next].dim) { st.sel = next; break; }
         }
         render();
-      }
-      else if (e.key === 'Enter') { e.preventDefault(); act(st.rows[st.sel]); }
+      } else if (e.key === 'Enter') { e.preventDefault(); act(st.rows[st.sel]); }
       else if (e.key === 'Escape') {
         e.preventDefault(); e.stopPropagation();
         if (input.value) { input.value = ''; render(); } else if (st.cat) { st.cat = null; st.sel = 0; render(); } else closeB();
-      } else if ((e.ctrlKey || e.metaKey) && /^[1-4]$/.test(e.key)) {
-        e.preventDefault(); input.value = ''; st.cat = CATS[+e.key - 1][0]; st.sel = 0; render();
-      }
+      } else if (e.key === 'Backspace' && !input.value && st.cat) { e.preventDefault(); st.cat = null; st.sel = 0; render(); }
+      else if ((e.ctrlKey || e.metaKey) && /^[1-4]$/.test(e.key)) { e.preventDefault(); input.value = ''; st.cat = CATS[+e.key - 1][0]; st.sel = 0; render(); }
     });
     list.addEventListener('click', (e) => {
-      if (e.target.closest('[data-back]')) { st.cat = null; st.sel = 0; render(); input.focus(); return; }
       const r = e.target.closest('[data-r]');
       if (r) act(st.rows[+r.getAttribute('data-r')]);
     });
+    chip.addEventListener('click', () => { st.cat = null; st.sel = 0; render(); input.focus(); });
     list.addEventListener('pointermove', (e) => {
       const r = e.target.closest('[data-r]');
       if (r && +r.getAttribute('data-r') !== st.sel) { st.sel = +r.getAttribute('data-r'); list.querySelectorAll('[data-r]').forEach((n) => n.setAttribute('aria-selected', n === r ? 'true' : 'false')); }
@@ -2342,10 +2907,10 @@
   setInterval(() => {
     if (Date.now() < nextVisual) return;
     nextVisual = Date.now() + num('song-gifs.interval') * 1000;
-    const row = page.querySelector('.im__visuals');
-    if (!row || !view.open || row.contains(d.activeElement) || mediaDialog.open) return;
+    const r = page.querySelector('.mc__gifs');
+    if (!r || !view.open || r.contains(d.activeElement) || view.gif != null) return;
     visuals.frame = (visuals.frame + 1) % 5;
-    row.innerHTML = visualButtons();
+    r.innerHTML = gifTilesHTML();
   }, 1000);
 
   awareness.apply();  // only listens if it was left on, and the browser keeps the mic grant
@@ -2353,7 +2918,7 @@
 
   if (OS) {
     OS.island = {
-      open: (p) => open(p && TOOL[p] ? p : 'home'), close: close, browse: () => browse.open(),
+      open: (p) => open(p && (TOOL[p] || ['notes', 'lyrics'].includes(p)) ? p : 'home'), close: close, browse: () => browse.open(),
       alert: (title, sub) => showAlert({ sym: 'check', title: title, sub: sub }),
       ask: (text) => { const r = P.parse(text); if (r.cmd) run(r.cmd); return r; }
     };

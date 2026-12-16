@@ -315,6 +315,8 @@ body.os-page{
 .phone__nav button{font-size:14px;color:var(--accent)!important;padding:6px 2px!important;position:relative;z-index:1}
 .phone__nav b{position:absolute;left:0;right:0;text-align:center;font-size:14px;pointer-events:none}
 .phone__body{flex:1;overflow:auto;padding:18px 16px 40px;position:relative}
+.phone__app.is-proto .phone__body{padding:0;overflow:hidden;background:#13251F}
+.phone__proto{display:block;width:100%;height:100%;border:0}
 .phone__body .osa__name{font-size:19px}
 .phone__body .osa__head .os-tile{width:50px;height:50px}
 .phone__bar{position:absolute!important;z-index:40;left:50%;bottom:8px;transform:translateX(-50%);width:128px;height:5px!important;border-radius:3px;background:var(--ink)!important;opacity:.55}
