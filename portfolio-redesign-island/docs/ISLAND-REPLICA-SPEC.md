@@ -1,5 +1,12 @@
 # Island 1:1 replica: spec and work plan
 
+> **Island's source is now on GitHub (private):** `seanrmadanu/Island`, branch `snapshot-2026-12-15` (the working
+> tree as of 2026-12-15, uncommitted work included). Read the real views there when you can: start with
+> `Sources/Island/Hub/IslandViews.swift`, `Hub/IslandWindow.swift` (sizes, hover), `Hub/Todo.swift`, `Hub/Glance.swift`,
+> `Hub/Sky.swift`, `Media/Lyrics.swift`, `Media/SongGifs.swift`, `Hub/Ask/BrowsePanel.swift`, `Tools/Timer/TimerPicker.swift`
+> and each tool's settings view under `Sources/Island/Tools/`. Reference screenshots are in `screenshots/`. If you
+> can't reach that repo, this file is the fallback.
+
 This branch (`island-replica`) is the base for making the notch on `computer.html` a 1:1 replica of Island,
 Sean's macOS notch app. Island's Swift source is **not on GitHub** (it lives only on Sean's Mac at
 `~/Documents/Island`), so this file records what the real app shows and does as of **2026-12-15**, read from that
@@ -165,6 +172,11 @@ showcase board). It should replace or fill the Tender app window on the computer
 `os-data`, `id: "tender"`). The prototype is a Claude Design component (`<x-dc>` with `sc-if` / `sc-for` /
 `{{ }}` bindings and a `DCLogic` class) and needs the design runtime (`support.js`) to render; either export it
 from Claude Design as standalone HTML or render it with that runtime in an iframe.
+
+A copy of the prototype is in this branch at `docs/tender/Prototype.dc.html` (with `canvas.json`). The runtime is not
+committed, since it's Claude Design's own code and this repo is public. Preferred route: port the prototype to plain HTML,
+CSS and JS. Its `DCLogic` class is ordinary JS, and the template uses `sc-if`, `sc-for` and `{{ }}` bindings, so it can be
+rewritten as a small vanilla renderer. Then put it in the Tender app window, inside an iPhone frame.
 
 ## 7. Done means
 Every feature above is on the web notch with believable sample data; hover-open, clicks, scrolling, swiping and

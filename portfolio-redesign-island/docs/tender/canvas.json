@@ -1,0 +1,231 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Audit.dc.html": {
+      "expand": "fill",
+      "h": 2436,
+      "title": "UX audit",
+      "w": 1280,
+      "x": 2820,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 1320,
+      "title": "Tender showcase",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Prototype.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Tender, full interactive prototype",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "Screen-Accounts.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Accounts",
+      "w": 390,
+      "x": 0,
+      "y": 2928
+    },
+    "Screen-ActivityMonthly.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Activity, monthly",
+      "w": 390,
+      "x": 1880,
+      "y": 1700
+    },
+    "Screen-ActivityWeekly.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Activity, last 7 days",
+      "w": 390,
+      "x": 2350,
+      "y": 1700
+    },
+    "Screen-BankActivity.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Bank activity",
+      "w": 390,
+      "x": 470,
+      "y": 2928
+    },
+    "Screen-BudgetEditor.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Monthly budget editor",
+      "w": 390,
+      "x": 470,
+      "y": 1700
+    },
+    "Screen-BudgetsDark.dc.html": {
+      "h": 380,
+      "radius": 16,
+      "title": "Budgets header, dark",
+      "w": 393,
+      "x": 473,
+      "y": 4156
+    },
+    "Screen-BudgetsLight.dc.html": {
+      "h": 380,
+      "radius": 16,
+      "title": "Budgets header, light",
+      "w": 393,
+      "x": 0,
+      "y": 4156
+    },
+    "Screen-Groceries.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Groceries",
+      "w": 390,
+      "x": 940,
+      "y": 1700
+    },
+    "Screen-Home.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Home",
+      "w": 390,
+      "x": 0,
+      "y": 1700
+    },
+    "Screen-NovaConfirm.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Nova, confirm change",
+      "w": 390,
+      "x": 2350,
+      "y": 2928
+    },
+    "Screen-NovaListening.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Nova, listening",
+      "w": 390,
+      "x": 1880,
+      "y": 2928
+    },
+    "Screen-Settings.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Settings",
+      "w": 390,
+      "x": 1410,
+      "y": 2928
+    },
+    "Screen-Shopping.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Shopping Mode",
+      "w": 390,
+      "x": 1410,
+      "y": 1700
+    },
+    "Screen-Transactions.dc.html": {
+      "h": 848,
+      "radius": 40,
+      "title": "Transactions",
+      "w": 390,
+      "x": 940,
+      "y": 2928
+    },
+    "Signature.dc.html": {
+      "x": 4180,
+      "y": 0,
+      "w": 1440,
+      "h": 2600,
+      "expand": "fill",
+      "title": "Signature features"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-15T03:29:51.957Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "coverage": {
+      "fill": "blue",
+      "text": "Rebuilt from the SwiftUI source (Views/*.swift).\n\nSimulated (no real service): Plaid bank login, Gmail scanning, camera and OCR, speech recognition, file export, notifications, AI connector sign-in.\n\nAdded for the demo: Dark appearance switch in Settings.\n\nLeft out: real bank card artwork, developer test buttons in AI Connections, the sample-ledger cleanup screen.",
+      "w": 420,
+      "x": 1990,
+      "y": 0
+    },
+    "rowA": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Budgets, groceries and activity",
+      "x": 0,
+      "y": 1440
+    },
+    "rowB": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Accounts, settings and Nova",
+      "x": 0,
+      "y": 2668
+    },
+    "rowC": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Budgets header in both themes",
+      "x": 0,
+      "y": 3896
+    },
+    "tryIt": {
+      "fill": "green",
+      "text": "Press Play. Start with the dark \u201cWhat makes Tender different\u201d card on Home: it walks through all 13 signature features. Double-tap any empty space for Back Tap Quick Actions. AI badges show on Budgets, Groceries and Home. Settings \u203a AI Connections \u203a Try it simulates assistant requests.",
+      "w": 390,
+      "x": 1520,
+      "y": 904
+    },
+    "hig": {
+      "x": 1990,
+      "y": 620,
+      "w": 420,
+      "fill": "purple",
+      "text": "Apple HIG applied (from your 140 PDFs, iOS parts):\n\u2022 SF Pro / New York fonts, 17 pt body, nothing under 11 pt\n\u2022 Follows the iPhone light/dark setting; in-app switch removed\n\u2022 Inline titles like the shipping app; swipe from the left edge to go back\n\u2022 One sheet at a time, Cancel left, Save/Done right\n\u2022 Undoable deletes have Undo instead of a warning\n\u2022 Info-only alerts became inline messages\n\u2022 Search with clear button; Return key labels\n\u2022 Swipe a grocery row to delete\n\u2022 44 pt tap targets, labeled chart and gauge\n\u2022 Context tip, Refresh status, no idle animation"
+    },
+    "sim": {
+      "x": 2440,
+      "y": 0,
+      "w": 360,
+      "fill": "yellow",
+      "text": "Checked against 106 simulator screenshots (Dec 15).\n\nMatched: sign-in card and Apple/phone alerts, email sheet, Transactions date menu + custom dates, Shopping Mode quantity wheel and envelope menu, camera permission and \u2018Camera access needed\u2019, manual expense form, Nova menu, six default envelopes, Budgets month menu and money available, icon picker, Monthly Payments, envelope detail, Shopping Item date/time and reminder warning, receipt sources, Activity legend, Files export sheet, Settings icons and version, offline account notice, Plaid sheet, Add Cash, Subscription Emails, AI Connections, Backup export menu, Privacy and Reset App confirmations, loading card.\n\nKept from earlier rounds: greeting, rings, wallet, week strip, quick add."
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Signature.dc.html",
+    "Prototype.dc.html",
+    "Audit.dc.html",
+    "Screen-Home.dc.html",
+    "Screen-BudgetEditor.dc.html",
+    "Screen-Groceries.dc.html",
+    "Screen-Shopping.dc.html",
+    "Screen-ActivityMonthly.dc.html",
+    "Screen-ActivityWeekly.dc.html",
+    "Screen-Accounts.dc.html",
+    "Screen-BankActivity.dc.html",
+    "Screen-Transactions.dc.html",
+    "Screen-Settings.dc.html",
+    "Screen-NovaListening.dc.html",
+    "Screen-NovaConfirm.dc.html",
+    "Screen-BudgetsLight.dc.html",
+    "Screen-BudgetsDark.dc.html"
+  ],
+  "pages": [],
+  "title": "Design"
+}
