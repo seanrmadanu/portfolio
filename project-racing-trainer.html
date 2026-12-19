@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Racing Trainer — Sean Raj Madanu</title>
-<meta name="description" content="A macOS driving coach that infers speed, route and turns from video alone. OCR pipeline, a colour-threshold detector that failed, and the confidence bug that reshaped the architecture.">
+<meta name="description" content="AI coaching for first-time racing wheel users.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Racing Trainer — Sean Raj Madanu">
-<meta property="og:description" content="A macOS driving coach that infers speed, route and turns from video alone. OCR pipeline, a colour-threshold detector that failed, and the confidence bug that reshaped the architecture.">
+<meta property="og:description" content="AI coaching for first-time racing wheel users.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=1788306293">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=1788306293">
@@ -18,8 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=1788229699">
+<link rel="stylesheet" href="assets/css/site.css?v=work2">
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/gallery.css">
 </head>
 <body data-page="project-racing-trainer">
 <a class="skip" href="#main">Skip to content</a>
@@ -46,182 +47,33 @@
   </div>
 </header>
 <main id="main">
-
-<section class="pagehead wrap">
-  <p class="eyebrow">Case study 05 &mdash; Computer vision</p>
-  <h1 class="display">Racing Trainer</h1>
-  <p class="lede">A native macOS application that watches live racing gameplay and infers vehicle state <strong>without any access to the game's telemetry</strong>. Everything it knows, it read off the screen.</p>
-  <dl class="spec">
-    <div><dt>Stack</dt><dd><b>Swift, SwiftUI</b> &middot; AVFoundation, Apple Vision, CoreGraphics, Xcode</dd></div>
-    <div><dt>Input</dt><dd>Capture-card video, <b>1920&times;1080</b></dd></div>
-    <div><dt>Role</dt><dd>Sole engineer</dd></div>
-  </dl>
-  <div class="legend">
-  <span><span class="status status--built">Implemented</span> <span class="t">Code, screenshots or debugging history exist.</span></span>
-  <span><span class="status status--designed">Designed</span> <span class="t">Architected and specified, not yet fully built.</span></span>
-  <span><span class="status status--issue">Known issue</span> <span class="t">A real failure encountered and diagnosed.</span></span>
+<section class="pagehead wrap"><p class="eyebrow">Computer vision</p><h1 class="display">Racing Trainer</h1><p class="lede">AI coaching for first-time racing wheel users.</p><div class="workrow__tags"><span class="tag">Swift</span><span class="tag">AVFoundation</span><span class="tag">Vision</span><span class="tag">Python</span></div></section>
+<section class="section wrap"><p class="prose">The game doesn’t expose telemetry, so I read speed, road markings and the GPS route from gameplay video. Racing Trainer uses those signals to call out upcoming turns. It runs on recorded footage or a live capture card feed.</p>
+<div class="shots shots--desktop">
+<figure><a href="assets/img/screens/racing-original.webp"><img src="assets/img/screens/racing-original.webp" width="2560" height="1492" loading="lazy" alt="Live steering guidance"></a><figcaption><span>01</span>Live steering guidance</figcaption></figure>
+<figure><a href="assets/img/screens/race-review.webp"><img src="assets/img/screens/race-review.webp" width="1600" height="965" loading="lazy" alt="Side-by-side coaching review"></a><figcaption><span>02</span>Side-by-side coaching review</figcaption></figure>
 </div>
-</section>
-
-<section class="section wrap">
-  <nav class="toc" aria-label="On this page">
-    <ol>
-      <li><a href="#constraint">The core constraint</a></li>
-      <li><a href="#separation">Perception before coaching</a></li>
-      <li><a href="#pipeline">Frame pipeline</a></li>
-      <li><a href="#calibration">HUD calibration</a></li>
-      <li><a href="#ocr">Speed OCR pipeline</a></li>
-      <li><a href="#regression">What broke</a></li>
-      <li><a href="#minimap-first">First minimap approach</a></li>
-      <li><a href="#minimap-broke">Why it failed</a></li>
-      <li><a href="#dataset">Designing the dataset</a></li>
-      <li><a href="#segmentation">Segmentation & geometry</a></li>
-      <li><a href="#debug">Debug visualisation</a></li>
-      <li><a href="#coaching">The coaching engine</a></li>
-      <li><a href="#philosophy">How I sequence work</a></li>
-    </ol>
-  </nav>
-
-  <h2 class="h2" id="constraint">The constraint that defines the project</h2>
-  <p class="prose">There is no gameplay API. Anything the application knows must be inferred from video. From pixels alone it attempts speed, route, player position and heading, upcoming turn direction, turn severity, distance and timing, and acceleration or deceleration trend &mdash; then feeds that into coaching output: brake, hold, accelerate, steering direction and intensity.</p>
-
-  <h2 class="h2" id="separation">Perception first, coaching second</h2>
-  <p class="prose">The architecture deliberately separates <strong>understanding the game</strong> from <strong>telling the player what to do</strong>. Coaching was not allowed to begin until perception state was reliable. A representative perception output looked like this:</p>
-  <div class="table-wrap">
-    <table class="data">
-      <tbody>
-        <tr><td>Speed</td><td>172 KM/H</td></tr>
-        <tr><td>Minimap</td><td>Visible</td></tr>
-        <tr><td>Player</td><td>Detected &middot; heading 12&deg;</td></tr>
-        <tr><td>GPS route</td><td>Detected</td></tr>
-        <tr><td>Upcoming turn</td><td>Right &middot; medium severity &middot; ~3.2 sec</td></tr>
-        <tr><td>Confidence</td><td>91%</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2 class="h2" id="pipeline">Frame pipeline</h2>
-  <p class="statusline"><span class="status status--built">Implemented</span></p>
-  <p class="prose">Live capture-card frames, a smooth AVFoundation preview, background frame processing, an analyser debug panel, HUD overlays, fullscreen debugging, frame counters and processing statistics.</p>
-  <div class="branch">
-    <div><span class="rate">~12&ndash;15 FPS</span><h4>Speed OCR</h4><p>Speed changes constantly and needs a high update rate.</p></div>
-    <div><span class="rate">~4 FPS</span><h4>Minimap analysis</h4><p>Heavier work, and route geometry changes far more slowly.</p></div>
-  </div>
-
-  <h2 class="h2" id="calibration">HUD calibration</h2>
-  <p class="prose">Regions of interest are stored as <strong>normalised fractions rather than absolute pixels</strong>, so the same geometry scales to any matching aspect ratio. Calibrated against the 1920&times;1080 Motorfest interface:</p>
-  <div class="table-wrap">
-    <table class="data">
-      <thead><tr><th>Region</th><th>x</th><th>y</th><th>width</th><th>height</th></tr></thead>
-      <tbody>
-        <tr><td>Speedometer</td><td>0.015</td><td>0.605</td><td>0.225</td><td>0.375</td></tr>
-        <tr><td>Speed digits</td><td>0.070</td><td>0.840</td><td>0.095</td><td>0.075</td></tr>
-        <tr><td>Minimap</td><td>0.785</td><td>0.590</td><td>0.205</td><td>0.390</td></tr>
-        <tr><td>Checkpoint</td><td>0.385</td><td>0.145</td><td>0.170</td><td>0.220</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2 class="h2" id="ocr">The speed OCR pipeline</h2>
-  <p class="statusline"><span class="status status--built">Implemented</span></p>
-  <ol class="flow">
-    <li><b>Crop</b>Speed region of interest only.</li>
-    <li><b>Recognise</b><code>VNRecognizeTextRequest</code>, fast mode, no language correction, minimum text height.</li>
-    <li><b>Normalise</b>Fix the characters OCR reliably confuses.</li>
-    <li><b>Parse &amp; validate</b>Reject values outside a plausible speed range.</li>
-    <li><b>Filter</b>Temporal smoothing into a stable reading.</li>
-  </ol>
-  <p class="prose">OCR confuses <code>0</code> with <code>O</code>, <code>1</code> with <code>I</code> and <code>5</code> with <code>S</code>, so candidate text is normalised into valid numeric characters and <strong>multiple Vision candidates are evaluated rather than trusting the first</strong>. The <code>KM/H</code> unit label is handled separately so OCR does not waste effort re-reading static text every frame.</p>
-  <p class="prose">The analyser exposes stabilised speed, raw speed, unit, OCR confidence, raw OCR text, OCR processing milliseconds and analyser FPS. Observed working readings included <strong>243, 172 and 156 KM/H</strong>.</p>
-
-  <h2 class="h2" id="regression">What broke: the coach kept talking after it went blind</h2>
-  <p class="statusline"><span class="status status--issue">Known issue</span></p>
-  <p class="prose">A later recording showed the analyser reporting no speed at all &mdash; empty value, empty raw text, <strong>0% OCR confidence</strong> &mdash; while the visible dashboard clearly read about 147 km/h.</p>
-  <p class="prose">The OCR failure was bad. What it exposed was worse: the application was still confidently emitting <code>BRAKE</code> and <code>ACCELERATE</code> while it had no valid speed measurement at all.</p>
-  <div class="pivot">
-    <div><h4>The bug</h4><p>Downstream coaching had no idea that upstream perception had failed. It kept producing instructions from state that did not exist.</p></div>
-    <div><h4>The fix</h4><p>When speed confidence falls below threshold, braking and acceleration commands become <strong>unavailable</strong>. The system may still say <code>RIGHT TURN AHEAD</code>, because route direction does not depend on current speed &mdash; but it cannot honestly say <code>BRAKE</code> without knowing the vehicle's state.</p></div>
-  </div>
-  <p class="callout">A downstream decision system must understand the validity of upstream perception. That lesson is the reason confidence gating sits at the centre of the <a class="link" href="project-perception.html">perception verification system</a>.</p>
-
-  <h2 class="h2" id="minimap-first">First minimap approach: colour thresholds</h2>
-  <p class="statusline"><span class="status status--dropped">Abandoned baseline</span></p>
-  <p class="prose">The initial detector was handcrafted computer vision: cyan pixels meant the player arrow, yellow pixels meant the GPS route. It cropped the minimap, applied a circular mask, ignored the square crop corners, sampled roughly every second pixel, restricted the search region, counted cyan and yellow pixels, and computed ratios and confidence.</p>
-
-  <h2 class="h2" id="minimap-broke">Why colour detection failed</h2>
-  <p class="prose">Motorfest's minimap is <strong>semi-transparent</strong>. Yellow objects in the game world show through it &mdash; scenery, bright terrain, road guards, banners, road markings, lights &mdash; and a yellow-pixel detector reads them as route.</p>
-  <p class="prose">This was not a tuning problem. No amount of RGB or HSV threshold adjustment resolves an ambiguity that is genuinely present in the input, so the handcrafted detector was demoted to an experimental baseline and the problem was restated as <strong>learned visual perception</strong>.</p>
-
-  <h2 class="h2" id="dataset">Designing the dataset</h2>
-  <p class="statusline"><span class="status status--designed">Designed</span></p>
-  <p class="prose">A minimap dataset recorder saves crops for training. The governing rule: <strong>do not save every frame</strong> &mdash; at ~4 FPS consecutive images are nearly identical, so sampling is periodic and change-driven, with deliberate scenario diversity.</p>
-  <div class="table-wrap">
-    <table class="data">
-      <thead><tr><th>Class</th><th>Examples collected</th></tr></thead>
-      <tbody>
-        <tr><td>Positive</td><td>Straight, left bend, right bend, sharp left and right, S curve, roundabout, long straight, short visible route, daytime, nighttime, city, beach, race, free roam</td></tr>
-        <tr><td>Negative</td><td>No waypoint, yellow road guards, bright grass, festival signs, yellow scenery, night lights, other icons, background interference</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="prose">The negatives matter most. They are what teaches a model that <strong>yellow-looking structure is not automatically a GPS route</strong> &mdash; precisely the assumption that broke the colour detector.</p>
-
-  <h2 class="h2" id="segmentation">Segmentation and geometry</h2>
-  <p class="prose">Initial labels stay deliberately small: background, player arrow, GPS route. The player arrow is detected as a shape rather than a colour, and supplies both location and orientation. Route shape is arbitrary &mdash; line, curve, S-curve, hairpin, roundabout &mdash; so object detection alone is insufficient and a segmentation model returns a pixel mask.</p>
-  <p class="prose">A mask is still not advice. Geometry turns it into meaning:</p>
-  <ol class="flow">
-    <li><b>Mask</b>Segmented route pixels.</li>
-    <li><b>Centreline</b>Ordered route points.</li>
-    <li><b>Curvature</b>How tight the bend is.</li>
-    <li><b>Direction &amp; severity</b>Left / right / straight, slight / medium / sharp.</li>
-    <li><b>Lookahead</b>Distance and timing to the corner.</li>
-  </ol>
-  <p class="prose">Training happens in Python and PyTorch; the model converts to Core ML for native macOS inference, keeping experimentation flexible and deployment native.</p>
-
-  <h2 class="h2" id="debug">Debug visualisation, so failures are attributable</h2>
-  <p class="prose">One of the most important planned features is simply <strong>showing what the system believes</strong>: detected player box, heading arrow, route segmentation mask, traced centreline, turn classification and confidence. Without it, a failed coaching call cannot be traced to whether OCR failed, segmentation failed, geometry failed or the decision logic failed.</p>
-
-  <h2 class="h2" id="coaching">The coaching engine</h2>
-  <p class="prose">Perception feeds driving state, which feeds a physics and decision engine, which is parameterised by a driving profile before producing a command. The braking planner takes current speed, speed confidence, speed trend, corner curvature, corner distance, target corner speed, driving mode and vehicle profile.</p>
-  <div class="pivot">
-    <div><h4>The mistake</h4><p>Treating a sharp corner as a braking trigger. A hairpin taken at 25 km/h does not need brakes &mdash; the correct instruction may be to accelerate. <strong>Route geometry is not a braking decision.</strong></p></div>
-    <div><h4>Speed trend as a sensor</h4><p>A falling sequence &mdash; 140, 137, 132, 126, 120 &mdash; means the driver is already braking, so the coach can say keep braking, then release. A rising one means they are on the throttle. Pedal input is inferred from video-derived telemetry alone.</p></div>
-  </div>
-  <p class="prose">Commands use <strong>hysteresis</strong> so they do not flicker between brake and hold when a value oscillates near a threshold. Casual mode brakes earlier, keeps more margin, avoids abrupt commands and adapts toward the driver's typical pace; Sport mode brakes later, carries higher corner-entry speed, accelerates earlier and shortens lookahead margins. Same engine, different parameters.</p>
-  <p class="prose">Vehicle profiles stay coarse &mdash; unknown, street, hypercar, racing, rally &mdash; because a muscle car, motorcycle, rally car and hypercar cannot share one assumed physics model. A single "F1 mode" would be a fiction.</p>
-
-  <h2 class="h2" id="philosophy">A change in how I sequence work</h2>
-  <p class="prose">The project history records a real scope problem: bouncing between several partially working subsystems. The response was to commit to finishing one thing before starting the next &mdash; make speed robust, then the minimap, then steering, then braking and acceleration, then modes, then integration. Feature-complete in order, rather than shallow everywhere at once.</p>
-
-  <div class="btn-row" style="margin-top:2.5rem;">
-    <a class="btn" href="project-perception.html">Where this architecture went next <span class="arrow" aria-hidden="true">&rarr;</span></a>
-    <a class="btn btn--ghost" href="work.html">All five case studies</a>
-  </div>
-</section>
-<section class="section wrap nextup nextup--lab">
-  <a class="nextup__link" href="lab.html">
-    <span>
-      <span class="nextup__eyebrow">Next</span>
-      <span class="nextup__title">Lab</span>
-      <span class="nextup__desc">Six more projects, including the collection scanner whose OCR failures taught the same lesson twice.</span>
-    </span>
-    <span class="nextup__go" aria-hidden="true">&rarr;</span>
-  </a>
-</section>
-</main>
+<dialog class="shot-viewer" aria-label="Project screenshots">
+<img alt=""><footer><output aria-live="polite"></output>
+<button data-prev aria-label="Previous screenshot">←</button>
+<button data-next aria-label="Next screenshot">→</button>
+<button data-close aria-label="Close gallery" autofocus>×</button></footer></dialog>
+<script defer src="assets/js/gallery.js"></script>
+<div class="btn-row"><a class="btn" href="https://github.com/seanrmadanu/virtual-race-engineer">View source ↗</a><a class="btn btn--ghost" href="work.html">All projects</a></div></section>
+<section class="section wrap nextup nextup--project"><a class="nextup__link" href="project-air-mouse.html"><span><span class="nextup__eyebrow">Next project</span><span class="nextup__title">Air Mouse</span></span><span class="nextup__go">→</span></a></section></main>
 <footer class="colophon">
   <div class="wrap">
     <div class="colophon__grid">
       <div>
         <h4>Sean Raj Madanu</h4>
-        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Turning noisy input into reliable state, then building systems that act on it. Los Angeles.</p>
+        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Software engineer · Applied AI, computer vision, iOS and macOS.</p>
         <p class="mono dim" data-clock>Los Angeles, California</p>
       </div>
       <div>
         <h4>Pages</h4>
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="work.html">Work &mdash; five case studies</a></li>
+          <li><a href="work.html">Work &mdash; seven projects</a></li>
           <li><a href="lab.html">Lab &mdash; experiments</a></li>
           <li><a href="workshop.html">Workshop &mdash; repair log</a></li>
           <li><a href="trails.html">Trails &amp; travel</a></li>
@@ -231,7 +83,7 @@
       <div>
         <h4>Contact</h4>
         <ul>
-          <li><a href="mailto:Seanrajm@gmail.com">Seanrajm@gmail.com</a></li>
+          <li><a href="mailto:seanrmadanu@gmail.com">seanrmadanu@gmail.com</a></li>
           <li><a href="https://github.com/seanrmadanu" rel="me noopener">GitHub</a></li>
           <li><a href="https://www.linkedin.com/in/seanrajmadanu/" rel="me noopener">LinkedIn</a></li>
           <li><a href="assets/Sean-Raj-Madanu-Resume.pdf" download>Download r&eacute;sum&eacute; (PDF)</a></li>
@@ -240,7 +92,7 @@
     </div>
     <div class="colophon__note">
       <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
-      <span>Every technical claim on this site is labelled built, designed or known issue.</span>
+      <span></span>
     </div>
   </div>
 </footer>

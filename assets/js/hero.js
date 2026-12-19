@@ -1,5 +1,5 @@
 /* Opening artwork.
-   The picture is Sean's own image (assets/img/hero.jpg), a vertical piece that
+   The picture is Sean's own image (assets/img/welcome-wide.jpg), a landscape image that
    is expanded to cover any viewport. It already carries its woven texture, so
    nothing is redrawn over it — instead a band of light travels along the weave
    and the frame drifts very slowly, which animates the surface without
@@ -10,8 +10,8 @@
 (function () {
   'use strict';
 
-  var SRC   = 'assets/img/hero.jpg';
-  var FOCAL = 0.20;                 // sit the tall image high in the frame
+  var SRC   = 'assets/img/welcome-wide.jpg';
+  var FOCAL = 0.5;
   var ANGLE = -0.30 * Math.PI;      // the weave runs along this direction
 
   var stage  = document.querySelector('.stage');
@@ -30,7 +30,7 @@
 
   function fit() {
     if (!ready) return;
-    // cover: fill the frame, crop the overflow, favour the upper third
+    // cover: fill the frame, crop the overflow, keep the image centered
     var scale = Math.max(W / img.width, H / img.height);
     dw = img.width * scale;
     dh = img.height * scale;
@@ -47,8 +47,7 @@
     W = Math.round(cssW * dpr);
     H = Math.round(cssH * dpr);
     canvas.width = W; canvas.height = H;
-    canvas.style.width = cssW + 'px';
-    canvas.style.height = cssH + 'px';
+    // CSS keeps the previous frame covering the viewport between resize events.
     fit();
   }
 
@@ -60,7 +59,7 @@
     ctx.clearRect(0, 0, W, H);
 
     // a barely-there drift keeps the surface from feeling like a flat JPEG
-    var breathe = reduce ? 0 : Math.sin(ts * 0.00007) * (H * 0.008);
+    var breathe = reduce ? 0 : Math.sin(ts * 0.00007) * Math.min(H * 0.008, (dh - H) / 2);
     ctx.drawImage(img, dx, dy + breathe, dw, dh);
 
     if (reduce) return;
@@ -112,14 +111,13 @@
     requestAnimationFrame(function () { onScroll(); ticking = false; });
   }, { passive: true });
 
-  var rt = null;
-  window.addEventListener('resize', function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () {
-      size(); onScroll();
-      if (raf === null) paint(performance.now());
-    }, 160);
-  });
+  function resizeStage() {
+    // Resizing clears the bitmap. Repaint in the same turn, even when paused.
+    size();
+    onScroll();
+    paint(performance.now());
+  }
+  window.addEventListener('resize', resizeStage);
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { stop(); return; }
@@ -128,8 +126,8 @@
   });
 
   img.onload = function () {
-    ready = true; size(); onScroll();
-    if (raf === null) paint(performance.now()); else start();
+    ready = true;
+    resizeStage();
   };
   img.onerror = function () { stage.classList.add('stage--fallback'); };
   img.src = SRC;

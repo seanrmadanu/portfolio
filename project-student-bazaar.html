@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student Bazaar — Sean Raj Madanu</title>
-<meta name="description" content="Backend identity for a university marketplace: two auth paths converging on one user model, CSUN-domain enforcement, and a configuration bug that presented as an authentication failure.">
+<meta name="description" content="A campus marketplace for students.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Student Bazaar — Sean Raj Madanu">
-<meta property="og:description" content="Backend identity for a university marketplace: two auth paths converging on one user model, CSUN-domain enforcement, and a configuration bug that presented as an authentication failure.">
+<meta property="og:description" content="A campus marketplace for students.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=1788306293">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=1788306293">
@@ -18,8 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=1788229699">
+<link rel="stylesheet" href="assets/css/site.css?v=brightorb1">
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/gallery.css">
 </head>
 <body data-page="project-student-bazaar">
 <a class="skip" href="#main">Skip to content</a>
@@ -46,104 +47,33 @@
   </div>
 </header>
 <main id="main">
-
-<section class="pagehead wrap">
-  <p class="eyebrow">Case study 04 &mdash; Full stack</p>
-  <h1 class="display">Student Bazaar</h1>
-  <p class="lede">A marketplace for university students. <strong>I owned the identity and account workflow</strong> inside a team-built application &mdash; the half where being wrong actually costs something.</p>
-  <dl class="spec">
-    <div><dt>Stack</dt><dd><b>Node.js, Express.js</b> &middot; EJS, Passport, Google OAuth, sessions, MySQL, AWS, S3, OpenSearch, Socket.IO</dd></div>
-    <div><dt>My scope</dt><dd>Backend identity, authentication, account state</dd></div>
-    <div><dt>Team</dt><dd>Academic team project</dd></div>
-  </dl>
-  <div class="legend">
-  <span><span class="status status--built">Implemented</span> <span class="t">Code, screenshots or debugging history exist.</span></span>
-  <span><span class="status status--designed">Designed</span> <span class="t">Architected and specified, not yet fully built.</span></span>
-  <span><span class="status status--issue">Known issue</span> <span class="t">A real failure encountered and diagnosed.</span></span>
+<section class="pagehead wrap"><p class="eyebrow">Web</p><h1 class="display">Student Bazaar</h1><p class="lede">A campus marketplace for students.</p><div class="workrow__tags"><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">Passport</span><span class="tag">MySQL</span><span class="tag">Socket.IO</span></div></section>
+<section class="section wrap"><p class="prose">I worked on accounts and authentication for our team’s marketplace. Students verify their university email or sign in with Google, then search listings and arrange pickup.</p>
+<div class="shots shots--desktop">
+<figure><a href="assets/img/screens/shop.webp"><img src="assets/img/screens/shop.webp" width="1500" height="961" loading="lazy" alt="Campus listings"></a><figcaption><span>01</span>Campus listings</figcaption></figure>
+<figure><a href="assets/img/screens/cart.webp"><img src="assets/img/screens/cart.webp" width="1500" height="961" loading="lazy" alt="Cart and pickup"></a><figcaption><span>02</span>Cart and pickup</figcaption></figure>
 </div>
-</section>
-
-<section class="section wrap">
-  <nav class="toc" aria-label="On this page">
-    <ol>
-      <li><a href="#purpose">Why restrict a marketplace</a></li>
-      <li><a href="#paths">Two auth paths</a></li>
-      <li><a href="#domain">Domain enforcement</a></li>
-      <li><a href="#sessions">Sessions & infrastructure</a></li>
-      <li><a href="#bug">The bug worth telling</a></li>
-      <li><a href="#tracing">Tracing across layers</a></li>
-      <li><a href="#role">My role</a></li>
-    </ol>
-  </nav>
-
-  <h2 class="h2" id="purpose">Why restrict a marketplace</h2>
-  <p class="prose">General marketplaces have a trust problem. Narrowing the community to students at one university makes local exchange workable &mdash; textbooks, electronics, stationery, campus gear, tech accessories, lab equipment &mdash; because both sides of a transaction are verifiably part of the same institution.</p>
-  <p class="prose">Which turns identity from a login feature into <strong>the product requirement</strong>.</p>
-
-  <h2 class="h2" id="paths">Two authentication paths, one user model</h2>
-  <div class="branch">
-    <div>
-      <span class="rate">Native</span><h4>Password account</h4>
-      <p>Register &rarr; store account &rarr; email verification &rarr; verified student account.</p>
-    </div>
-    <div>
-      <span class="rate">Federated</span><h4>Google OAuth</h4>
-      <p>Google Sign-In &rarr; Google identity &rarr; check email domain &rarr; create or find local account &rarr; mark trusted.</p>
-    </div>
-  </div>
-  <p class="prose">Both paths converge on the same internal user model. Keeping that convergence clean is most of the work &mdash; two ways in must not mean two kinds of user.</p>
-
-  <h2 class="h2" id="domain">Domain enforcement is the whole point</h2>
-  <p class="prose">Without it, anyone with a Google account can sign in. With <code>@my.csun.edu</code> and <code>@csun.edu</code> enforcement, <strong>Google identity becomes proof of university affiliation</strong> &mdash; the check that makes the trust model real rather than decorative.</p>
-
-  <h2 class="h2" id="sessions">Sessions and infrastructure</h2>
-  <p class="prose">Sessions keep users authenticated across routes: login creates a session, the identifier returns to the client, and subsequent requests resolve back to a user. The application ran an Express backend with EJS server-rendered views, wiring together Passport, Socket.IO, a MySQL connection pool, AWS and S3, OpenSearch, and upload, search and development routes. A mock user supported development.</p>
-  <p class="prose">This was a university full-stack application with cloud integrations &mdash; <strong>not a hyperscale distributed system</strong>, and it is not described as one.</p>
-
-  <h2 class="h2" id="bug">The bug worth telling</h2>
-  <p class="statusline"><span class="status status--issue">Known issue</span></p>
-  <p class="prose">Database connections were failing. The database was fine.</p>
-  <div class="pivot">
-    <div><h4>What it looked like</h4><p>Connection attempts authenticating with empty or incorrect credentials. Every instinct says the database, the network or the credentials themselves.</p></div>
-    <div><h4>What it was</h4><p>A naming mismatch. <code>.env</code> used a <code>DB_</code> prefix convention while <code>pool.js</code> read differently named user and password variables. The pool was reading variables that did not exist.</p></div>
-  </div>
-  <p class="prose">A configuration error propagating into what presents as an authentication failure &mdash; the failure surfaced several layers away from its cause.</p>
-
-  <h2 class="h2" id="tracing">A failed login is rarely an authentication bug</h2>
-  <p class="prose">Bugs on this project spanned registration, login, routing, OAuth, session state, verification, database integration and EJS pages. Any one broken sign-in could be the frontend form, the route, validation, Passport, the database, the session, the redirect or the template.</p>
-  <p class="callout">Debugging meant tracing one user action through the complete request lifecycle before changing anything &mdash; the same discipline as isolating a failed stage in a perception pipeline.</p>
-
-  <h2 class="h2" id="role">My role, stated precisely</h2>
-  <p class="prose">Student Bazaar was a team academic project. My contribution was substantially backend and identity focused, with some frontend work on the authentication pages. I did not independently build the entire marketplace, and the precise version is the stronger claim: <strong>owned the identity and account workflow within a team-built university marketplace.</strong></p>
-
-  <div class="btn-row" style="margin-top:2.5rem;">
-    <a class="btn btn--ghost" href="work.html">All five case studies</a>
-  </div>
-</section>
-<section class="section wrap nextup nextup--project">
-  <a class="nextup__link" href="project-racing-trainer.html">
-    <span>
-      <span class="nextup__eyebrow">Next</span>
-      <span class="nextup__title">Racing Trainer</span>
-      <span class="nextup__desc">A driving coach that reads the screen, the detector that failed, and the bug that reshaped everything after it.</span>
-    </span>
-    <span class="nextup__go" aria-hidden="true">&rarr;</span>
-  </a>
-</section>
-</main>
+<dialog class="shot-viewer" aria-label="Project screenshots">
+<img alt=""><footer><output aria-live="polite"></output>
+<button data-prev aria-label="Previous screenshot">←</button>
+<button data-next aria-label="Next screenshot">→</button>
+<button data-close aria-label="Close gallery" autofocus>×</button></footer></dialog>
+<script defer src="assets/js/gallery.js"></script>
+<div class="btn-row"><a class="btn" href="https://github.com/seanrmadanu/StudentBazaar">View source ↗</a><a class="btn btn--ghost" href="work.html">All projects</a></div></section>
+<section class="section wrap nextup nextup--project"><a class="nextup__link" href="project-island.html"><span><span class="nextup__eyebrow">Next project</span><span class="nextup__title">Island</span></span><span class="nextup__go">→</span></a></section></main>
 <footer class="colophon">
   <div class="wrap">
     <div class="colophon__grid">
       <div>
         <h4>Sean Raj Madanu</h4>
-        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Turning noisy input into reliable state, then building systems that act on it. Los Angeles.</p>
+        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Software engineer · Applied AI, computer vision, iOS and macOS.</p>
         <p class="mono dim" data-clock>Los Angeles, California</p>
       </div>
       <div>
         <h4>Pages</h4>
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="work.html">Work &mdash; five case studies</a></li>
+          <li><a href="work.html">Work &mdash; seven projects</a></li>
           <li><a href="lab.html">Lab &mdash; experiments</a></li>
           <li><a href="workshop.html">Workshop &mdash; repair log</a></li>
           <li><a href="trails.html">Trails &amp; travel</a></li>
@@ -153,7 +83,7 @@
       <div>
         <h4>Contact</h4>
         <ul>
-          <li><a href="mailto:Seanrajm@gmail.com">Seanrajm@gmail.com</a></li>
+          <li><a href="mailto:seanrmadanu@gmail.com">seanrmadanu@gmail.com</a></li>
           <li><a href="https://github.com/seanrmadanu" rel="me noopener">GitHub</a></li>
           <li><a href="https://www.linkedin.com/in/seanrajmadanu/" rel="me noopener">LinkedIn</a></li>
           <li><a href="assets/Sean-Raj-Madanu-Resume.pdf" download>Download r&eacute;sum&eacute; (PDF)</a></li>
@@ -162,7 +92,7 @@
     </div>
     <div class="colophon__note">
       <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
-      <span>Every technical claim on this site is labelled built, designed or known issue.</span>
+      <span></span>
     </div>
   </div>
 </footer>

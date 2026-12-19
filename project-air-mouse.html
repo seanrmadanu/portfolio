@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air Mouse — Sean Raj Madanu</title>
-<meta name="description" content="Mouse input from hand movement with no wearable hardware. Calibration, smoothing, dead zones, a gesture state machine, hysteresis, and honest limitations.">
+<meta name="description" content="Control your cursor with hand gestures.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Air Mouse — Sean Raj Madanu">
-<meta property="og:description" content="Mouse input from hand movement with no wearable hardware. Calibration, smoothing, dead zones, a gesture state machine, hysteresis, and honest limitations.">
+<meta property="og:description" content="Control your cursor with hand gestures.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=1788306293">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=1788306293">
@@ -18,8 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=1788229699">
+<link rel="stylesheet" href="assets/css/site.css?v=work2">
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/gallery.css">
 </head>
 <body data-page="project-air-mouse">
 <a class="skip" href="#main">Skip to content</a>
@@ -46,139 +47,34 @@
   </div>
 </header>
 <main id="main">
-
-<section class="pagehead wrap">
-  <p class="eyebrow">Case study 03 &mdash; Human-computer interaction</p>
-  <h1 class="display">Air Mouse</h1>
-  <p class="lede">Mouse input from ordinary hand movement in front of a webcam. The hard part is not detecting a hand &mdash; it is making a hand into an input device you can <strong>trust</strong>.</p>
-  <dl class="spec">
-    <div><dt>Stack</dt><dd><b>Python</b> &middot; Computer vision, hand-landmark tracking, gesture recognition</dd></div>
-    <div><dt>Input</dt><dd>Standard webcam. No wearable hardware</dd></div>
-    <div><dt>Role</dt><dd>Sole engineer</dd></div>
-  </dl>
-  <div class="legend">
-  <span><span class="status status--built">Implemented</span> <span class="t">Code, screenshots or debugging history exist.</span></span>
-  <span><span class="status status--designed">Designed</span> <span class="t">Architected and specified, not yet fully built.</span></span>
-  <span><span class="status status--issue">Known issue</span> <span class="t">A real failure encountered and diagnosed.</span></span>
+<section class="pagehead wrap"><p class="eyebrow">Hand tracking</p><h1 class="display">Air Mouse</h1><p class="lede">Control your cursor with hand gestures.</p><div class="workrow__tags"><span class="tag">Python</span><span class="tag">MediaPipe</span><span class="tag">macOS Accessibility</span></div></section>
+<section class="section wrap"><p class="prose">I built Air Mouse to point at slides without standing next to my laptop. It maps my hand’s range of motion to the screen. A pinch clicks, and holding the pinch lets me drag. I can adjust smoothing to reduce jitter.</p>
+<div class="shots shots--desktop">
+<figure><a href="assets/img/screens/air-home.webp"><img src="assets/img/screens/air-home.webp" width="2160" height="1428" loading="lazy" alt="Air Mouse controls"></a><figcaption><span>01</span>Air Mouse controls</figcaption></figure>
+<figure><a href="assets/img/screens/gestures.webp"><img src="assets/img/screens/gestures.webp" width="1500" height="992" loading="lazy" alt="Pinch and swipe shortcuts"></a><figcaption><span>02</span>Pinch and swipe shortcuts</figcaption></figure>
+<figure><a href="assets/img/screens/pointer.webp"><img src="assets/img/screens/pointer.webp" width="1500" height="992" loading="lazy" alt="Pointer speed and smoothing"></a><figcaption><span>03</span>Pointer speed and smoothing</figcaption></figure>
 </div>
-</section>
-
-<section class="section wrap">
-  <nav class="toc" aria-label="On this page">
-    <ol>
-      <li><a href="#origin">It began as a glove</a></li>
-      <li><a href="#pivot">Why hardware was removed</a></li>
-      <li><a href="#architecture">Architecture</a></li>
-      <li><a href="#cursor">Making the cursor usable</a></li>
-      <li><a href="#statemachine">Gesture state machine</a></li>
-      <li><a href="#stability">Debouncing & hysteresis</a></li>
-      <li><a href="#drag">Dragging and hand loss</a></li>
-      <li><a href="#limits">Limitations</a></li>
-      <li><a href="#metrics">Metrics worth measuring</a></li>
-    </ol>
-  </nav>
-
-  <h2 class="h2" id="origin">It began as a glove</h2>
-  <p class="prose">The predecessor was the <a class="link" href="lab.html#glove">Gesture-Controlled Smart Glove</a> &mdash; a wearable input device driven by intentional finger gestures. Its gesture map is the direct ancestor of this project's: index-thumb tap for left click, index-thumb hold for drag, middle-thumb tap for right click, two-finger movement for vertical scroll, wrist rotation for horizontal scroll, pinky-thumb pinch to toggle power.</p>
-
-  <h2 class="h2" id="pivot">Why the hardware was removed</h2>
-  <div class="pivot">
-    <div><h4>What a glove costs you</h4><p>Sensors, wires, battery, controller, calibration, communications, physical fit, manufacturing, wearability and component failure &mdash; all before you can test a single interaction idea.</p></div>
-    <div><h4>What the webcam keeps</h4><p>The actual HCI problem: interpreting deliberate hand movement. Faster to build, cheaper, easier to test, and it runs on any ordinary laptop.</p></div>
-  </div>
-
-  <h2 class="h2" id="architecture">Architecture</h2>
-  <ol class="flow">
-    <li><b>Webcam</b>Raw frames.</li>
-    <li><b>Hand detection</b>Locate the hand.</li>
-    <li><b>Landmarks</b>Key points on the hand.</li>
-    <li><b>Normalisation</b>Camera coordinates to screen coordinates.</li>
-    <li><b>Motion filtering</b>Remove jitter.</li>
-    <li><b>Gesture recognition</b>Classify the pose.</li>
-    <li><b>State machine</b>Turn poses into discrete events.</li>
-    <li><b>OS input</b>Emit real mouse events.</li>
-  </ol>
-
-  <h2 class="h2" id="cursor">Making the cursor usable</h2>
-  <div class="table-wrap">
-    <table class="data">
-      <thead><tr><th>Mechanism</th><th>Problem it solves</th></tr></thead>
-      <tbody>
-        <tr><td>Coordinate normalisation</td><td>Camera space and screen space are different sizes and shapes</td></tr>
-        <tr><td>Calibration</td><td>A comfortable arm-movement region should cover the whole display, so you are not waving across the room</td></tr>
-        <tr><td>Motion smoothing</td><td>Landmarks jitter even when the hand is still; moving-average, exponential or low-pass filtering steadies it</td></tr>
-        <tr><td>Dead zone</td><td>Tiny movements near the current position are ignored, so hand tremor is not cursor movement</td></tr>
-        <tr><td>Gain / acceleration</td><td>Small movements give fine adjustment, large deliberate ones cross the screen quickly &mdash; 1:1 mapping is not what you want</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2 class="h2" id="statemachine">The gesture state machine</h2>
-  <p class="prose">A naive implementation fires a click every frame the finger distance sits below threshold &mdash; dozens of clicks from one pinch. Discrete states prevent that:</p>
-  <ol class="flow flow--row">
-    <li><b>Open</b>No gesture.</li>
-    <li><b>Pinch start</b>Candidate detected.</li>
-    <li><b>Pressed</b>Held and confirmed.</li>
-    <li><b>Release</b>Contact broken.</li>
-    <li><b>Click</b>Event emitted once.</li>
-  </ol>
-
-  <h2 class="h2" id="stability">Debouncing and hysteresis</h2>
-  <p class="prose"><strong>Debouncing:</strong> a gesture must stay valid for a minimum duration before it counts, which suppresses accidental clicks, sensor noise and transient landmark errors.</p>
-  <p class="prose"><strong>Hysteresis:</strong> a single threshold flickers. With one at 20 pixels, values of 19, 21, 19, 21 produce click, release, click, release. Two thresholds fix it &mdash; <strong>activate below 18, release above 25</strong> &mdash; so the gap itself creates stability.</p>
-
-  <h2 class="h2" id="drag">Dragging, and losing the hand mid-drag</h2>
-  <p class="prose">A drag holds state across time: pinch, mouse down, move while pressed, release, mouse up. Which creates a failure mode worth designing for &mdash; <strong>if the camera loses the hand mid-drag, the system must not leave the mouse button permanently pressed.</strong> Losing tracking cancels the active gesture, releases held buttons, and waits for reacquisition.</p>
-
-  <h2 class="h2" id="limits">Limitations</h2>
-  <div class="table-wrap">
-    <table class="data">
-      <thead><tr><th>Limit</th><th>Why</th></tr></thead>
-      <tbody>
-        <tr><td>No physical contact sense</td><td>A sensored glove can detect finger contact directly; a webcam only estimates it visually</td></tr>
-        <tr><td>Occlusion</td><td>Fingers overlap each other and the landmarks go with them</td></tr>
-        <tr><td>Lighting</td><td>Dark rooms and bright backlighting both degrade tracking</td></tr>
-        <tr><td>Motion blur</td><td>Fast movement reduces landmark quality</td></tr>
-        <tr><td>Depth ambiguity</td><td>A 2D camera does not inherently know 3D distance</td></tr>
-        <tr><td>Precision</td><td>It will not match a physical mouse for pixel-accurate work</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="prose">The goal is <strong>useful contactless input, not a competitive-gaming mouse replacement.</strong></p>
-
-  <h2 class="h2" id="metrics">Metrics worth measuring</h2>
-  <p class="statusline"><span class="status status--designed">Designed</span></p>
-  <p class="prose">Input latency, cursor jitter, click precision, gesture precision and recall, false-trigger rate, and recovery time after a lost hand. <strong>No figures are published, because none have been measured yet.</strong></p>
-
-  <div class="btn-row" style="margin-top:2.5rem;">
-    <a class="btn btn--ghost" href="lab.html#glove">The glove it came from</a>
-    <a class="btn btn--ghost" href="work.html">All five case studies</a>
-  </div>
-</section>
-<section class="section wrap nextup nextup--project">
-  <a class="nextup__link" href="project-student-bazaar.html">
-    <span>
-      <span class="nextup__eyebrow">Next</span>
-      <span class="nextup__title">Student Bazaar</span>
-      <span class="nextup__desc">Backend identity for a university marketplace, and a configuration bug that presented as an authentication failure.</span>
-    </span>
-    <span class="nextup__go" aria-hidden="true">&rarr;</span>
-  </a>
-</section>
-</main>
+<dialog class="shot-viewer" aria-label="Project screenshots">
+<img alt=""><footer><output aria-live="polite"></output>
+<button data-prev aria-label="Previous screenshot">←</button>
+<button data-next aria-label="Next screenshot">→</button>
+<button data-close aria-label="Close gallery" autofocus>×</button></footer></dialog>
+<script defer src="assets/js/gallery.js"></script>
+<div class="btn-row"><a class="btn" href="https://github.com/seanrmadanu/AirMouse">View source ↗</a><a class="btn btn--ghost" href="work.html">All projects</a></div></section>
+<section class="section wrap nextup nextup--project"><a class="nextup__link" href="project-moneyapp.html"><span><span class="nextup__eyebrow">Next project</span><span class="nextup__title">MoneyApp</span></span><span class="nextup__go">→</span></a></section></main>
 <footer class="colophon">
   <div class="wrap">
     <div class="colophon__grid">
       <div>
         <h4>Sean Raj Madanu</h4>
-        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Turning noisy input into reliable state, then building systems that act on it. Los Angeles.</p>
+        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Software engineer · Applied AI, computer vision, iOS and macOS.</p>
         <p class="mono dim" data-clock>Los Angeles, California</p>
       </div>
       <div>
         <h4>Pages</h4>
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="work.html">Work &mdash; five case studies</a></li>
+          <li><a href="work.html">Work &mdash; seven projects</a></li>
           <li><a href="lab.html">Lab &mdash; experiments</a></li>
           <li><a href="workshop.html">Workshop &mdash; repair log</a></li>
           <li><a href="trails.html">Trails &amp; travel</a></li>
@@ -188,7 +84,7 @@
       <div>
         <h4>Contact</h4>
         <ul>
-          <li><a href="mailto:Seanrajm@gmail.com">Seanrajm@gmail.com</a></li>
+          <li><a href="mailto:seanrmadanu@gmail.com">seanrmadanu@gmail.com</a></li>
           <li><a href="https://github.com/seanrmadanu" rel="me noopener">GitHub</a></li>
           <li><a href="https://www.linkedin.com/in/seanrajmadanu/" rel="me noopener">LinkedIn</a></li>
           <li><a href="assets/Sean-Raj-Madanu-Resume.pdf" download>Download r&eacute;sum&eacute; (PDF)</a></li>
@@ -197,7 +93,7 @@
     </div>
     <div class="colophon__note">
       <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
-      <span>Every technical claim on this site is labelled built, designed or known issue.</span>
+      <span></span>
     </div>
   </div>
 </footer>

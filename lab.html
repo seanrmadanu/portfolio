@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab — Sean Raj Madanu</title>
-<meta name="description" content="Experiments and prototypes: Sprite Vault, the smart glove that became the Air Mouse, BLDC drivetrain reverse engineering, AutoCal, a personal AI assistant and a budgeting concept.">
+<meta name="description" content="Software experiments and hardware prototypes.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Lab — Sean Raj Madanu">
-<meta property="og:description" content="Experiments and prototypes: Sprite Vault, the smart glove that became the Air Mouse, BLDC drivetrain reverse engineering, AutoCal, a personal AI assistant and a budgeting concept.">
+<meta property="og:description" content="Software experiments and hardware prototypes.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=1788306293">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=1788306293">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=1788229699">
+<link rel="stylesheet" href="assets/css/site.css?v=brightorb1">
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body data-page="lab">
@@ -50,7 +50,7 @@
 <section class="pagehead wrap">
   <p class="eyebrow">Lab</p>
   <h1 class="display">Experiments, prototypes</h1>
-  <p class="lede">Projects that are not among the main five but show the same habit: pick something awkward, build enough to find out where it breaks, and keep the lesson.</p>
+<p class="lede">Notes on screen recognition, gesture controls, motor diagnostics and automation.</p>
   <div class="legend">
   <span><span class="status status--built">Implemented</span> <span class="t">Code, screenshots or debugging history exist.</span></span>
   <span><span class="status status--designed">Designed</span> <span class="t">Architected and specified, not yet fully built.</span></span>
@@ -161,36 +161,8 @@
       </div>
     </div>
 
-    <div class="labrow reveal" id="assistant">
-      <div>
-        <h3>Personal AI Assistant</h3>
-        <p class="mono dim">Long-term assistant architecture</p>
-        <div class="workrow__tags" style="margin-top:.7rem;">
-          <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">OpenAI API</span><span class="tag">RAG</span>
-        </div>
-        <p class="statusline" style="margin-top:.8rem;"><span class="status status--designed">Designed</span></p>
-      </div>
-      <div>
-        <p class="prose">An assistant intended to combine conversation, long-term memory, voice, tasks, reminders, schedules, environmental context, tool use and application control &mdash; with an animated assistant face carrying expressive state.</p>
-        <p class="prose">The differentiator from a normal chatbot is <strong>persistent user context</strong>: structured user data, conversation history, vector retrieval and long-term preference storage. The stated ambition moves toward custom and local models, multimodal perception and tool use &mdash; but the practical first version is deliberately scoped as "JARVIS-lite" rather than pretending to build something larger.</p>
-        <p class="prose">This is a separate project from the <a class="link" href="project-productivity.html">Productivity Assistant</a>: one is a general-purpose assistant, the other a task-focused product.</p>
-      </div>
-    </div>
-
-    <div class="labrow reveal" id="finance">
-      <div>
-        <h3>AI Financial Management App</h3>
-        <p class="mono dim">Budgeting product concept</p>
-        <div class="workrow__tags" style="margin-top:.7rem;"><span class="tag">Product design</span></div>
-        <p class="statusline" style="margin-top:.8rem;"><span class="status status--designed">Designed</span></p>
-      </div>
-      <div>
-        <p class="prose">Built around one question: <strong>how much money do I actually have available after my obligations?</strong> The user enters a current balance, fixed expenses such as rent, utilities and subscriptions, and monthly discretionary allocations. Logging a transaction reduces its category budget and updates the available balance.</p>
-        <p class="prose">Reports cover daily, weekly and monthly views &mdash; available cash, remaining category budgets, upcoming fixed expenses and current spending rate. The AI layer identifies patterns, flags unusual expenditure, suggests budget changes and summarises. <strong>It does not move or invest money.</strong></p>
-        <p class="prose">This was largely a product-design and project-report concept. There is no banking integration.</p>
-      </div>
-    </div>
-
+<div class="labrow reveal" id="assistant"><div><h3>Nova</h3></div><div><p class="prose">I’m building Nova to launch Mac apps, set reminders and answer questions about my spending. When I ask it to change a grocery list, it shows the proposed edits before saving them.</p><a class="link" href="project-nova.html">View project →</a></div></div>
+<div class="labrow reveal" id="finance"><div><h3>MoneyApp</h3></div><div><p class="prose">I built MoneyApp to plan my own spending. It combines cash and linked accounts, tracks recurring bills and shows how much remains in each budget. I can also check a grocery list against what I have left.</p><a class="link" href="project-moneyapp.html">View project →</a></div></div>
   </div>
 </section>
 
@@ -236,14 +208,14 @@
     <div class="colophon__grid">
       <div>
         <h4>Sean Raj Madanu</h4>
-        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Turning noisy input into reliable state, then building systems that act on it. Los Angeles.</p>
+        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Software engineer · Applied AI, computer vision, iOS and macOS.</p>
         <p class="mono dim" data-clock>Los Angeles, California</p>
       </div>
       <div>
         <h4>Pages</h4>
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="work.html">Work &mdash; five case studies</a></li>
+          <li><a href="work.html">Work &mdash; seven projects</a></li>
           <li><a href="lab.html">Lab &mdash; experiments</a></li>
           <li><a href="workshop.html">Workshop &mdash; repair log</a></li>
           <li><a href="trails.html">Trails &amp; travel</a></li>
@@ -253,7 +225,7 @@
       <div>
         <h4>Contact</h4>
         <ul>
-          <li><a href="mailto:Seanrajm@gmail.com">Seanrajm@gmail.com</a></li>
+          <li><a href="mailto:seanrmadanu@gmail.com">seanrmadanu@gmail.com</a></li>
           <li><a href="https://github.com/seanrmadanu" rel="me noopener">GitHub</a></li>
           <li><a href="https://www.linkedin.com/in/seanrajmadanu/" rel="me noopener">LinkedIn</a></li>
           <li><a href="assets/Sean-Raj-Madanu-Resume.pdf" download>Download r&eacute;sum&eacute; (PDF)</a></li>
@@ -262,7 +234,7 @@
     </div>
     <div class="colophon__note">
       <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
-      <span>Every technical claim on this site is labelled built, designed or known issue.</span>
+      <span></span>
     </div>
   </div>
 </footer>

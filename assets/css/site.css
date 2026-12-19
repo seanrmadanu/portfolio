@@ -769,9 +769,9 @@ h2[id], h3[id], article[id], section[id] { scroll-margin-top: 88px; }
   height: 100vh; height: 100svh;
   overflow: hidden; z-index: 90;
   pointer-events: none;
-  background: linear-gradient(160deg, #06365D 0%, #0B4C81 42%, #2E6C4F 74%, #6E9433 100%);
+  background: #061719;
 }
-.stage canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100svh; display: block; }
+.stage canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; display: block; }
 /* keeps nav text legible once the artwork sits behind it */
 .stage::after {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 130px;
@@ -886,24 +886,32 @@ p.display { margin: 0 0 1.2rem; }
   width: var(--orb); height: var(--orb);
   display: block; text-decoration: none;
   border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+  transition: scale .3s var(--step), filter .3s var(--step);
+  filter: drop-shadow(0 6px 26px rgba(41,158,153,.42));
+}
+.orb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: hue-rotate(-15deg) brightness(1.18) saturate(1.15);
   background-image: url("../img/orb.png");
   background-repeat: no-repeat;
   background-size: calc(var(--orb) * 30) var(--orb);
   background-position: 0 0;
   animation: orbFrames 1.5s steps(30) infinite;
-  touch-action: none;
-  cursor: grab;
-  transition: scale .3s var(--step), filter .3s var(--step);
-  filter: drop-shadow(0 6px 26px rgba(20,80,140,.45));
 }
 @keyframes orbFrames {
   from { background-position: 0 0; }
   to   { background-position: calc(var(--orb) * -30) 0; }
 }
-.orb:hover { scale: 1.06; filter: drop-shadow(0 10px 34px rgba(40,130,200,.75)); }
+.orb:hover { scale: 1.06; filter: drop-shadow(0 10px 34px rgba(41,158,153,.65)); }
 .orb.is-dragging {
   cursor: grabbing; scale: 1.12;
-  filter: drop-shadow(0 14px 40px rgba(40,130,200,.85));
+  filter: drop-shadow(0 14px 40px rgba(41,158,153,.8));
   transition: none;
 }
 .orb:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }
@@ -927,7 +935,7 @@ p.display { margin: 0 0 1.2rem; }
 .orb:hover .orb__label,
 .orb:focus-visible .orb__label { opacity: 1; translate: 0 -50%; scale: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .orb { animation: none; background-position: 0 0; }
+  .orb::before { animation: none; background-position: 0 0; }
 }
 @media (max-width: 700px) { .orb { --orb: 88px; } }
 
@@ -1476,3 +1484,4 @@ body.viewer-open { overflow: hidden; }
   color: var(--ink-2); cursor: pointer; font-size: .9rem; line-height: 1;
 }
 .share__close:hover { color: var(--ink); border-color: var(--ink-3); }
+
