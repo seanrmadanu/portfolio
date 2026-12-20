@@ -20,3 +20,14 @@
 .shot-viewer button:hover{background:#ffffff32}
 .shots--island figure:has(img[src$=".svg"]){max-width:35rem;margin-inline:auto;width:100%}
 .shots--island img[src$=".svg"]{border-radius:0}
+
+/* Keep the notch and its shadow, excluding empty space below each capture. */
+.shots--island img[src$="island-dashboard-dec.png"],
+.shots--island img[src$="island-lyrics-dec.png"] {
+  aspect-ratio: 1440 / 416;
+  object-fit: cover;
+  object-position: center top;
+}
+.shots--island img[src$="island-lyrics-dec.png"] { aspect-ratio: 1440 / 356; }
+.shots--island { row-gap: 1.5rem; }
+.shots--island figcaption { margin-top: .45rem; }
