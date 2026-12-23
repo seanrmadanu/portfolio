@@ -356,7 +356,7 @@
         ty = spotY - orb.offsetHeight / 2;
         if (!arrivedAt && (reduce || Math.abs(tx - x) + Math.abs(ty - y) < 24)) {
           arrivedAt = now;
-          label.textContent = 'Hey, that\u2019s me, Nova!\nI\u2019m in there.';
+          label.textContent = 'Hey, that\u2019s me, Nova!';
           orb.classList.add('is-greeting');
           link.classList.add('is-nova');
         }
