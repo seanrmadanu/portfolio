@@ -302,8 +302,76 @@
     } catch (e) {}
     clamp(); apply(); pickTarget();
 
+    /* Nova is this same orb, and one Groo Money screenshot has it in frame.
+       When that picture scrolls into view the orb flies over, says so, and
+       then goes back to drifting. Once per visit to the page.
+       data-nova on the link is where Nova sits in the picture, "x% y%".   */
+    var greeting = false;
+    var nova = (function () {
+      var link = document.querySelector('[data-nova]');
+      var label = orb.querySelector('.orb__label');
+      var img = link && link.querySelector('img');
+      if (!img || !label) return null;
+
+      var at = link.getAttribute('data-nova').split(' ').map(parseFloat);
+      var usual = label.textContent;
+      var viewer = document.querySelector('.shot-viewer');
+      var seenAt = 0, arrivedAt = 0, done = false;
+
+      var ring = document.createElement('span');
+      ring.className = 'nova-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      ring.style.left = at[0] + '%';
+      ring.style.top = at[1] + '%';
+      link.appendChild(ring);
+
+      function finish() {
+        greeting = false;
+        done = arrivedAt > 0;          // cut off on the way over: try again later
+        seenAt = arrivedAt = 0;
+        orb.classList.remove('is-greeting');
+        link.classList.remove('is-nova');
+        vx = vy = 0; pickTarget();
+        // swap the words back only once the bubble has faded
+        setTimeout(function () { if (!greeting) label.textContent = usual; }, 260);
+      }
+
+      return function (now) {
+        if (done) return;
+        var r = img.getBoundingClientRect();
+        var spotY = r.top + r.height * at[1] / 100;
+        var inView = img.complete && !dragging && !(viewer && viewer.open) &&
+                     spotY > window.innerHeight * 0.12 && spotY < window.innerHeight * 0.85;
+
+        if (!inView) { if (greeting) finish(); seenAt = 0; return; }
+        if (!seenAt) seenAt = now;
+        if (!greeting) {
+          if (now - seenAt < 300) return;    // just scrolling past
+          greeting = true;
+          orb.classList.remove('is-announcing');
+        }
+
+        // level with Nova, just off the right-hand edge of the phone
+        tx = Math.min(limits().maxX, r.right + 14);
+        ty = spotY - orb.offsetHeight / 2;
+        if (!arrivedAt && (reduce || Math.abs(tx - x) + Math.abs(ty - y) < 24)) {
+          arrivedAt = now;
+          label.textContent = 'Hey, it\u2019s me, Nova!\nI\u2019m in there.';
+          orb.classList.add('is-greeting');
+          link.classList.add('is-nova');
+        }
+        if (arrivedAt && now - arrivedAt > 5500) finish();
+      };
+    })();
+    if (nova && reduce) setInterval(function () { nova(performance.now()); }, 200);
+
     function frame() {
-      if (!dragging) {
+      if (nova) nova(performance.now());
+      if (greeting) {
+        x += (tx - x) * 0.09;
+        y += (ty - y) * 0.09;
+        clamp(); apply();
+      } else if (!dragging) {
         var dx = tx - x, dy = ty - y;
         if (Math.abs(dx) + Math.abs(dy) < 26) pickTarget();
         vx += dx * 0.00028;            // a very soft pull
@@ -377,7 +445,7 @@
       function schedule() {
         if (shown >= gaps.length) return;
         timer = setTimeout(function () {
-          if (dragging || hovering || document.hidden) { schedule(); return; }
+          if (dragging || hovering || greeting || document.hidden) { schedule(); return; }
           orb.classList.add('is-announcing');
           setTimeout(function () {
             orb.classList.remove('is-announcing');
