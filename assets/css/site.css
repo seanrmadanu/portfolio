@@ -1504,3 +1504,16 @@ body.viewer-open { overflow: hidden; }
 }
 .share__close:hover { color: var(--ink); border-color: var(--ink-3); }
 
+/* ---- way back to Sunlit Grove (added by site.js) ------------- */
+.grove-back {
+  position: fixed; z-index: 240;
+  left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: .55rem;
+  padding: .75rem 1.1rem; border-radius: 999px;
+  background: #1c3126; color: #fffbe7; border: 1px solid #c6e87366;
+  font: 500 14px/1 var(--sans); text-decoration: none; box-shadow: var(--shadow);
+}
+.grove-back:hover { background: #2b4a39; color: #fffbe7; }
+.grove-back:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 480px) { .grove-back { padding: .7rem .85rem; font-size: 13px; } .grove-back__long { display: none; } }
+@media print { .grove-back { display: none; } }
