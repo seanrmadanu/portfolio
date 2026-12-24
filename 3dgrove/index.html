@@ -683,28 +683,27 @@ function falling(){
 // A flash is several strokes down one channel. Each appears at full brightness
 // at once, then dies away; the later ones are weaker and give it its flicker.
 const strokes=(ms,list,fade)=>{let v=0;for(const [at,power] of list)if(ms>=at)v=max(v,power*Math.exp((at-ms)/fade));return v}
-// A lightning channel: a straight line, bent again and again at every scale.
-function channel(x0,y0,x1,y1,rough=.2,passes=6){
- let pts=[[x0,y0],[x1,y1]]
- for(let n=0;n<passes;n++)pts=pts.flatMap((p,i)=>{
-  const q=pts[i+1];if(!q)return [p]
-  const bend=(Math.random()-.5)*rough
-  return [p,[(p[0]+q[0])/2-(q[1]-p[1])*bend,(p[1]+q[1])/2+(q[0]-p[0])*bend]]
- })
- return pts
-}
-// The trunk, then branches that split off it and lean away on their way down.
+// A blocky bolt: straight beams of equal height, kinked where they join, with a
+// few shorter arms that break away and lean out. Each part lists its joints.
 function lightningTree(x0,y0,x1,y1,count){
- const trunk=channel(x0,y0,x1,y1,.3),tree=[{pts:trunk,from:0,level:0}],drop=y1-y0
- const split=(base,level)=>{
-  const i=floor(base.pts.length*(.1+Math.random()*.6)),[x,y]=base.pts[i],side=Math.random()<.5?-1:1
-  const long=drop*(level===1?.16+Math.random()*.26:.07+Math.random()*.1),lean=side*(.45+Math.random()*.6)
-  const part={pts:channel(x,y,x+abs(long)*lean,y+long,.26,level===1?5:4),from:base.from+i,level}
-  tree.push(part);return part
+ const parts=8,rise=(y1-y0)/parts,wide=abs(rise),trunk=[[x0,y0]]
+ for(let i=1,off=0,turn=Math.random()<.5?1:-1;i<=parts;i++){
+  // Wander by uneven amounts, sometimes twice the same way, always kinking at a joint.
+  if(Math.random()<.72||abs(off)>wide)turn=off>0?-1:off<0?1:-turn
+  off+=turn*wide*(.12+Math.random()*Math.random()*1.05)
+  trunk.push([mix(x0,x1,i/parts)+off,y0+rise*i])
  }
- for(let n=0;n<count;n++){const part=split(tree[0],1);for(let k=0;k<2;k++)if(Math.random()<.7)split(part,2)}
+ const tree=[{pts:trunk,from:0,level:0}],first=Math.random()<.5?1:-1
+ for(let n=0;n<count;n++){
+  const i=1+floor(n*(parts-3)/count+Math.random()*1.4),side=n%2?-first:first,arm=[trunk[i]]
+  const joints=2+floor(Math.random()*2)
+  for(let k=1;k<=joints;k++)arm.push([arm[k-1][0]+side*wide*(k%2?.75+Math.random()*.5:.2+Math.random()*.3),arm[k-1][1]+rise*.8])
+  tree.push({pts:arm,from:i,level:1})
+ }
  return tree
 }
+// Nested see-through shells around a white core, widest first.
+const shells=[[6,'#5f6dff',.3],[4,'#8391ff',.42],[3,'#c3ccff',.8],[2,'#ffffff',1]]
 let nextBolt=0,struckAt=-9,far=[]
 function lightning(dt){
  // One strike at a time, never a strobe, and none with Reduce Motion.
@@ -713,7 +712,7 @@ function lightning(dt){
   struckAt=time;nextBolt=time+6+Math.random()*8
   // Somewhere ahead, a long way off, so its thunder comes later than its light.
   const a=yaw+(Math.random()-.5)*.8,x=camX+sin(a)*24,z=camZ+cos(a)*24,side=[cos(a),-sin(a)]
-  far=lightningTree(0,19,(Math.random()-.5)*7,-1,5).map(b=>({level:b.level,pts:b.pts.map(([u,y])=>[x+side[0]*u,y,z+side[1]*u])}))
+  far=lightningTree(0,19,(Math.random()-.5)*5,-1,3).map(b=>({level:b.level,pts:b.pts.map(([u,y])=>[x+side[0]*u,y,z+side[1]*u])}))
   sound.thunder(1.1+Math.random()*1.8)
  }
  const ms=(time-struckAt)*1000
@@ -723,19 +722,16 @@ function distantBolt(){
  const ms=(time-struckAt)*1000,trunk=strokes(ms,[[0,1],[90,.8],[170,.9]],70),twigs=strokes(ms,[[0,.8]],45)
  if(trunk<.04)return
  for(const {level,pts} of far){
-  const a=level?twigs:trunk,wide=level?1:max(2,Math.round(H/260));if(a<.04)continue
-  let last=null
-  for(const [x,y,z] of pts){
-   const p=project(x,y,z);if(p[2]<1){last=null;continue}
-   if(last){
-    const n=min(60,max(1,ceil(max(abs(p[0]-last[0]),abs(p[1]-last[1])))))
-    for(let i=0;i<n;i++){
-     const u=floor(mix(last[0],p[0],i/n)),v=floor(mix(last[1],p[1],i/n))
-     if(!level)dot(u-2,v,wide+4,1,1/p[2],176,204,255,a*.28)
-     dot(u,v,wide,1,1/p[2],246,250,255,a)
-    }
+  const a=level?twigs:trunk;if(a<.04)continue
+  const seen=pts.map(p=>project(...p));if(seen.some(p=>p[2]<1))continue
+  const block=max(1,Math.round(H/200)),core=F*(level?.05:.085)/seen[0][2]
+  for(const [size,tone,alpha] of shells){
+   const c=parseInt(tone.slice(1),16),wide=max(block,Math.round(core*size/block)*block)
+   for(let i=1;i<seen.length;i++){
+    const [ax,ay]=seen[i-1],[bx,by]=seen[i],end=floor(by/block)*block
+    for(let y=floor(ay/block)*block;y<end;y+=block)
+     dot(Math.round((mix(ax,bx,(y-ay)/(by-ay))-wide/2)/block)*block,y,wide,block,1/seen[i][2],c>>16,c>>8&255,c&255,a*alpha)
    }
-   last=p
   }
  }
 }
@@ -1171,30 +1167,33 @@ function leave(kind,go){
  // flicker down the same path. The last one fills the screen.
  const strike=300,bolts=[]
  function forge(x0,x1,y1,count){
-  const tree=lightningTree(x0,-4,x1,y1,count),cells=[],core=max(2,Math.round(min(w,h)/70))
+  const tree=lightningTree(x0,-4,x1,y1,count),cells=[],block=max(2,Math.round(min(w,h)/55))
   const layer=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-  const trunk=layer(),twigs=layer(),reach=tree[0].pts.length
-  for(const {pts,from,level} of tree){
-   const c=(level?twigs:trunk).getContext('2d'),wide=level?(level===1?max(1,core-1):1):core
-   c.strokeStyle='#9dbfff';c.lineWidth=wide+2;c.lineJoin='round';c.shadowColor='#7fa8ff';c.shadowBlur=level?6:16
-   c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
-   c.globalAlpha=.75;c.stroke();if(!level)c.stroke()
-   c.globalAlpha=1;c.shadowBlur=0;c.fillStyle='#ffffff'
-   for(let i=1;i<pts.length;i++){
-    const [ax,ay]=pts[i-1],[bx,by]=pts[i],n=max(1,ceil(max(abs(bx-ax),abs(by-ay))))
-    for(let k=0;k<n;k++){
-     const x=floor(mix(ax,bx,k/n)),y=floor(mix(ay,by,k/n))
-     c.fillRect(x-(wide>>1),y-(wide>>1),wide,wide);cells.push([x,y,(from+i)/reach])
+  const trunk=layer(),twigs=layer()
+  // Every shell is drawn solid first, so overlapping beams don't add up to blotches.
+  for(const [size,tone,alpha] of shells)for(const arms of [0,1]){
+   const flat=layer(),c=flat.getContext('2d');c.fillStyle=tone
+   for(const {pts,from,level} of tree){
+    if(level!==arms)continue
+    const wide=max(1,Math.round(size*(level?.55:1)))*block
+    for(let i=1;i<pts.length;i++){
+     const [ax,ay]=pts[i-1],[bx,by]=pts[i]
+     for(let y=floor(ay/block)*block;y<by;y+=block){
+      const x=Math.round((mix(ax,bx,clamp((y-ay)/(by-ay),0,1))-wide/2)/block)*block
+      c.fillRect(x,y,wide,block)
+      if(size===2)cells.push([x,y,(from+i)/8])
+     }
     }
    }
+   const out=(arms?twigs:trunk).getContext('2d');out.globalAlpha=alpha;out.drawImage(flat,0,0)
   }
-  return {trunk,twigs,cells}
+  return {trunk,twigs,cells,block}
  }
  if(kind==='rain'||kind==='storm'){
   const x=w*(.4+Math.random()*.2)
-  bolts.push(forge(x,x+w*(Math.random()-.5)*.2,h*.94,kind==='storm'?9:6))
+  bolts.push(forge(x,x+w*(Math.random()-.5)*.2,h*.96,kind==='storm'?5:3))
   // In a thunderstorm a later stroke can jump to a path of its own.
-  if(kind==='storm'){const far=x<w/2?.78:.22;bolts.push(forge(w*far,w*(far+(Math.random()-.5)*.15),h*.9,4))}
+  if(kind==='storm'){const far=x<w/2?.78:.22;bolts.push(forge(w*far,w*(far+(Math.random()-.5)*.15),h*.92,2))}
  }
  const show=(image,a)=>{if(a<.02)return;g.globalAlpha=min(1,a);g.drawImage(image,0,0);g.globalAlpha=1}
  const scenes={
@@ -1218,12 +1217,12 @@ function leave(kind,go){
    g.globalAlpha=1
    const [first,second]=bolts,t=ms-strike
    if(t<0){
-    const down=ceil((t+85)/14)/6
-    if(down>0)for(const [x,y,at] of first.cells)if(at<down){g.globalAlpha=at>down-.2?.95:.38;g.fillStyle='#b9c6ff';g.fillRect(x,y,1,1)}
+    const down=ceil((t+88)/11)/8
+    if(down>0)for(const [x,y,at] of first.cells)if(at<=down){g.globalAlpha=at===down?.95:.4;g.fillStyle='#b9c6ff';g.fillRect(x,y,first.block,first.block)}
     g.globalAlpha=1;return
    }
    // One bright flash of the whole view here; the flicker after it stays in the bolt.
-   fill('#d9e6ff',strokes(t,[[0,.72]],60))
+   fill('#aebfee',strokes(t,[[0,.62]],60))
    show(first.trunk,max(.22,strokes(t,[[0,1],[85,.9],[150,1]],38)))
    show(first.twigs,strokes(t,[[0,1]],48))
    if(second&&t>=85){show(second.trunk,strokes(t,[[85,1],[150,.8]],45));show(second.twigs,strokes(t,[[85,.9]],40))}
