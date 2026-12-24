@@ -27,13 +27,13 @@ header{position:absolute;top:var(--safe);left:clamp(13px,2.6vw,42px);right:clamp
 .pad{height:44px;min-width:44px;padding:0 11px;justify-content:center;font-size:14px;font-weight:650}
 .pad:hover,.pad[aria-pressed=true]{background:#435e44}
 .pad[aria-pressed=true]{color:#e0ff8d}
-.plate{position:absolute;flex-direction:column;transform:translate(-50%,-100%);background:#28291ef5;border:3px solid #262219;color:var(--accent);box-shadow:inset 0 0 0 2px #fff4c147,0 3px #1618099c;padding:11px 14px;gap:0;white-space:nowrap;--px:14px}
-.plate:after{content:"";position:absolute;top:calc(100% + 10px);height:10px;width:18px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 33%,77% 33%,77% 66%,61% 66%,61% 100%,39% 100%,39% 66%,23% 66%,23% 33%,0 33%);animation:bob 1.8s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(4px)}}
-.plate:hover,.plate.focus{background:var(--accent);color:#27271d;box-shadow:inset 0 0 0 2px #fff9,0 3px #252010}
+.plate{position:absolute;flex-direction:column;left:0;top:0;transform-origin:0 0;visibility:hidden;background:#28291ef5;border:6px solid #262219;color:var(--accent);box-shadow:inset 0 0 0 4px #fff4c147,0 6px #1618099c;padding:22px 28px;gap:0;white-space:nowrap;--px:28px}
+.plate:after{content:"";position:absolute;top:calc(100% + 20px);height:20px;width:36px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 33%,77% 33%,77% 66%,61% 66%,61% 100%,39% 100%,39% 66%,23% 66%,23% 33%,0 33%);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+.plate:hover,.plate.focus{background:var(--accent);color:#27271d;box-shadow:inset 0 0 0 4px #fff9,0 6px #252010}
+.plate svg{shape-rendering:auto}
 #resume{--accent:#ffdb74}#letter{--accent:#a6f9e7}
-#site{--accent:#ffe9b8;transform:translate(-50%,-50%);text-decoration:none;padding:8px 10px;--px:12px;background:#5a3520f2}#site:after{content:none}#site:hover{background:var(--accent)}
-@media(max-width:680px){#site{--px:8px;padding:7px 6px}}
+#site{--accent:#ffe9b8;text-decoration:none;padding:18px 22px;background:#5a3520f2}#site:before{content:"";position:absolute;inset:-24px}#site:after{content:none}#site:hover{background:var(--accent)}
 #game.opening .plate,#game.opening .keybar{opacity:0;pointer-events:none}
 #game.opening .controls{pointer-events:none}
 #strip{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-direction:column}
@@ -65,11 +65,11 @@ kbd{display:inline-grid;place-items:center;background:#fffae6;border-bottom:3px 
 #paper footer{margin-top:32px;padding-top:22px;border-top:1px solid #b49060;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 #paper footer a,#paper footer button{background:#58432d;padding:11px 16px;color:white;text-decoration:none;font:600 15px system-ui}
 #paper footer button{background:#d9bc87;color:#33230d}
-@media(max-width:930px){.plate{--px:11px;padding:9px 11px}#paper article{padding-top:80px}}
+@media(max-width:930px){#paper article{padding-top:80px}}
 @media(max-width:680px),(pointer:coarse){.keybar{display:none}#touch{display:flex}}
-@media(max-width:680px){.brand{gap:7px}.brand>svg{width:30px}.brand b{--px:10px;margin-bottom:3px}.brand small{font-size:12px}.controls{gap:6px}.pad{height:38px;min-width:38px;padding:0 7px}.controls span{display:none}#paper article{padding:83px 27px 70px}.plate{padding:8px 7px;--px:10px}#paper .kicker{--px:11px}}
-@media(max-width:390px){.brand>svg{display:none}.brand b{--px:9px}.plate{--px:9px}}
-@media(max-height:490px){#strip{bottom:12px}header{top:10px}.brand small{display:none}.plate{--px:10px;padding:7px}}
+@media(max-width:680px){.brand{gap:7px}.brand>svg{width:30px}.brand b{--px:10px;margin-bottom:3px}.brand small{font-size:12px}.controls{gap:6px}.pad{height:38px;min-width:38px;padding:0 7px}.controls span{display:none}#paper article{padding:83px 27px 70px}#paper .kicker{--px:11px}}
+@media(max-width:390px){.brand>svg{display:none}.brand b{--px:9px}}
+@media(max-height:490px){#strip{bottom:12px}header{top:10px}.brand small{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #audio[aria-pressed=true] .off,#audio[aria-pressed=false] .on{display:none}
 #audio[aria-pressed=true]{background:#25352fe8;color:#fffbe7}
@@ -874,7 +874,9 @@ function fit(){
  imageData=new ImageData(frame,W,H)
  last=0
 }
-fit();addEventListener('resize',fit)
+// Resizing clears the canvas, so always draw again before the next paint.
+let refit=false
+fit();addEventListener('resize',()=>{fit();last=0})
 function say(s,ms=3200){clearTimeout(tipTime);$('notice').textContent=s;if(ms)tipTime=setTimeout(()=>{$('notice').textContent=''},ms)}
 function reset(){yaw=Math.atan2(sin(yaw),cos(yaw));aimX=aimY=focusX=focusY=parallax=0;anchor=null}
 $('center').onclick=()=>{reset();say('View centered',1000)}
@@ -1045,7 +1047,7 @@ canvas.onpointerup=e=>{if(drag&&!drag[4]&&locate(e)>=0)select(locate(e));drag=nu
 canvas.onpointercancel=()=>drag=null
 function mark(){
  let xs=screenW/W,ys=screenH/H
- let coords=tags.map((t,i)=>{
+ tags.forEach((t,i)=>{
   let x=i?1.03:-1.03
   let p=project(x,1.16,0),q=project(x,.65,0)
   let outside=q[2]<.29||q[0]<0||q[0]>=W||q[1]<0||q[1]>=H
@@ -1053,24 +1055,36 @@ function mark(){
   let pts=[]
   for(let a of [-.76,.76])for(let y of [.02,1.13])for(let z of [-.55,.55])pts.push(project(x+a,y,z))
   hit[i]=!hidden&&p[2]>.2?[min(...pts.map(u=>u[0]))*xs,min(...pts.map(u=>u[1]))*ys,max(...pts.map(u=>u[0]))*xs,max(...pts.map(u=>u[1]))*ys]:null
-  return [p[0]*xs,p[1]*ys,hidden?-1:p[2]]
- })
- let halves=tags.map(t=>t.offsetWidth/2),gap=halves[0]+halves[1]+12
- if(coords[1][0]-coords[0][0]<gap&&coords.every(p=>p[2]>0)){
-  let mid=clamp((coords[0][0]+coords[1][0])/2,halves[0]+gap/2+6,screenW-halves[1]-gap/2-6)
-  coords[0][0]=mid-gap/2;coords[1][0]=mid+gap/2
- }
- // The sign's label sits on its board, so it shrinks and hides with it.
- const board=project(2.42,.84,-1.3),sign=$('site'),bx=board[0]*xs,by=board[1]*ys
- const seen=board[2]>.5&&board[2]<16&&bx>30&&bx<screenW-30&&by>90&&by<screenH-70&&depth[floor(board[0])+floor(board[1])*W]<1/max(.01,board[2]-.35)
- sign.style.visibility=seen?'visible':'hidden'
- if(seen){sign.style.left=Math.round(clamp(bx,sign.offsetWidth/2+5,screenW-sign.offsetWidth/2-5))+'px';sign.style.top=Math.round(by)+'px'}
- tags.forEach((t,i)=>{
-  let [x,y,d]=coords[i]
-  t.style.visibility=(d<.15||x< -30||x>screenW+30||y<70||y>screenH-32)?'hidden':'visible'
-  t.style.left=Math.round(clamp(x,halves[i]+5,screenW-halves[i]-5))+'px';t.style.top=Math.round(max(min(114,screenH*.29),y-28))+'px'
+  hang(t,x,1.38,0,CHEST_SIGN,xs,ys,camZ>0)
   t.classList.toggle('focus',auto===i||hot===i)
  })
+ const sign=$('site'),size=.84/sign.offsetWidth
+ if(camZ<-1.3)hang(sign,2.42,.84-sign.offsetHeight*size/2,-1.3,size,xs,ys)
+ else sign.style.visibility='hidden'
+}
+// Signs keep one size and place in the world, so they move with the chests and the board.
+// size is world units per CSS pixel; bottom is the sign's lower edge.
+const CHEST_SIGN=1.7/$('letter').offsetWidth
+function hang(el,x,bottom,z,size,xs,ys,behind){
+ const w=el.offsetWidth,h=el.offsetHeight,side=behind?-1:1
+ const at=(u,v)=>project(x+side*(u-.5)*w*size,bottom+(1-v)*h*size,z)
+ const a=at(0,0),b=at(1,0),c=at(0,1),d=at(1,1)
+ let show=min(a[2],b[2],c[2],d[2])>.2
+ if(show){
+  let open=0,seen=0
+  for(const u of [.1,.3,.5,.7,.9]){
+   const p=at(u,.5),i=floor(p[0]),j=floor(p[1])
+   if(i<0||j<0||i>=W||j>=H)continue
+   seen++;if(depth[i+j*W]<1/max(.01,p[2]-.2))open++
+  }
+  show=seen>0&&open*2>seen
+ }
+ el.style.visibility=show?'visible':'hidden'
+ if(!show)return
+ // Homogeneous corners are linear across a flat sign, so three of them give the whole perspective.
+ const flat=p=>[p[0]*xs*p[2],p[1]*ys*p[2],p[2]],o=flat(a),r=flat(b),s=flat(c),k=1/o[2]
+ const right=o.map((n,i)=>(r[i]-n)/w*k),down=o.map((n,i)=>(s[i]-n)/h*k)
+ el.style.transform=`matrix3d(${[right[0],right[1],0,right[2],down[0],down[1],0,down[2],0,0,1,0,o[0]*k,o[1]*k,0,1].map(n=>n.toFixed(9)).join()})`
 }
 // The webcam is optional. Only the face detector's centre and eye line control the scene.
 let tracker=null,stream=null,anchor=null,session=0,tracking=false,detected=0,sample=0,lost=false
@@ -1203,6 +1217,7 @@ function tick(now){
  if(abs(yaw-targetYaw)<.00001)yaw=targetYaw
  if(abs(pitch-targetPitch)<.00001)pitch=targetPitch
  sound.update()
+ if(refit){refit=false;fit()}
  const begin=performance.now()
  lightning(dt);render()
  if(wx.rain||wx.snow)falling()
@@ -1212,7 +1227,7 @@ function tick(now){
  if(++framesMeasured>=48){
   if(cost/framesMeasured>28&&pixelBudget>176000){
    pixelBudget=max(176000,Math.round(pixelBudget*.8))
-   if(W*H>pixelBudget)fit()
+   refit=W*H>pixelBudget
   }
   cost=framesMeasured=0
  }
