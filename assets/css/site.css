@@ -1538,6 +1538,7 @@ html[data-grove]::before {
   content: ""; position: fixed; z-index: 9999; inset: 0; pointer-events: none;
   background: var(--grove-cover, #fff); animation: grove-fade 900ms ease-out both;
 }
+html[data-grove="rain"]::before, html[data-grove="storm"]::before { animation-duration: 550ms; }
 html[data-grove="fog"] { --grove-cover: #cdd8d6; }
 html[data-grove="clear"] { --grove-cover: #a9c23f; }
 html[data-grove="snow"] { --grove-cover: #f3f8ff; }
