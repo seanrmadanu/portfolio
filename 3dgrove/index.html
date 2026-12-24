@@ -1042,7 +1042,7 @@ canvas.onpointermove=e=>{
  if(!drag){hot=locate(e);canvas.style.cursor=hot<0?'grab':'pointer';return}
  let sx=e.clientX-drag[0],sy=e.clientY-drag[1]
  if(abs(sx)+abs(sy)>5)drag[4]=1
- if(drag[4]){auto=-1;aimX=drag[2]-sx/innerWidth*3.65;aimY=clamp(drag[3]+sy/innerHeight*1.94,-1.1,1.2)}
+ if(drag[4]){auto=-1;aimX=drag[2]-sx/innerWidth*3.65;aimY=clamp(drag[3]+sy/innerHeight*3.5,-1.1,1.2)}
 }
 canvas.onpointerleave=()=>hot=-1
 canvas.onpointerup=e=>{if(drag&&!drag[4]&&locate(e)>=0)select(locate(e));drag=null}
@@ -1255,16 +1255,16 @@ function stableChannel(band){
   return held
  }
 }
-function headPose(lean,turn,roll,rise){
+function headPose(lean,turn,roll,rise,nod){
  const gain=sensitivity
  focusX=clamp((lean*2.2+turn*1.55+roll*.42)*gain*1.16,-1.78,1.78)
- focusY=clamp(rise*1.55*gain*1.12,-.92,.92)
+ focusY=clamp((rise*2.9+nod*2.9)*gain*1.12,-1.12,1.12)
  parallax=clamp(lean*1.8,-.18,.18)
 }
-function trackPose(u,v,roll,turn,now){
+function trackPose(u,v,roll,turn,nose,now){
  if(!anchor){
-  anchor={u,v,roll,turn,count:1,time:now,leanFilter:stableChannel(.005),
-   pitchFilter:stableChannel(.005),rollFilter:stableChannel(.016),turnFilter:stableChannel(.009)}
+  anchor={u,v,roll,turn,nose,count:1,time:now,leanFilter:stableChannel(.005),
+   pitchFilter:stableChannel(.005),rollFilter:stableChannel(.016),turnFilter:stableChannel(.009),nodFilter:stableChannel(.009)}
   focusX=focusY=parallax=0
   return
  }
@@ -1272,14 +1272,15 @@ function trackPose(u,v,roll,turn,now){
  ref.time=now
  if(ref.count<5){
   const k=1/++ref.count
-  ref.u+=(u-ref.u)*k;ref.v+=(v-ref.v)*k;ref.roll+=(roll-ref.roll)*k;ref.turn+=(turn-ref.turn)*k
+  ref.u+=(u-ref.u)*k;ref.v+=(v-ref.v)*k;ref.roll+=(roll-ref.roll)*k;ref.turn+=(turn-ref.turn)*k;ref.nose+=(nose-ref.nose)*k
   return
  }
  const quiet=(x,r)=>Math.sign(x)*max(0,abs(x)-r)
  headPose(quiet(ref.leanFilter(ref.u-u,dt),.004),
           ref.turnFilter(ref.turn-turn,dt),
           ref.rollFilter(roll-ref.roll,dt),
-          quiet(ref.pitchFilter(ref.v-v,dt),.004))
+          quiet(ref.pitchFilter(ref.v-v,dt),.004),
+          quiet(ref.nodFilter(ref.nose-nose,dt),.006))
 }
 function headInput(now){
  if(!tracker||webcam.readyState<2||now-sample<46||drag||auto>=0||chosen>=0)return
@@ -1294,7 +1295,9 @@ function headInput(now){
  lost=false;detected=now
  const b=face.boundingBox,u=(b.originX+b.width/2)/webcam.videoWidth,v=(b.originY+b.height/2)/webcam.videoHeight
  const [a,c,nose]=face.keypoints,roll=(c.y-a.y)/max(.02,abs(c.x-a.x)),turn=(nose.x-u)/(b.width/webcam.videoWidth)
- if([u,v,roll,turn].every(Number.isFinite))trackPose(u,v,roll,turn,now)
+ // Tilting the head back brings the nose up toward the eye line; tilting down moves it away.
+ const drop=(nose.y-(a.y+c.y)/2)/(b.height/webcam.videoHeight)
+ if([u,v,roll,turn,drop].every(Number.isFinite))trackPose(u,v,roll,turn,drop,now)
 }
 addEventListener('pagehide',stopCamera)
 document.addEventListener('visibilitychange',()=>{last=0;stopMove();if(document.hidden&&tracking){stopCamera();say('Camera off')}})
