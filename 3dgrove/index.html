@@ -84,10 +84,10 @@ header,#sensitivity{z-index:2}
 @media(max-width:335px){#expand{display:none}}
 @media(max-height:490px){#sensitivity{top:58px}}
 #weather{position:absolute;z-index:2;top:calc(var(--safe) + 60px);left:clamp(13px,2.6vw,42px);display:flex;flex-direction:column;align-items:flex-start;gap:5px}
-#sky{display:flex;align-items:center;gap:8px;padding:7px 11px;background:#182b25ec;border:2px solid #25241a;box-shadow:inset 0 0 0 2px #ffffff24;font-weight:600;font-size:14px;color:#fffbe7;text-align:left}
-#sky:hover{background:#435e44}#sky svg{width:20px;height:20px;flex:none}
+#now{display:flex;gap:6px}#sky,#hour{display:flex;align-items:center;gap:8px;padding:7px 11px;background:#182b25ec;border:2px solid #25241a;box-shadow:inset 0 0 0 2px #ffffff24;font-weight:600;font-size:14px;color:#fffbe7;text-align:left}
+#sky:hover,#hour:hover{background:#435e44}#sky svg{width:20px;height:20px;flex:none}
 #credit{font-size:11px;color:#fffbe7;text-shadow:0 1px 2px #000,0 0 3px #000}
-@media(max-width:680px){#weather{top:calc(var(--safe) + 46px)}#sky{font-size:13px;padding:6px 9px}#sensitivity:not([hidden])~#weather{top:calc(var(--safe) + 92px)}}
+@media(max-width:680px){#weather{top:calc(var(--safe) + 46px)}#sky,#hour{font-size:13px;padding:6px 9px}#sensitivity:not([hidden])~#weather{top:calc(var(--safe) + 92px)}}
 @media(max-width:480px){#weather{left:9px}}
 @media(max-height:490px){#weather{top:58px}}
 </style>
@@ -110,7 +110,7 @@ header,#sensitivity{z-index:2}
 </div>
 </header>
 <div id="sensitivity" hidden><label for="gain">Head sensitivity</label><input id="gain" type="range" min="1" max="4" step="0.1" value="2"><output id="level" for="gain">2.0×</output></div>
-<div id="weather"><button id="sky" title="Weather near you, from your approximate location. Click to try other weather." aria-label="Weather: sunny. Try other weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path id="skyicon"/></svg><span id="skytext">Sunny</span></button><a id="credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>Weather by Open-Meteo</a></div>
+<div id="weather"><div id="now"><button id="sky" title="Weather near you, from your approximate location. Click to try other weather." aria-label="Weather: sunny. Try other weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path id="skyicon"/></svg><span id="skytext">Sunny</span></button><button id="hour" title="Follows the sun where you are. Click to try other times of day." aria-label="Time of day: morning. Try other times">Morning</button></div><a id="credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>Weather by Open-Meteo</a></div>
 <button class="plate" id="resume" aria-label="Open resume" aria-keyshortcuts="1"><span class="pixel">Resume</span></button>
 <button class="plate" id="letter" aria-label="Open cover letter" aria-keyshortcuts="2"><span class="pixel">Cover Letter</span></button>
 <a class="plate" id="site" href="https://seanmadanu.com/" aria-label="Visit my website" aria-keyshortcuts="3"><span class="pixel">Website</span></a>
@@ -160,11 +160,31 @@ const skies={
  snow:{cover:1,snow:.8,wind:.75,haze:.042,near:4,ar:.92,ag:.96,ab:1.02,fr:211,fg:221,fb:230},
  storm:{cover:1,rain:1,storm:1,wind:1.9,haze:.044,near:3,ar:.52,ag:.6,ab:.7,fr:96,fg:111,fb:122}
 }
-const wx={...fair},goalWx={...fair}
+// base is the weather alone; wx is what gets drawn, after the time of day tints it.
+const base={...fair},wx={...fair},goalWx={...fair}
+// Times of day. l* tints the light, f* scales the colour of the distance, h* and
+// t* are the sky at the horizon and overhead, sun and moon are their heights.
+const hours={
+ morning:{lr:1.02,lg:.99,lb:.94,fr:1.02,fg:1,fb:.98,hr:224,hg:234,hb:211,tr:82,tg:170,tb:232,gr:152,gg:80,gb:-44,sun:.284,sg:255,sb:228,moon:-.5,star:0,lamp:0,glare:1,dark:0},
+ afternoon:{lr:1.07,lg:1.07,lb:1.05,fr:.96,fg:1.02,fb:1.12,hr:186,hg:225,hb:241,tr:50,tg:134,tb:226,gr:80,gg:60,gb:12,sun:.43,sg:255,sb:238,moon:-.5,star:0,lamp:0,glare:.4,dark:0},
+ evening:{lr:1,lg:.77,lb:.68,fr:1.13,fg:.72,fb:.64,hr:255,hg:156,hb:88,tr:76,tg:62,tb:128,gr:120,gg:62,gb:-20,sun:.205,sg:224,sb:142,moon:-.5,star:.12,lamp:.5,glare:1.1,dark:.3},
+ night:{lr:.28,lg:.36,lb:.6,fr:.12,fg:.18,fb:.34,hr:36,hg:58,hb:104,tr:9,tg:15,tb:42,gr:0,gg:0,gb:0,sun:-.35,sg:200,sb:110,moon:.36,star:1,lamp:1,glare:0,dark:1}
+}
+const day={...hours.morning},goalDay={...hours.morning}
+function air(){
+ Object.assign(wx,base)
+ // Bad weather darkens the night less than the day, and cloud washes out a sunset.
+ const k=1-.55*day.dark,gray=(day.fr+day.fg+day.fb)/3,wash=.55*base.cover
+ for(const c of ['r','g','b']){
+  wx['a'+c]=(1+(base['a'+c]-1)*k)*day['l'+c]
+  wx['f'+c]=max(10,base['f'+c]*(day['f'+c]+(gray-day['f'+c])*wash))
+ }
+}
+let warm=0,self=false
 let flash=0
 const mix=(a,b,t)=>a+(b-a)*t
 const blend=(c,d,t)=>mix(c>>16,d>>16,t)<<16|mix(c>>8&255,d>>8&255,t)<<8|mix(c&255,d&255,t)
-function shade(c,l=1,f=0){return rgb((c>>16)*l*wx.ar*(1-f)+f*wx.fr,(c>>8&255)*l*wx.ag*(1-f)+f*wx.fg,(c&255)*l*wx.ab*(1-f)+f*wx.fb)}
+function shade(c,l=1,f=0){return rgb((c>>16)*l*(wx.ar+warm)*(1-f)+f*wx.fr,(c>>8&255)*l*(wx.ag+warm*.7)*(1-f)+f*wx.fg,(c&255)*l*(wx.ab+warm*.34)*(1-f)+f*wx.fb)}
 const noise=new Float32Array(65536)
 for(let i=0;i<65536;i++)noise[i]=rand()-.5
 let W,H,F,frame,buf,depth,centerX,centerY
@@ -318,6 +338,14 @@ box(2.42,1.16,-1.15,.17,.09,.17,0xd69a4b,5)
 box(2.42,.84,-1.235,1.12,.36,.07,0xb77442,5)
 box(2.42,.84,-1.205,1.2,.44,.05,0x5f3821,4)
 for(let i of [-1,1])box(2.42+i*.49,.84,-1.28,.05,.05,.03,0xe3b372)
+// Lanterns: one on its own post, one on the signpost, two on the fence.
+box(-2.42,.6,-1.15,.13,1.2,.13,0x7d4a29,4)
+const lamps=[[-2.42,1.2,-1.15],[2.42,1.2,-1.15],[-3.27,1.095,2.48],[3.27,1.095,2.48]]
+for(const [x,y,z] of lamps){
+ box(x,y+.02,z,.2,.04,.2,0x46342b)
+ box(x,y+.25,z,.2,.04,.2,0x46342b)
+ box(x,y+.3,z,.1,.06,.1,0x5f3821)
+}
 const obstacles=[]
 function solid(x,z,w,d){obstacles.push({x,z,w:w+.225,d:d+.225})}
 for(let t of trees)if(abs(t.x)<13&&t.z>-14&&t.z<18)solid(t.x,t.z,t.r*.19,t.r*.19)
@@ -327,6 +355,7 @@ for(let k of [-1,1]){
  solid(k*1.13,7,.09,2.5)
 }
 solid(2.42,-1.18,.6,.1)
+solid(-2.42,-1.15,.1,.1)
 const land=(x,z)=>bridge(x,z)?.072:ground(x,z)
 function free(x,z,fromY){
  if(abs(x)>11.18||z< -11.9||z>15.6)return false
@@ -455,23 +484,38 @@ function sky(){
   let a=Math.atan2(dir,far),t=Math.round(a*140)/140
   let m=.109+.045*sin(t*13)+.03*cos(t*23)+.012*cos(t*87)+.064*sin(t*6+2)
   let lighter=.10+.044*sin(t*14+.3)+.009*cos(t*224)
-  let sx=(.085*cy-sy)/max(.01,.085*sy+cy),sunY=.284/max(.01,.085*sy+cy)
+  let sx=(.085*cy-sy)/max(.01,.085*sy+cy),sunY=day.sun/max(.01,.085*sy+cy)
   let dx=(u-sx)*F/H
+  const mx=(u-(-.1*cy-sy)/max(.01,cy-.1*sy))*F/H,moonY=day.moon/max(.01,cy-.1*sy),cellA=floor(a*170)
   for(let j=0;j<H;j++){
    let k=(centerY-j)/F+pitch
-   if(k<-.08){buf[j*W+i]=rgb(mix(179,wx.fr,cover),mix(211,wx.fg,cover),mix(189,wx.fb,cover));continue}
+   if(k<-.08){buf[j*W+i]=rgb(mix(179*day.fr,wx.fr,cover),mix(211*day.fg,wx.fg,cover),mix(189*day.fb,wx.fb,cover));continue}
    let v=clamp(k*1.72,0,1)
    let dy=(k-sunY)*F/H,dist=dx*dx+dy*dy,gl=.011/(dist+.011)
-   let col=rgb(212-139*v+gl*152,238-65*v+gl*80,221+15*v-gl*44)
-   if(abs(dx)<.037&&abs(dy)<.037)col=0xffe4ffff
+   let r=mix(day.hr,day.tr,v)+gl*day.gr,g=mix(day.hg,day.tg,v)+gl*day.gg,b=mix(day.hb,day.tb,v)+gl*day.gb
+   if(day.star&&k>.1){
+    // One sky cell in ninety holds a star.
+    const s=noise[(cellA*53+floor(k*170)*719)&65535]
+    if(s>.489){const a=day.star*(.45+(s-.489)*50);r=mix(r,236,a);g=mix(g,241,a);b=mix(b,255,a)}
+   }
+   let col=rgb(r,g,b)
+   if(abs(dx)<.037&&abs(dy)<.037)col=rgb(255,day.sg,day.sb)
+   if(day.moon>-.2){
+    const my=(k-moonY)*F/H,near=.006/(mx*mx+my*my+.006)
+    if(abs(mx)<.04&&abs(my)<.04){
+     // A square moon on a 6 by 6 grid, with a few darker cells.
+     const dull='010000001100001000000010010000000100'[floor((mx+.04)*75)+6*floor((my+.04)*75)]==='1'
+     col=dull?rgb(196,207,224):rgb(238,243,252)
+    }else col=rgb(r+near*70,g+near*82,b+near*100)
+   }
    if(cover){
     // Stepped bands keep an overcast sky as blocky as everything under it.
     const band=1-.24*Math.round(v*9)/9+.022*sin(Math.round(a*22)*2.1+Math.round(k*26)*1.7)
     col=rgb(mix(col&255,wx.fr*band,cover),mix(col>>8&255,wx.fg*band,cover),mix(col>>16&255,wx.fb*band,cover))
    }
    const open=col
-   if(k<m)col=k>.185+.014*cos(t*40)?0xffe0efe9:0xffc9b59c
-   if(k<lighter)col=0xffb8b478
+   if(k<m)col=k>.185+.014*cos(t*40)?rgb(233*day.lr,239*day.lg,224*day.lb):rgb(156*day.fr,181*day.fg,201*day.fb)
+   if(k<lighter)col=rgb(120*day.fr,180*day.fg,184*day.fb)
    if(cover&&col!==open)col=rgb(mix(col&255,wx.fr*.93,veil),mix(col>>8&255,wx.fg*.93,veil),mix(col>>16&255,wx.fb*.93,veil))
    buf[j*W+i]=col
   }
@@ -487,7 +531,8 @@ function tri(a,b,c){
  if(abs(det)<.001)return
  let ux=(y2-y0)/det,uy=(x0-x2)/det,vx=(y0-y1)/det,vy=(x1-x0)/det
  let iz=a[2],dz=b[2]-iz,ez=c[2]-iz,tu=a[3],du=b[3]-tu,eu=c[3]-tu,tv=a[4],dv=b[4]-tv,ev=c[4]-tv
- let r=(col>>16)*light*wx.ar,g=(col>>8&255)*light*wx.ag,b1=(col&255)*light*wx.ab,damp=1-.17*wx.rain,sun=1-.8*wx.cover,lit=shade(col,light,fog)
+ let r=(col>>16)*light*(wx.ar+warm),g=(col>>8&255)*light*(wx.ag+warm*.7),b1=(col&255)*light*(wx.ab+warm*.34),damp=1-.17*wx.rain,sun=(1-.8*wx.cover)*(1-.5*day.dark),dim=min(1,wx.ar)
+ let lit=self?rgb(mix(col>>16,wx.fr,fog),mix(col>>8&255,wx.fg,fog),mix(col&255,wx.fb,fog)):shade(col,light,fog)
  for(let j=top;j<=bottom;j++){
   let u=(left-x0)*ux+(j-y0)*uy,v=(left-x0)*vx+(j-y0)*vy,idx=j*W+left
   for(let i=left;i<=right;i++,u+=ux,v+=vx,idx++){
@@ -511,7 +556,7 @@ function tri(a,b,c){
    if(mat===5)k+=noise[(t*31+(s>>3)*113)&65535]*.19
    if(mat===6)k+=noise[((s>>3)*13+t*157+floor(time*1.4))&65535]*.37
    k*=1-fog
-   buf[idx]=rgb(r*k+wx.fr*fog-sh*18,g*k+wx.fg*fog,b1*k+wx.fb*fog+sh*31)
+   buf[idx]=rgb(r*k+wx.fr*fog-sh*18*dim,g*k+wx.fg*fog,b1*k+wx.fb*fog+sh*31*dim)
   }
  }
 }
@@ -549,7 +594,15 @@ function draw(b){
  function pt(i,j,k){return [A+i*x1+j*y1+k*z1,B+i*x2+j*y2+k*z2,C+i*x3+j*y3+k*z3]}
  let m=b.mat
  col=m===3&&wx.snow?blend(b.c,0xeaf2fa,.42*wx.snow):b.c;fog=b.mat===9?0:clamp((C-wx.near)*wx.haze,0,.88+.1*wx.cover)
- mat=C>19||m===9?0:m
+ mat=C>19||m>=9?0:m;self=m===10;warm=0
+ if(day.lamp>.01&&m<9&&C<16){
+  // Lantern light falls off in steps, one block at a time.
+  for(const [lx,ly,lz] of lamps){
+   const near=1-Math.hypot(x-lx,y-ly-.14,z-lz)/5.2
+   if(near>warm)warm=near
+  }
+  warm=Math.round(warm*9)/9;warm*=warm*1.25*day.lamp
+ }
  let scale=m===5?26:m===3?7:12
  if(abs(bZ)>d){
   let k=bZ>0?-1:1
@@ -574,7 +627,7 @@ const moving=scene.filter(b=>b.wind||b.mat===6)
 let cacheKey='',cachePixels,cacheZ
 function render(){
  camera()
- let key=[W,H,camX,camY,camZ,yaw,pitch,wx.cover.toFixed(2),wx.snow.toFixed(2),wx.rain.toFixed(2),wx.ar.toFixed(2),wx.fr.toFixed(0),wx.haze.toFixed(3)].join()
+ let key=[W,H,camX,camY,camZ,yaw,pitch,wx.cover.toFixed(2),wx.snow.toFixed(2),wx.rain.toFixed(2),wx.ar.toFixed(2),wx.fr.toFixed(0),wx.fb.toFixed(0),wx.haze.toFixed(3),day.tb.toFixed(0),day.hg.toFixed(0),day.sun.toFixed(3),day.moon.toFixed(3),day.star.toFixed(2),day.lamp.toFixed(2)].join()
  if(key!==cacheKey){
   depth.fill(0);sky()
   for(let b of still)draw(b)
@@ -585,6 +638,8 @@ function render(){
  const gray=(wx.fr*.93/wx.ar)<<16&0xff0000|min(255,wx.fg*.93/wx.ag)<<8|min(255,wx.fb*.93/wx.ab)
  const puff=blend(0xfffef5,gray,wx.cover*.9),puffLow=blend(0xfffdec,gray,wx.cover)
  for(let [x,y,z,w] of clouds){
+  // Fewer clouds on a clear night, so the moon and stars show.
+  if(day.dark>.5&&wx.cover<.3&&z<34)continue
   x=(x+time*.105+50)%100-50; if(y/abs(z)<.385) y+=z*.17
   box(x,y,z,w,.61,2.1,puffLow,9)
   box(x-w*.08,y+.6,z,w*.55,.93,1.5,puff,9)
@@ -612,8 +667,17 @@ function render(){
   let sz=min(1,max(.12,Math.hypot(l.x-camX,l.z-camZ)/1.25))*min(1,(2.31-l.age)*2)
   box(l.x,l.y,l.z,.079*sz,.013*sz,.124*sz,l.c,0,1,0,l.age?0:time*3.2+l.phase)
  }
- for(let [x,y,z,a] of motes){
-  let s=.014*(1+.53*sin(2*time+a))*(1-wx.cover)
+ lamps.forEach(([x,y,z],i)=>{
+  const glow=day.lamp*(.93+.07*sin(time*7+i*2)*sin(time*3.1+i))
+  box(x,y+.135,z,.15,.19,.15,blend(0x8f7f5c,0xffcf6e,glow),day.lamp>.05?10:0)
+ })
+ // Dust in the sunlight by day, fireflies after dark.
+ if(day.dark>.5)for(let [x,y,z,a] of motes){
+  const s=.024*max(0,sin(1.1*time+a*4))*(day.dark*2-1)*(1-wx.rain)*(1-wx.snow)
+  if(s>.004)box(x+.6*sin(a+time*.5),y*.75+.25+.25*sin(a*2+time*.4),z+.4*cos(a+time*.37),s,s,s,0xdcff72,10)
+ }
+ else for(let [x,y,z,a] of motes){
+  let s=.014*(1+.53*sin(2*time+a))*(1-wx.cover)*(1-2*day.dark)
   if(s<.002)break
   box(x+.25*sin(a+time),y+.17*sin(a+time*.64),z,s,s,s,0xffffaa,0,1.5)
  }
@@ -621,8 +685,8 @@ function render(){
  for(let b of moving)draw(b)
  store=scene
  // Soft glare around the sun, attenuated when it is behind the canopy.
- let sx=centerX+F*(.085*cy-sy)/max(.01,.085*sy+cy),sunY=centerY-F*(.284/max(.01,.085*sy+cy)-pitch)
- const glare=1-wx.cover
+ let sx=centerX+F*(.085*cy-sy)/max(.01,.085*sy+cy),sunY=centerY-F*(day.sun/max(.01,.085*sy+cy)-pitch)
+ const glare=(1-wx.cover)*day.glare
  if(glare>.03&&sx>0&&sx<W&&sunY>0&&sunY<H&&depth[floor(sunY)*W+floor(sx)]<.09){
   for(let y=0;y<H*.77;y++)for(let x=max(0,floor(sx-H*.78));x<min(W,sx+H*.48);x++){
     let i=y*W+x,dx=(x-sx)/H,dy=(y-sunY)/H
@@ -630,6 +694,16 @@ function render(){
     let g=(.235/(1+22*(dx*dx+dy*dy))+streak)*clamp((.77-y/H)*2,0,1)*glare
     let c=buf[i]
     buf[i]=rgb((c&255)+g*155,(c>>8&255)+g*96,(c>>16&255)+g*37)
+  }
+ }
+ // A soft halo around each lantern that is in sight.
+ if(day.lamp>.05)for(const [x,y,z] of lamps){
+  const [u,v,d]=project(x,y+.135,z);if(d<.4||u<0||v<0||u>=W||v>=H||depth[floor(u)+floor(v)*W]>1/max(.01,d-.3))continue
+  const reach=min(H*.6,F*1.05/d)
+  for(let j=max(0,floor(v-reach));j<min(H,v+reach);j++)for(let i=max(0,floor(u-reach));i<min(W,u+reach);i++){
+   const far=1-Math.hypot(i-u,j-v)/reach;if(far<=0)continue
+   const n=i+j*W,c=buf[n],g=far*far*.42*day.lamp
+   buf[n]=rgb((c&255)+g*225,(c>>8&255)+g*140,(c>>16&255)+g*48)
   }
  }
 }
@@ -647,7 +721,7 @@ function dot(x,y,w,h,z,r,g,b,a){
 }
 function falling(){
  if(reduced)return
- const lean=.09*wx.wind,px1=max(1,Math.round(H/430))
+ const drop=1-.42*day.dark,lean=.09*wx.wind,px1=max(1,Math.round(H/430))
  for(const [amount,snowy] of [[wx.rain,false],[wx.snow,true]]){
   const n=floor(drops.length*min(1,snowy?amount*1.25:amount))
   for(let i=0;i<n;i++){
@@ -660,12 +734,12 @@ function falling(){
    const near=1/p[2]
    if(snowy){
     const size=clamp(Math.round(F*(.026+q*.018)*near),1,8)
-    dot(floor(p[0]),floor(p[1]),size,size,near,250,253,255,clamp(1.1-p[2]*.055,.35,.95))
+    dot(floor(p[0]),floor(p[1]),size,size,near,250*drop,253*drop,255*drop,clamp(1.1-p[2]*.055,.35,.95))
    }else{
     const top=project(x-lean*.42,y+.42,z)
     if(top[2]<.3)continue
     const h=clamp(ceil(p[1]-top[1]),2,floor(H*.16)),alpha=clamp(.44-p[2]*.018,.16,.4)
-    for(let j=0;j<h;j++)dot(floor(top[0]+(p[0]-top[0])*j/h),floor(top[1])+j,p[2]<1.7?px1+1:px1,1,near,214,232,242,alpha)
+    for(let j=0;j<h;j++)dot(floor(top[0]+(p[0]-top[0])*j/h),floor(top[1])+j,p[2]<1.7?px1+1:px1,1,near,214*drop,232*drop,242*drop,alpha)
    }
   }
  }
@@ -862,7 +936,7 @@ const sound=(()=>{
    wet.forEach(g=>level(g,wx.rain,.4))
    water.forEach(({x,gain})=>level(gain,bankLevel(x,7),.38))
   }
-  if(t>nextBird&&(wx.rain>.15||wx.snow>.3))nextBird=t+5
+  if(t>nextBird&&(wx.rain>.15||wx.snow>.3||day.dark>.6))nextBird=t+5
   if(t>nextBird){
    const src=woods[floor(Math.random()*woods.length)],p=near(...src,4)
    const f=1250+Math.random()*720
@@ -937,13 +1011,40 @@ $('center').onclick=()=>{reset();say('View centered',1000)}
 // their time zone stands in. If both fail, the grove simply stays sunny.
 const names={clear:'Sunny',cloudy:'Cloudy',fog:'Foggy',rain:'Rain',snow:'Snow',storm:'Thunderstorm'}
 const icons={clear:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2',cloudy:'M7 19a5 5 0 0 1 0-10a6 6 0 0 1 11 2a4 4 0 0 1 0 8z',fog:'M3 6h14M6 10h15M3 14h15M7 18h12',rain:'M7 14a4 4 0 0 1 0-9a6 6 0 0 1 11 1a4 4 0 0 1 0 8zM8 17l-1 4m6-4-1 4m6-4-1 4',snow:'M12 2v20M3.500 7l17 10M20.500 7l-17 10',storm:'M7 13a4 4 0 0 1 0-9a6 6 0 0 1 11 1a4 4 0 0 1 0 8M13 10l-4 6h5l-3 6'}
+const moonIcon='M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z'
 let live=null,shown='clear',trying=false
+// The time of day follows the visitor's own sunrise and sunset. Until those
+// arrive, or if they can't be looked up, the clock on their device stands in.
+const minute=6e4,order=Object.keys(hours)
+let sunrise=new Date().setHours(6,30,0,0),sunset=new Date().setHours(18,0,0,0),polar='',period='morning',tryHour=''
+function sunClock(){
+ if(polar)return [polar,polar,0]
+ const now=Date.now(),shift=floor((now-sunrise+4*60*minute)/864e5)*864e5,up=sunrise+shift,down=sunset+shift,noon=(up+down)/2
+ const marks=[[up-50*minute,'night'],[up+10*minute,'morning'],[noon-60*minute,'morning'],[noon+30*minute,'afternoon'],[down-100*minute,'afternoon'],[down-15*minute,'evening'],[down+8*minute,'evening'],[down+50*minute,'night']]
+ for(let i=1;i<marks.length;i++)if(now<marks[i][0])return [marks[i-1][1],marks[i][1],clamp((now-marks[i-1][0])/max(1,marks[i][0]-marks[i-1][0]),0,1)]
+ return ['night','night',0]
+}
+function setHour(){
+ const [from,to,part]=tryHour?[tryHour,tryHour,0]:sunClock()
+ for(const k in goalDay)goalDay[k]=mix(hours[from][k],hours[to][k],part)
+ const next=part<.5?from:to
+ if(next!==period){period=next;label()}
+}
+$('hour').onclick=()=>{
+ const [from,to,part]=sunClock(),real=part<.5?from:to,next=order[(order.indexOf(period)+1)%order.length]
+ tryHour=next===real?'':next;setHour()
+ say(tryHour?'Trying: '+next:'Back to your time of day',1600)
+}
 function setSky(kind,tune={}){
  shown=kind;Object.assign(goalWx,fair,skies[kind],tune)
 }
 function label(){
- const text=trying||!live?names[shown]:[live.city,live.temp,live.name].filter(Boolean).join(' · ')
- $('skytext').textContent=text;$('skyicon').setAttribute('d',icons[shown])
+ // Nobody calls it sunny once the sun is going down.
+ const late=period==='evening'||period==='night',plain=n=>late&&n==='Sunny'?'Clear':n
+ const text=trying||!live?plain(names[shown]):[live.city,live.temp,plain(live.name)].filter(Boolean).join(' · ')
+ $('skytext').textContent=text;$('skyicon').setAttribute('d',period==='night'&&shown==='clear'?moonIcon:icons[shown])
+ const word=period[0].toUpperCase()+period.slice(1)
+ $('hour').textContent=word;$('hour').setAttribute('aria-label','Time of day: '+period+'. Try other times')
  $('sky').setAttribute('aria-label','Weather: '+text+'. Try other weather')
  $('credit').hidden=trying||!live
 }
@@ -992,8 +1093,13 @@ async function refreshWeather(){
  try{
   place??=await locatePerson()
   // One decimal place is about 11 km: enough for weather, no closer.
-  const {current}=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+place.lat.toFixed(1)+'&longitude='+place.lon.toFixed(1)+'&current=temperature_2m,weather_code')
+  const {current,daily}=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+place.lat.toFixed(1)+'&longitude='+place.lon.toFixed(1)+'&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&forecast_days=1&timeformat=unixtime&timezone=auto')
   if(!Number.isFinite(current?.weather_code))throw Error('No weather')
+  const up=daily?.sunrise?.[0]*1000,down=daily?.sunset?.[0]*1000
+  // Near the poles the sun may not rise or set at all today.
+  if(up>0&&down-up>2*60*minute&&down-up<23*60*minute){sunrise=up;sunset=down;polar=''}
+  else polar=current.is_day===0?'night':current.is_day===1?'afternoon':polar
+  setHour()
   const [kind,tune={},name=names[kind]]=decode(current.weather_code),us=/-(US|LR|MM)\b/i.test(navigator.language)
   const c=current.temperature_2m,temp=Number.isFinite(c)?Math.round(us?c*1.8+32:c)+(us?'°F':'°C'):''
   live={kind,tune,name,temp,city:place.city}
@@ -1003,7 +1109,10 @@ async function refreshWeather(){
 const asked=new URLSearchParams(location.search).get('weather')
 label()
 if(Object.hasOwn(skies,asked??'')){trying=true;setSky(asked);label()}
+{const t=new URLSearchParams(location.search).get('time');if(Object.hasOwn(hours,t??''))tryHour=t}
+setHour();Object.assign(day,goalDay);label()
 refreshWeather()
+setInterval(setHour,3e4)
 setInterval(()=>{if(!document.hidden&&Date.now()-checked>9e5)refreshWeather()},6e4)
 // Lets the website offer a way back, in this tab only.
 try{if(location.pathname.startsWith('/3dgrove'))sessionStorage.setItem('grove-return','/3dgrove/')}catch{}
@@ -1411,9 +1520,14 @@ function tick(now){
  }
  const shift=slow?1:1-Math.exp(-dt*1.5)
  for(const k in wx){
-  const gap=goalWx[k]-wx[k]
-  wx[k]=abs(gap)<.004*max(.05,abs(goalWx[k]))?goalWx[k]:wx[k]+gap*shift
+  const gap=goalWx[k]-base[k]
+  base[k]=abs(gap)<.004*max(.05,abs(goalWx[k]))?goalWx[k]:base[k]+gap*shift
  }
+ for(const k in day){
+  const gap=goalDay[k]-day[k]
+  day[k]=abs(gap)<.004*max(.05,abs(goalDay[k]))?goalDay[k]:day[k]+gap*shift
+ }
+ air()
  let smooth=1-Math.exp(-dt*(auto>=0?10:tracking?9:15))
  leanX+=(parallax-leanX)*smooth
  if(abs(leanX-parallax)<.0001)leanX=parallax
