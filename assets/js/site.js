@@ -25,6 +25,21 @@
     btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   });
 
+  /* ---- way back to Sunlit Grove ------------------------------ */
+  /* Sunlit Grove leaves its own address in this tab when someone opens it, so
+     the button only appears for people who arrived from there. */
+  try {
+    var grove = sessionStorage.getItem('grove-return');
+    if (grove && grove.indexOf('/sunlit-grove/') === 0) {
+      var back = document.createElement('a');
+      back.className = 'grove-back';
+      back.href = grove;
+      back.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="grove-back__long">Back to </span>Sunlit Grove</span>';
+      back.setAttribute('aria-label', 'Back to Sunlit Grove');
+      document.body.appendChild(back);
+    }
+  } catch (e) { /* blocked storage — no button */ }
+
   /* ---- mobile nav -------------------------------------------- */
   var navBtn = document.querySelector('.nav-toggle');
   var nav = document.querySelector('.nav');
