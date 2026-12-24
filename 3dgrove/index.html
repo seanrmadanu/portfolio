@@ -196,7 +196,9 @@ function resize(w,h){
  W=w;H=h;centerX=W/2;centerY=H/2;F=min(H*.90,W*.69)
  buf=new Uint32Array(W*H);frame=new Uint8ClampedArray(buf.buffer);depth=new Float32Array(W*H)
 }
-let reduced=false,time=0,camX=0,camY=1.62,camZ=-5.65,yaw=0,pitch=-.115,cy,sy,cp,sp
+// Visitors arrive at the far end of the path.
+const start=-11.6
+let reduced=false,time=0,camX=0,camY=1.62,camZ=start,yaw=0,pitch=-.115,cy,sy,cp,sp
 function camera(){
  cy=cos(yaw);sy=sin(yaw);cp=cos(pitch);sp=sin(pitch)
 }
@@ -369,7 +371,7 @@ function free(x,z,fromY){
  return true
 }
 let chosen=-1,steps=0,velocity=0,drive=0,strafe=0,run=false,walkYaw=0
-let px=0,pz=-5.65,footY=0,vx=0,vz=0,stepTravel=0,stepSide=1,leanX=0
+let px=0,pz=start,footY=0,vx=0,vz=0,stepTravel=0,stepSide=1,leanX=0
 const end=-3.15
 function walk(dt){
  const gain=(run?4.5:2.55)/max(1,Math.hypot(drive,strafe))
@@ -1136,16 +1138,17 @@ gainControl.oninput=()=>{
 function stopMove(){
  touchDrive=0;held.clear();drive=strafe=0;drag=null;run=false
 }
-function home(){
+function home(z=start){
  if(opened>=0||chosen>=0)return
  stopMove();reset();auto=-1
  px=camX=leanX=footY=yaw=velocity=vx=vz=walkYaw=stepTravel=0
- camZ=pz=-5.65;camY=1.62;pitch=-.115;hot=-1
+ camZ=pz=z;camY=1.62;pitch=-.115;hot=-1
 }
 function select(i){
  if(opened>=0||chosen>=0)return
  stopMove();reset();vx=vz=0
- if(abs(px)>.67||pz> -1.12||pz< -7.3)home()
+ // From anywhere on the path, walk there. From elsewhere, step back onto it nearby.
+ if(abs(px)>.67||pz> -1.12)home(-5.65)
  auto=i;say('')
 }
 function display(i){
@@ -1509,7 +1512,7 @@ function tick(now){
  last=now;carry+=dt
  headInput(now)
  if(auto>=0){
-  walkYaw=0;run=false;strafe=0
+  walkYaw=0;run=pz< -5.65;strafe=0
   drive=chosen<0&&pz<end?1:0
   if(slow&&pz<end)pz=end
   if(pz>=end-.025&&chosen<0){
