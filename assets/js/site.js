@@ -30,7 +30,7 @@
      the button only appears for people who arrived from there. */
   try {
     var grove = sessionStorage.getItem('grove-return');
-    if (grove && grove.indexOf('/sunlit-grove/') === 0) {
+    if (grove && grove.indexOf('/3dgrove/') === 0) {
       var back = document.createElement('a');
       back.className = 'grove-back';
       back.href = grove;
