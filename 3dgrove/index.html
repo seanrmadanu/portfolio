@@ -680,15 +680,67 @@ function falling(){
   dot(floor(p[0]-w/2),floor(p[1]),w,1,1/p[2]+.02,225,239,246,.5*(1-age/.55))
  }
 }
-let nextBolt=0
+// A flash is several strokes down one channel. Each appears at full brightness
+// at once, then dies away; the later ones are weaker and give it its flicker.
+const strokes=(ms,list,fade)=>{let v=0;for(const [at,power] of list)if(ms>=at)v=max(v,power*Math.exp((at-ms)/fade));return v}
+// A lightning channel: a straight line, bent again and again at every scale.
+function channel(x0,y0,x1,y1,rough=.2,passes=6){
+ let pts=[[x0,y0],[x1,y1]]
+ for(let n=0;n<passes;n++)pts=pts.flatMap((p,i)=>{
+  const q=pts[i+1];if(!q)return [p]
+  const bend=(Math.random()-.5)*rough
+  return [p,[(p[0]+q[0])/2-(q[1]-p[1])*bend,(p[1]+q[1])/2+(q[0]-p[0])*bend]]
+ })
+ return pts
+}
+// The trunk, then branches that split off it and lean away on their way down.
+function lightningTree(x0,y0,x1,y1,count){
+ const trunk=channel(x0,y0,x1,y1,.3),tree=[{pts:trunk,from:0,level:0}],drop=y1-y0
+ const split=(base,level)=>{
+  const i=floor(base.pts.length*(.1+Math.random()*.6)),[x,y]=base.pts[i],side=Math.random()<.5?-1:1
+  const long=drop*(level===1?.16+Math.random()*.26:.07+Math.random()*.1),lean=side*(.45+Math.random()*.6)
+  const part={pts:channel(x,y,x+abs(long)*lean,y+long,.26,level===1?5:4),from:base.from+i,level}
+  tree.push(part);return part
+ }
+ for(let n=0;n<count;n++){const part=split(tree[0],1);for(let k=0;k<2;k++)if(Math.random()<.7)split(part,2)}
+ return tree
+}
+let nextBolt=0,struckAt=-9,far=[]
 function lightning(dt){
- // One soft swell at a time, never a strobe, and none with Reduce Motion.
- if(reduced||wx.storm<.7){flash=0;nextBolt=time+3;return}
- if(time>nextBolt){flash=1;nextBolt=time+9+Math.random()*10;sound.thunder(1.1+Math.random()*1.8)}
- flash=flash<.02?0:flash*Math.exp(-dt*3.2)
+ // One strike at a time, never a strobe, and none with Reduce Motion.
+ if(reduced||wx.storm<.7){flash=0;struckAt=-9;nextBolt=time+2.5;return}
+ if(time>nextBolt&&!leaving){
+  struckAt=time;nextBolt=time+6+Math.random()*8
+  // Somewhere ahead, a long way off, so its thunder comes later than its light.
+  const a=yaw+(Math.random()-.5)*.8,x=camX+sin(a)*24,z=camZ+cos(a)*24,side=[cos(a),-sin(a)]
+  far=lightningTree(0,19,(Math.random()-.5)*7,-1,5).map(b=>({level:b.level,pts:b.pts.map(([u,y])=>[x+side[0]*u,y,z+side[1]*u])}))
+  sound.thunder(1.1+Math.random()*1.8)
+ }
+ const ms=(time-struckAt)*1000
+ flash=ms>900?0:max(strokes(ms,[[0,1],[170,.6]],65),strokes(ms,[[0,.16]],260))
+}
+function distantBolt(){
+ const ms=(time-struckAt)*1000,trunk=strokes(ms,[[0,1],[90,.8],[170,.9]],70),twigs=strokes(ms,[[0,.8]],45)
+ if(trunk<.04)return
+ for(const {level,pts} of far){
+  const a=level?twigs:trunk,wide=level?1:max(2,Math.round(H/260));if(a<.04)continue
+  let last=null
+  for(const [x,y,z] of pts){
+   const p=project(x,y,z);if(p[2]<1){last=null;continue}
+   if(last){
+    const n=min(60,max(1,ceil(max(abs(p[0]-last[0]),abs(p[1]-last[1])))))
+    for(let i=0;i<n;i++){
+     const u=floor(mix(last[0],p[0],i/n)),v=floor(mix(last[1],p[1],i/n))
+     if(!level)dot(u-2,v,wide+4,1,1/p[2],176,204,255,a*.28)
+     dot(u,v,wide,1,1/p[2],246,250,255,a)
+    }
+   }
+   last=p
+  }
+ }
 }
 function brighten(){
- const a=flash*.34
+ const a=flash*.5
  for(let i=0;i<buf.length;i++){const c=buf[i];buf[i]=rgb(mix(c&255,222,a),mix(c>>8&255,232,a),mix(c>>16&255,250,a))}
 }
 function vel(a,dy){return a*25/(max(.01,dy)+.17)+.17*sin(time*.48)}
@@ -847,10 +899,12 @@ const sound=(()=>{
   const root=id?493.88:392
   ;[1,1.5,2].forEach((ratio,i)=>tone(p,root*ratio,root*ratio,.075/(1+i*.4),t+.16+i*.105,.46))
  }
- function thunder(wait){
+ function thunder(wait,close){
   if(!enabled||!ac||ac.state!=='running')return
   const t=ac.currentTime+wait,p=near(Math.random()*30-15,12,16,16)
   rustle(soften(p,240),95,.5,1.25,t,3.6);rustle(soften(p,420),180,.6,.42,t+.12,1.5)
+  // Nearby, the sound starts with a sharp crack.
+  if(close){rustle(p,2600,.45,.8,t,.12);rustle(p,900,.5,.9,t+.05,.4)}
  }
  return {update,step,thunder,chest:chestSound,toggle,duck(reading){if(enabled&&master)level(master.gain,reading?readingLevel:normalLevel,.18)}}
 })()
@@ -1091,7 +1145,7 @@ function hang(el,x,bottom,z,size,xs,ys,behind){
 // Leaving for the website. The weather fills the screen, then the website opens
 // from the same colour (see "arriving from Sunlit Grove" in site.css).
 const covers={clear:'#a9c23f',cloudy:'#dde5ea',fog:'#cdd8d6',rain:'#ffffff',snow:'#f3f8ff',storm:'#ffffff'}
-let leaving=false
+let leaving=false,frozen=false
 function leafSprite(){
  // Half-width of each row, from tip to base, with a toothed edge.
  const rows=[0,1,2,2,4,5,4,6,7,6,8,8,7,8,7,6,7,5,4,3,1],s=document.createElement('canvas'),g=s.getContext('2d')
@@ -1111,15 +1165,38 @@ function leave(kind,go){
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},bits=Array.from({length:420},()=>[Math.random(),Math.random(),Math.random()])
  const fill=(c,a)=>{g.globalAlpha=clamp(a,0,1);g.fillStyle=c;g.fillRect(0,0,w,h);g.globalAlpha=1}
  const leaf=kind==='clear'&&leafSprite(),puff=i=>5*abs(sin(i*.19))+4*abs(sin(i*.083+1))
- // One forked bolt from the top edge to the ground, in steps like the rest of the grove.
- const bolt=[]
- const fork=(x,y,end,wide,lean)=>{while(y<end){
-  const nx=x+(Math.random()-.5+lean)*w*.075,ny=min(end,y+3+floor(Math.random()*h*.055))
-  bolt.push([floor(min(x,nx)),floor(y),ceil(abs(nx-x))+wide,wide],[floor(nx),floor(y),wide,ceil(ny-y)+wide])
-  if(wide>2&&Math.random()<.32)fork(nx,ny,min(h,ny+h*.3),max(1,wide>>1),Math.random()<.5?-.6:.6)
-  x=nx;y=ny
- }}
- if(kind==='rain'||kind==='storm')fork(w*(.42+Math.random()*.16),0,h*.86,max(3,Math.round(w*.012)),0)
+ // Lightning, in the order it really happens but slowed enough to see. A faint
+ // leader steps down from the cloud, branching. When it touches the ground the
+ // whole channel lights up at once, the branches die first, and weaker strokes
+ // flicker down the same path. The last one fills the screen.
+ const strike=300,bolts=[]
+ function forge(x0,x1,y1,count){
+  const tree=lightningTree(x0,-4,x1,y1,count),cells=[],core=max(2,Math.round(min(w,h)/70))
+  const layer=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+  const trunk=layer(),twigs=layer(),reach=tree[0].pts.length
+  for(const {pts,from,level} of tree){
+   const c=(level?twigs:trunk).getContext('2d'),wide=level?(level===1?max(1,core-1):1):core
+   c.strokeStyle='#9dbfff';c.lineWidth=wide+2;c.lineJoin='round';c.shadowColor='#7fa8ff';c.shadowBlur=level?6:16
+   c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+   c.globalAlpha=.75;c.stroke();if(!level)c.stroke()
+   c.globalAlpha=1;c.shadowBlur=0;c.fillStyle='#ffffff'
+   for(let i=1;i<pts.length;i++){
+    const [ax,ay]=pts[i-1],[bx,by]=pts[i],n=max(1,ceil(max(abs(bx-ax),abs(by-ay))))
+    for(let k=0;k<n;k++){
+     const x=floor(mix(ax,bx,k/n)),y=floor(mix(ay,by,k/n))
+     c.fillRect(x-(wide>>1),y-(wide>>1),wide,wide);cells.push([x,y,(from+i)/reach])
+    }
+   }
+  }
+  return {trunk,twigs,cells}
+ }
+ if(kind==='rain'||kind==='storm'){
+  const x=w*(.4+Math.random()*.2)
+  bolts.push(forge(x,x+w*(Math.random()-.5)*.2,h*.94,kind==='storm'?9:6))
+  // In a thunderstorm a later stroke can jump to a path of its own.
+  if(kind==='storm'){const far=x<w/2?.78:.22;bolts.push(forge(w*far,w*(far+(Math.random()-.5)*.15),h*.9,4))}
+ }
+ const show=(image,a)=>{if(a<.02)return;g.globalAlpha=min(1,a);g.drawImage(image,0,0);g.globalAlpha=1}
  const scenes={
   clear(p){
    for(const [a,b,c] of bits.slice(0,16)){
@@ -1131,19 +1208,26 @@ function leave(kind,go){
    g.translate(0,0);g.setTransform(1,0,0,1,w/2+sway*w*.13,h*(-.2+.7*fall));g.rotate(.5+sway*.65);g.scale(size,size);g.drawImage(leaf,-8.5,-12)
    g.setTransform(1,0,0,1,0,0);fill(color,(p-.86)/.12)
   },
-  rain(p){
-   fill('#17242f',ease(p/.45)*(kind==='storm'?.7:.5))
+  rain(p,ms){
+   fill('#0f1a26',ease(ms/260)*(kind==='storm'?.72:.58))
    g.fillStyle='#cfe0ea'
-   for(const [a,b,c] of bits.slice(0,floor(60+360*min(1,p*1.8)))){
-    const long=5+floor(c*9);g.globalAlpha=.3+c*.4
-    g.fillRect(floor(((a*1.1+p*.12)%1.1)*w),floor(((b+p*(3+c))%1)*(h+long)-long),1,long)
+   for(const [a,b,c] of bits.slice(0,floor(90+330*min(1,ms/300)))){
+    const long=7+floor(c*12);g.globalAlpha=.25+c*.4
+    g.fillRect(floor(((a*1.1+ms*.00012)%1.1)*w),floor(((b+ms*(.0024+c*.0012))%1)*(h+long)-long),1,long)
    }
    g.globalAlpha=1
-   if(p>.46){
-    const down=ease((p-.46)/.09)*h
-    for(const [c,o] of [['#9fc4ff',1],['#ffffff',0]]){g.fillStyle=c;for(const [x,y,a,b] of bolt)if(y<down)g.fillRect(x-o,y-o,a+2*o,b+2*o)}
-    fill('#ffffff',ease((p-.55)/.33))
+   const [first,second]=bolts,t=ms-strike
+   if(t<0){
+    const down=ceil((t+85)/14)/6
+    if(down>0)for(const [x,y,at] of first.cells)if(at<down){g.globalAlpha=at>down-.2?.95:.38;g.fillStyle='#b9c6ff';g.fillRect(x,y,1,1)}
+    g.globalAlpha=1;return
    }
+   // One bright flash of the whole view here; the flicker after it stays in the bolt.
+   fill('#d9e6ff',strokes(t,[[0,.72]],60))
+   show(first.trunk,max(.22,strokes(t,[[0,1],[85,.9],[150,1]],38)))
+   show(first.twigs,strokes(t,[[0,1]],48))
+   if(second&&t>=85){show(second.trunk,strokes(t,[[85,1],[150,.8]],45));show(second.twigs,strokes(t,[[85,.9]],40))}
+   if(t>210)fill('#ffffff',(t-210)/45)
   },
   snow(p){
    g.fillStyle='#ffffff'
@@ -1178,16 +1262,20 @@ function leave(kind,go){
   }
  }
  scenes.storm=scenes.rain
- const span={clear:1650,rain:1350,storm:1350,snow:1500,cloudy:1200,fog:1200}[kind]
+ const span={clear:1650,rain:600,storm:600,snow:1500,cloudy:1200,fog:1200}[kind]
  let begin=0,struck=false,gone=false
  const finish=()=>{if(gone)return;gone=true;fill(color,1);go()}
  const draw=now=>{
   if(gone)return
   begin||=now
-  const p=(now-begin)/span
+  const p=(now-begin)/span,ms=now-begin
   if(p>=1)return finish()
-  if(p>.46&&!struck&&bolt.length){struck=true;sound.thunder(0)}
-  g.clearRect(0,0,w,h);scenes[kind](p);requestAnimationFrame(draw)
+  if(bolts.length){
+   // The world holds still from here, so the strike never drops a frame.
+   if(ms>150)frozen=true
+   if(ms>=strike&&!struck){struck=true;sound.thunder(0,true)}
+  }
+  g.clearRect(0,0,w,h);scenes[kind](p,ms);requestAnimationFrame(draw)
  }
  requestAnimationFrame(draw)
  // Never leave someone waiting if the browser pauses animation.
@@ -1206,7 +1294,7 @@ $('site').addEventListener('click',e=>{
  })
 })
 // The browser's Back button can bring this page back exactly as it was left.
-addEventListener('pageshow',e=>{if(e.persisted){leaving=false;$('veil')?.remove();try{sessionStorage.removeItem('grove-enter')}catch{}}})
+addEventListener('pageshow',e=>{if(e.persisted){leaving=frozen=false;last=0;$('veil')?.remove();try{sessionStorage.removeItem('grove-enter')}catch{}}})
 // The webcam is optional. Only the face detector's centre and eye line control the scene.
 let tracker=null,stream=null,anchor=null,session=0,tracking=false,detected=0,sample=0,lost=false
 const webcam=$('webcam'),head=$('head')
@@ -1303,7 +1391,7 @@ addEventListener('pagehide',stopCamera)
 document.addEventListener('visibilitychange',()=>{last=0;stopMove();if(document.hidden&&tracking){stopCamera();say('Camera off')}})
 function tick(now){
  requestAnimationFrame(tick)
- if(document.hidden||opened>=0)return
+ if(document.hidden||opened>=0||frozen)return
  if(last&&now-last<1000/61)return
  let dt=last?min(.095,(now-last)/1000):.016
  last=now;carry+=dt
@@ -1345,7 +1433,7 @@ function tick(now){
  const begin=performance.now()
  lightning(dt);render()
  if(wx.rain||wx.snow)falling()
- if(flash)brighten()
+ if(flash){brighten();distantBolt()}
  ctx.putImageData(imageData,0,0);mark()
  cost+=performance.now()-begin
  if(++framesMeasured>=48){
