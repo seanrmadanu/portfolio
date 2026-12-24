@@ -67,6 +67,7 @@ kbd{display:inline-grid;place-items:center;background:#fffae6;border-bottom:3px 
 #paper footer a,#paper footer button{background:#58432d;padding:11px 16px;color:white;text-decoration:none;font:600 15px system-ui}
 #paper footer button{background:#d9bc87;color:#33230d}
 @media(max-width:930px){#paper article{padding-top:80px}}
+@media(max-width:760px){.keybar{gap:10px;padding:10px 9px}}
 @media(max-width:680px),(pointer:coarse){.keybar{display:none}#touch{display:flex}}
 @media(max-width:680px){.brand{gap:7px}.brand>svg{width:30px}.brand b{--px:10px;margin-bottom:3px}.brand small{font-size:12px}.controls{gap:6px}.pad{height:38px;min-width:38px;padding:0 7px}.controls span{display:none}#paper article{padding:83px 27px 70px}#paper .kicker{--px:11px}}
 @media(max-width:390px){.brand>svg{display:none}.brand b{--px:9px}}
@@ -92,7 +93,7 @@ header,#sensitivity{z-index:2}
 </style>
 </head>
 <body>
-<main id="game" aria-label="Sunlit Grove. Use WASD or arrow keys to explore. H returns to the path. M toggles sound. Drag to look or use left and right. Choose a chest or press 1 for resume and 2 for cover letter. Press 3 to visit my website.">
+<main id="game" aria-label="Sunlit Grove. Use the up and down arrow keys to walk and left and right to turn. Hold Shift to run. H returns to the path. M toggles sound. Drag to look. Choose a chest or press 1 for resume and 2 for cover letter. Press 3 to visit my website.">
 <canvas id="scene" aria-label="Two treasure chests in a woodland clearing"></canvas>
 <div id="shade"></div>
 <header>
@@ -116,7 +117,7 @@ header,#sensitivity{z-index:2}
 <div id="strip">
 <div id="notice" role="status"></div>
 <div class="keybar">
-<span><kbd>WASD</kbd> Roam</span><span><kbd>Shift</kbd> Run</span>
+<span><kbd>↑</kbd><kbd>↓</kbd> Walk</span><span><kbd>←</kbd><kbd>→</kbd> Turn</span><span><kbd>Shift</kbd> Run</span>
 <span><svg width="17" height="23" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="14" height="20" rx="7"/><path d="M8 1v8M1 9h14"/></svg>Drag to look</span>
 <span><kbd>1</kbd><kbd>2</kbd> Open chest</span><span><kbd>3</kbd> Website</span>
 </div>
@@ -1017,7 +1018,7 @@ addEventListener('keydown',e=>{
   return
  }
  let k=e.key.toLowerCase()
- if(['arrowup','arrowdown','arrowleft','arrowright','w','s','a','d','shift'].includes(k)){
+ if(['arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){
   held.add(k);if(chosen<0)auto=-1;e.preventDefault()
  }
  if(e.repeat)return
@@ -1313,8 +1314,8 @@ function tick(now){
    pending=slow?.08:.78;game.classList.add('opening');sound.chest(chosen,true)
   }
  }else{
-  drive=touchDrive||Number(held.has('arrowup')||held.has('w'))-Number(held.has('arrowdown')||held.has('s'))
-  strafe=Number(held.has('d'))-Number(held.has('a'));run=held.has('shift')
+  drive=touchDrive||Number(held.has('arrowup'))-Number(held.has('arrowdown'))
+  strafe=0;run=held.has('shift')
   aimX+=(Number(held.has('arrowright'))-Number(held.has('arrowleft')))*dt*1.85
   walkYaw=yaw
  }
