@@ -194,7 +194,7 @@ function air(){
   wx['f'+c]=max(10,base['f'+c]*(day['f'+c]+(gray-day['f'+c])*wash))
  }
 }
-let warm=0,self=false
+let warm=0,unlit=false
 let flash=0
 const mix=(a,b,t)=>a+(b-a)*t
 const blend=(c,d,t)=>mix(c>>16,d>>16,t)<<16|mix(c>>8&255,d>>8&255,t)<<8|mix(c&255,d&255,t)
@@ -548,7 +548,7 @@ function tri(a,b,c){
  let ux=(y2-y0)/det,uy=(x0-x2)/det,vx=(y0-y1)/det,vy=(x1-x0)/det
  let iz=a[2],dz=b[2]-iz,ez=c[2]-iz,tu=a[3],du=b[3]-tu,eu=c[3]-tu,tv=a[4],dv=b[4]-tv,ev=c[4]-tv
  let r=(col>>16)*light*(wx.ar+warm),g=(col>>8&255)*light*(wx.ag+warm*.7),b1=(col&255)*light*(wx.ab+warm*.34),damp=1-.17*wx.rain,sun=(1-.8*wx.cover)*(1-.5*day.dark),dim=min(1,wx.ar)
- let lit=self?rgb(mix(col>>16,wx.fr,fog),mix(col>>8&255,wx.fg,fog),mix(col&255,wx.fb,fog)):shade(col,light,fog)
+ let lit=unlit?rgb(mix(col>>16,wx.fr,fog),mix(col>>8&255,wx.fg,fog),mix(col&255,wx.fb,fog)):shade(col,light,fog)
  for(let j=top;j<=bottom;j++){
   let u=(left-x0)*ux+(j-y0)*uy,v=(left-x0)*vx+(j-y0)*vy,idx=j*W+left
   for(let i=left;i<=right;i++,u+=ux,v+=vx,idx++){
@@ -610,7 +610,7 @@ function draw(b){
  function pt(i,j,k){return [A+i*x1+j*y1+k*z1,B+i*x2+j*y2+k*z2,C+i*x3+j*y3+k*z3]}
  let m=b.mat
  col=m===3&&wx.snow?blend(b.c,0xeaf2fa,.42*wx.snow):b.c;fog=b.mat===9?0:clamp((C-wx.near)*wx.haze,0,.88+.1*wx.cover)
- mat=C>19||m>=9?0:m;self=m===10;warm=0
+ mat=C>19||m>=9?0:m;unlit=m===10;warm=0
  if(day.lamp>.01&&m<9&&C<16){
   // Lantern light falls off in steps, one block at a time.
   for(const [lx,ly,lz] of lamps){
