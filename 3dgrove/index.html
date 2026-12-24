@@ -93,6 +93,16 @@ header,#sensitivity{z-index:2}
 @media(max-width:680px){#weather{top:calc(var(--safe) + 46px)}#sky{font-size:13px;padding:6px 9px}#sensitivity:not([hidden])~#weather{top:calc(var(--safe) + 92px)}}
 @media(max-width:480px){#weather{left:9px}}
 @media(max-height:490px){#weather{top:58px}}
+/* A one-time note under the head tracking button. --tip lines its arrow up with the button. */
+#hint{position:absolute;top:calc(100% + 40px);right:0;width:min(286px,calc(100vw - 150px));background:#fff3cc;color:#28231c;border:3px solid #262520;box-shadow:inset 0 0 0 3px #ffdb74,0 4px 0 #211f19a6;transition:opacity .4s,visibility .4s}
+#hint:before{content:"";position:absolute;bottom:calc(100% + 1px);left:calc(var(--tip,50%) - 16px);width:32px;height:28px;background:#ffdb74;clip-path:polygon(37.5% 0,62.5% 0,62.5% 14%,75% 14%,75% 28%,87.5% 28%,87.5% 43%,100% 43%,100% 57%,62.5% 57%,62.5% 100%,37.5% 100%,37.5% 57%,0 57%,0 43%,12.5% 43%,12.5% 28%,25% 28%,25% 14%,37.5% 14%);animation:nudge 1.1s ease-in-out infinite}
+#hint.gone{opacity:0;visibility:hidden}#game.opening #hint{opacity:0;visibility:hidden}
+#hint button:focus-visible{outline-color:#28231c;outline-offset:-6px}
+#hint #try{display:block;width:100%;text-align:left;padding:15px 40px 14px 16px;font-size:14px;line-height:1.42}#hint #try:hover .pixel{color:#3f7022}
+#hint .pixel{--px:11px;color:#28231c;margin-bottom:8px}
+#hint #skip{position:absolute;top:5px;right:5px;width:34px;height:34px;display:grid;place-items:center}#hint #skip:hover{background:#ffdb74}#hint #skip svg{width:11px;height:11px}
+@keyframes nudge{50%{transform:translateY(-7px)}}
+@media(max-width:480px){#hint{top:calc(100% + 38px)}#hint #try{padding:13px 34px 12px 13px;font-size:13px}#hint .pixel{--px:9px}}
 </style>
 </head>
 <body>
@@ -110,6 +120,7 @@ header,#sensitivity{z-index:2}
 <button class="pad" id="expand" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/></svg></button>
 <button class="pad" id="audio" title="Enable spatial audio (M)" aria-label="Spatial audio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6h4l5 4V5L7 9Z"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg></button>
 </div>
+<div id="hint" class="gone" role="note"><button id="try"><span class="pixel">Head tracking</span>Turn it on for the full interactive experience. Move your head and the view moves with you.</button><button id="skip" aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M2 2l14 14M2 16L16 2"/></svg></button></div>
 </header>
 <div id="sensitivity" hidden><label for="gain">Head sensitivity</label><input id="gain" type="range" min="1" max="4" step="0.1" value="2"><output id="level" for="gain">2.0×</output></div>
 <div id="weather"><button id="sky" title="Weather and time of day near you. Click to try others." aria-expanded="false" aria-controls="picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path id="skyicon"/></svg><span id="skytext">Sunny</span><svg id="chevron" viewBox="0 0 10 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
@@ -1184,6 +1195,7 @@ addEventListener('keydown',e=>{
  }
  let k=e.key.toLowerCase()
  if(k==='escape'&&!$('picker').hidden){pickMenu(false);$('sky').focus();return}
+ if(k==='escape'&&hinting){endHint();return}
  if(['arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){
   held.add(k);if(chosen<0)auto=-1;e.preventDefault()
  }
@@ -1417,7 +1429,29 @@ function stopCamera(){
  $('sensitivity').hidden=true;session++;tracking=false;stream?.getTracks().forEach(tr=>tr.stop());webcam.srcObject=null;stream=null
  tracker?.close?.();tracker=null;reset();head.setAttribute('aria-pressed','false');head.querySelector('span').textContent='Head tracking'
 }
+// Point new visitors at head tracking once, until they try it, close it or have walked a while.
+const hint=$('hint')
+let hinting=false,hintLeft=9
+function aimHint(){
+ const b=head.getBoundingClientRect(),h=hint.getBoundingClientRect()
+ hint.style.setProperty('--tip',b.left+b.width/2-h.left-hint.clientLeft+'px')
+}
+function endHint(){
+ if(!hinting)return
+ hinting=false;hint.classList.add('gone')
+ try{sessionStorage.setItem('grove-hint','seen')}catch{}
+}
+let seenHint=false
+try{seenHint=!!sessionStorage.getItem('grove-hint')}catch{}
+if(navigator.mediaDevices?.getUserMedia&&!seenHint)setTimeout(()=>{
+ if(tracking||opened>=0)return
+ hinting=true;aimHint();hint.classList.remove('gone')
+},1400)
+addEventListener('resize',aimHint)
+$('try').onclick=()=>{head.focus({preventScroll:true});head.click()}
+$('skip').onclick=()=>{endHint();head.focus({preventScroll:true})}
 head.onclick=async()=>{
+ endHint()
  if(tracking){stopCamera();say('Camera off');return}
  if(!navigator.mediaDevices?.getUserMedia){say('Camera unavailable. Open in a full browser, or drag to look.');return}
  let id=++session
@@ -1524,7 +1558,7 @@ function tick(now){
   strafe=0;run=held.has('shift')
   aimX+=(Number(held.has('arrowright'))-Number(held.has('arrowleft')))*dt*1.85
   walkYaw=yaw
-  if(drive||held.has('arrowleft')||held.has('arrowright')||drag?.[4])game.classList.add('moved')
+  if(drive||held.has('arrowleft')||held.has('arrowright')||drag?.[4]){game.classList.add('moved');if(hinting&&(hintLeft-=dt)<0)endHint()}
  }
  const shift=slow?1:1-Math.exp(-dt*1.5)
  for(const k in wx){
