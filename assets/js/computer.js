@@ -519,9 +519,9 @@
     }
     if (!n.hasAttribute('data-max')) w.prev = [n.offsetLeft, n.offsetTop, n.offsetWidth, n.offsetHeight];
     n.setAttribute('data-max', '');
-    n.style.left = '0px'; n.style.top = '32px';
+    n.style.left = '0px'; n.style.top = '0px';   // the notch sits over it
     n.style.width = desk.clientWidth + 'px';
-    n.style.height = (desk.clientHeight - 32) + 'px';
+    n.style.height = desk.clientHeight + 'px';
     if (!force) zoomBar(w, from);
   }
 
@@ -718,7 +718,7 @@
     dlg.innerHTML = '<div class="osdlg__box"><div class="osdlg__in">' +
       '<span class="osdlg__mark">' + logo.innerHTML + '</span>' +
       '<h2 id="osdlg-t">Shut down this computer?</h2>' +
-      '<p>You’ll go back to the portfolio’s home page.</p>' +
+      '<p>You’ll go back to the Projects page.</p>' +
       '<div class="osdlg__btns"><button type="button" data-no>Cancel</button>' +
       '<button type="button" class="is-primary" data-yes>Shut Down</button></div></div></div>';
     root.appendChild(dlg);
@@ -737,7 +737,7 @@
       var off = el('div', 'osoff', '<span>Shutting down</span>');
       d.body.appendChild(off);
       requestAnimationFrame(function () { off.classList.add('is-on'); });
-      setTimeout(function () { location.href = 'index.html'; }, reduce ? 0 : 900);
+      setTimeout(function () { location.href = 'projects.html'; }, reduce ? 0 : 900);
     });
   }
 
@@ -750,7 +750,7 @@
     var STEPS = {
       mac: [
         ['.mb__navs', '.mb__logo', 'This is the site’s menu', 'Projects, Workshop, Trails and Contact are up here, like any Mac menu.'],
-        ['.mb__logo', null, 'The S menu', 'Open it for About, the theme, and Shut Down, which takes you back to the home page.'],
+        ['.mb__logo', null, 'The S menu', 'Open it for About, the theme, and Shut Down, which takes you back to Projects.'],
         ['[data-dock-id="projects"]', null, 'Your projects', 'Projects opens everything as files, grouped by project type. Island’s tools are inside the Island folder.'],
         ['.mac__dock', null, 'The Dock', 'AirMouse, Racing Trainer, Island and Sprite Vault are here. Click once to open one, and drag windows by their title bar.'],
         ['.isl', null, 'The notch is Island', 'Hover or click the notch to open it. Use Search or Ask for tools and typed commands.'],

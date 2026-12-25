@@ -12,7 +12,6 @@ function bind(root,handler){
   });
 }
 function racing(root){
-  const tabs=['Practice','Turns & Timing','Corner Technique','Linked Turns','Replay Lab','Diagnostics','Setup'];
   const points=[
     [0,'Right bend','Follow the right bend','The near route curves right. Watch the orange marker on the wheel.'],
     [3,'Exit','Go straight','The route straightens. Compare the wheel returning to center with the minimap.'],
@@ -24,16 +23,14 @@ function racing(root){
     [24,'Entry','Follow the left bend','Follow the left bend. Compare the cue with the player marker.'],
     [27,'In bend','Follow the left bend','The route continues left. Check the wheel against the road.']
   ];
-  let tab=0,last=-1,voice=false,gentle=true,level=.7,source='Video file',unit='km/h',mask=false;
-  let analysis=false,shadow=false,reviewer='My notes';
-  const verdicts={},notes={},checks=['Video','Picture','Minimap','Route','Speed'];
+  let last=-1,voice=false;
   root.innerHTML=`<header><b>Racing Trainer</b><span>Guided replay · 30 s</span></header>
-  <div class="rt-tabs"></div><div class="rt-main"><div>
+  <div class="rt-main">
   <div class="rt-video"><video muted playsinline preload="auto"></video></div>
   <div class="rt-controls">${btn('play','▶ Play',true)}${btn('prev','− 3s')}${btn('next','+ 3s')}<input type="range" min="0" max="30" step=".05" value="0" aria-label="Replay position"><output>0:00</output>
-  <select aria-label="Playback speed"><option value=".5">½×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select></div>
-  <div class="rt-note" aria-live="polite"></div></div><aside></aside></div>`;
-  const q=s=>root.querySelector(s),v=q('video'),slider=q('input'),side=q('aside');
+  <select aria-label="Playback speed"><option value=".5">½×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select>${btn('voice','Coach voice',false)}</div>
+  <div class="rt-note" aria-live="polite"></div></div>`;
+  const q=s=>root.querySelector(s),v=q('video'),slider=q('input');
   // A static preview server may ignore byte ranges. A local Blob still supports seeking.
   const movie = 'assets/demo/original-wheel.mp4';
   if (['localhost','127.0.0.1'].includes(location.hostname)) {
@@ -49,20 +46,6 @@ function racing(root){
     }).catch(()=>{if(root.isConnected)v.src=movie});
   } else v.src=movie;
   const clock=t=>'0:'+String(Math.floor(t)).padStart(2,'0');
-  const row=i=>btn('jump'+i,clock(points[i][0])+'　'+points[i][1],last===i);
-  function panel(){
-    q('.rt-tabs').innerHTML=menu(tabs.slice(0,4),tab)+'<details '+(tab>=4?'open':'')+'><summary>Advanced</summary>'+tabs.slice(4).map((t,i)=>btn('tab'+(4+i),t,tab===4+i)).join('')+'</details>';
-    side.innerHTML=[
-      `<h2>Practice</h2><p>Follow the arrows. Brake before turn-in, then ease back onto the throttle as the road opens.</p><h3>Review your driving</h3>${btn('tab1','Turns & Timing →')}${btn('tab2','Corner Technique →')}<h3>Coach voice</h3>${btn('voice',voice?'Mute coach':'Enable coach',voice)}<input aria-label="Coach volume" type="range" value="${level}" min="0" max="1" step=".05"><label><input type="checkbox" ${gentle?'checked':''}> Include gentle bends</label><h3>Game audio</h3>${btn('sound',v.muted?'Unmute game':'Mute game',!v.muted)}<input aria-label="Game volume" type="range" min="0" max="1" step=".05" value="${v.volume}">`,
-      '<h2>Turns & Timing</h2><p>Choose a cue to pause at that frame.</p>'+[0,3,4,5,7].map(row).join(''),
-      '<h2>Corner Technique</h2><p>Review the four phases of the linked bend.</p>'+[2,3,4,5].map(row).join(''),
-      '<h2>Linked Turns</h2><p>Right → Left</p>'+[3,4,5].map(row).join('')+'<p>Watch how the upcoming turn becomes the current cue after the transition.</p>'+btn('sequence','Replay sequence',true),
-      `<h2>Corner Replay Lab</h2><p>Sample analysis · ${clock(points[last][0])}</p>${btn('analyze',analysis?'Run again':'Analyze video',true)}
-      ${analysis?'<p>30 seconds · 9 observations · 1 linked pair</p>'+['My notes','Claude','ChatGPT'].map(r=>btn('reviewer'+r,r,reviewer===r)).join('')+(reviewer==='My notes'?'':'<p>Sample '+reviewer+' review · '+(reviewer==='Claude'?points[last][2]:points[last][3])+'</p>'):''}${btn('backCue','‹ Previous')}${btn('nextCue','Next ›')}<h3>Verdict</h3>${['Early','On time','Late','Unclear'].map(x=>btn('rate'+x,x,verdicts[last]===x)).join('')}<textarea placeholder="Review notes" aria-label="Review notes">${esc(notes[last]||'')}</textarea>${btn('export','Export review ↓')}`,
-      '<h2>Input Diagnostics</h2><p>'+source+' · Sample observations</p>'+checks.map(x=>'<p>✓　'+x+' detected</p>').join('')+btn('mask',mask?'Hide HUD regions':'Show HUD regions',mask)+btn('shadow',shadow?'Stop shadow capture':'Simulate shadow capture',shadow)+btn('tab6','Capture settings'),
-      `<h2>Setup checklist</h2><p>Choose a simulated input.</p>${['Video file','Capture card'].map(x=>btn('src'+x,x,source===x)).join('')}<p>✓　${source==='Video file'?'Playback.mp4':'HDMI preview'} · 16:9</p><h3>Speed unit</h3>${['km/h','mph'].map(x=>btn('unit'+x,x,unit===x)).join('')}<p>Recorded HUD stays in its original units.</p>${btn('tab5','Check input')}${btn('tab0','Start practice',true)}`
-    ][tab];
-  }
   // Read the colored arrow in the recorded trainer HUD. The head sits
   // left or right of the tail on a bend. Never infer steering from scenery.
   const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
@@ -100,8 +83,8 @@ function racing(root){
     q('.rt-note h2').textContent=cue;
     q('.rt-note p').textContent=hint+(next?'  Next '+next[1]+' in '+Math.ceil(next[0]-t)+' s.':'');
     q('.rt-note small').textContent=arrow?'Replay • HUD detected':'Replay • timed cues';
-    if(voice&&speak&&cue!==spoken&&window.speechSynthesis&&(gentle||!cue.startsWith('Ease'))){
-      speechSynthesis.cancel();const line=new SpeechSynthesisUtterance(cue);line.volume=level;
+    if(voice&&speak&&cue!==spoken&&window.speechSynthesis){
+      speechSynthesis.cancel();const line=new SpeechSynthesisUtterance(cue);line.volume=.7;
       speechSynthesis.speak(line);spoken=cue;
     }
   }
@@ -113,7 +96,6 @@ function racing(root){
     last=i;
     const [time,phase,cue,detail]=points[i];
     q('.rt-note').innerHTML=`<small>${clock(time)}　/　${phase}</small><h2>${cue}</h2><p>${detail}</p>${btn('nextCue',i===points.length-1?'Restart ↺':'Next cue →')}`;
-    if(tab)panel();
     coach(t,speak);
   }
   function seek(t){v.pause();v.currentTime=Math.max(0,Math.min(t,v.duration||30));update();}
@@ -123,101 +105,17 @@ function racing(root){
   v.onpause=()=>{if(voice)window.speechSynthesis?.cancel();spoken='';q('[data-do=play]').textContent='▶ Play'};
   slider.oninput=()=>seek(+slider.value);
   q('select').onchange=e=>v.playbackRate=+e.target.value;
-  side.oninput=e=>{
-    if(e.target.type==='range'){
-      if(e.target.getAttribute('aria-label')==='Game volume')v.volume=+e.target.value;
-      else level=+e.target.value;
-    }
-    if(e.target.type==='checkbox')gentle=e.target.checked;
-    if(e.target.tagName==='TEXTAREA')notes[last]=e.target.value;
-  };
   bind(root,k=>{
     if(k==='play')return v.paused?play():v.pause();
     if(k==='prev'||k==='next')return seek(v.currentTime+(k==='prev'?-3:3));
-    if(k==='nextCue'||k==='backCue')return seek(points[(last+(k==='nextCue'?1:points.length-1))%points.length][0]);
-    if(k.startsWith('jump'))return seek(points[+k.slice(4)][0]);
-    if(k==='sequence'){seek(10);play();return}
-    if(k.startsWith('tab')){tab=+k.slice(3);if(tab)v.pause()}
-    if(k==='voice'){voice=!voice;spoken='';lastRead=-1;if(voice)coach(v.currentTime,true);else window.speechSynthesis?.cancel()}
-    if(k==='sound')v.muted=!v.muted;
-    if(k==='analyze')analysis=true;
-    if(k.startsWith('reviewer'))reviewer=k.slice(8);
-    if(k==='shadow')shadow=!shadow;
-    if(k==='mask'){mask=!mask;q('.rt-video').classList.toggle('mask',mask)}
-    if(k.startsWith('rate'))verdicts[last]=k.slice(4);
-    if(k.startsWith('src'))source=k.slice(3);
-    if(k.startsWith('unit'))unit=k.slice(4);
-    if(k==='export'){
-      const a=document.createElement('a');a.download='lap-review.json';
-      a.href='data:application/json,'+encodeURIComponent(JSON.stringify(points.map(([seconds],i)=>({seconds,verdict:verdicts[i],notes:notes[i]}))));a.click();
+    if(k==='nextCue')return seek(points[(last+1)%points.length][0]);
+    if(k==='voice'){
+      voice=!voice;spoken='';lastRead=-1;
+      q('[data-do=voice]').classList.toggle('chosen',voice);q('[data-do=voice]').setAttribute('aria-pressed',voice);
+      if(voice)coach(v.currentTime,true);else window.speechSynthesis?.cancel();
     }
-    panel();
   });
-  update();panel();
-}
-function air(root){
-  let tab=0,active=false,step=0,gesture=0,record=false,custom='',x=48,y=40;
-  root.closest('.osw')?.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&active){e.stopImmediatePropagation();active=false;gesture=0;draw()}
-  },true);
-  const values=[35,44,0,200],targets=[[50,50],[12,16],[88,16],[88,84],[12,84]];
-  const poses=['Point','Pinch · click','Double pinch','Hold · drag','Middle · right click','Grab window','Two fingers · scroll','Fist · park','Swipe desktop','Precision'];
-  const actions=['Move the pointer inside the preview.','Click captured at the previous target.','Opened the selected folder.','Move to drag the selection.','Context menu opened.','Move to reposition the window.','Scrolled down one page.','Pointer parked.','Switched to desktop 2.','Fine aiming enabled.'];
-  function draw(){
-    root.innerHTML=`<header><b>AirMouse</b><button type="button" data-do="camera">Live camera controls</button>${btn('power',active?'Release control':'Take control',!active)}</header>
-    ${menu(['Home','Calibrate reach','Gestures','Settings'],tab)}
-    <div class="air-layout"><div><div class="sensor"><small>● ${active?'Controlling preview':'Watching'} · simulated camera</small>
-    ${tab===1 && step<5?'<button class="target" data-do="hit" style="left:'+targets[step][0]+'%;top:'+targets[step][1]+'%">'+(step+1)+'</button>':`<svg viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke="#6eeaca" stroke-width="3" stroke-linecap="round"><path d="M124 184L96 135 77 119 64 94 81 97 110 122 104 74 100 40 104 21 115 27 125 87 129 110 135 53 139 15 149 8 155 20 155 102 171 39 182 27 190 32 181 103 200 65 212 58 219 69 193 144 169 184Z"/><path d="M124 184L129 110 155 102 181 103 193 144 129 110 110 122 169 184 155 102"/></g>${['104,21','149,8','182,27','212,58','64,94','129,110','155,102','181,103','110,122','193,144','124,184','169,184'].map(p=>'<circle cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="4" fill="white"/>').join('')}</svg>
-    ${active?'<div class="air-preview state'+gesture+'">'+['Aim at the dot','✓ Selected','📂　Projects　/　Island','Drag selection','Open　 ·　 Get Info','▣　Finder','↓　Page 2 of 3','Ⅱ　Parked','Desktop 2','◎　Fine aim'][gesture]+'</div>':''}
-    <i style="left:${x}%;top:${y}%"></i>`}</div>
-    <p aria-live="polite">${tab===1?(step===5?'Reach calibrated. Try the Home preview.':'Select target '+(step+1)+' of 5 to set your reach.'):active?actions[gesture]:'Take control to try gestures inside this window.'}</p>
-    ${tab===1?btn('reset','Restart calibration'):values.map((v,i)=>`<label>${['Close below','Release above','Gap zero point','Pointer speed'][i]} <output>${v/100}</output><input type="range" min="${i===2?0:1}" max="${i===3?400:95}" value="${v}" data-range="${i}"></label>`).join('')}</div>
-    <aside>${tab===2?`<h2>Custom gesture</h2><p>Record a sample pose and assign a shortcut.</p>${btn('record',record?'Pose captured ✓':'Record pose')}<input aria-label="Shortcut" placeholder="⌘ C" value="${esc(custom)}">${btn('save','Save shortcut',true)}<p>${custom?'Saved · '+esc(custom):''}</p>${custom?btn('run-custom','Test shortcut'):''}`:tab===3?'<h2>Permissions</h2><p>Demo input only. Camera and Accessibility are simulated.</p>'+btn('defaults','Restore defaults'):'<h2>Try a gesture</h2>'+poses.map((p,i)=>btn('pose'+i,p,i===gesture)).join('')}</aside></div>`;
-    const sensor = root.querySelector('.sensor');
-    if (active && tab!==1) {
-      sensor.style.touchAction='none';
-      const gap = gesture===1||gesture===3 ? .29 : .51;
-      sensor.querySelector('small').textContent='● Preview　·　Live gap '+Math.max(0,gap-values[2]/100).toFixed(2);
-    }
-    sensor.onpointermove=e=>{
-      if(!active||gesture===7||tab===1)return;
-      const r=e.currentTarget.getBoundingClientRect(),dot=e.currentTarget.querySelector('i');
-      const speed=(gesture===9?.2:1)*values[3]/200;
-      x=Math.min(96,Math.max(4,50+((e.clientX-r.left)/r.width*100-50)*speed));
-      y=Math.min(96,Math.max(4,50+((e.clientY-r.top)/r.height*100-50)*speed));
-      dot.style.left=x+'%';dot.style.top=y+'%';
-      const sample=sensor.querySelector('.air-preview');
-      if(gesture===3||gesture===5){
-        sample.style.left=Math.min(x,65)+'%';sample.style.top=Math.min(y,80)+'%';
-      }
-    };
-  }
-  root.oninput=e=>{const i=e.target.dataset.range;if(i==null)return;
-    if(i==='0')e.target.value=Math.min(+e.target.value,values[1]-1);
-    if(i==='1')e.target.value=Math.max(+e.target.value,values[0]+1);
-    values[i]=+e.target.value;
-    if(i==='2'&&active)root.querySelector('.sensor small').textContent='● Preview　·　Live gap '+Math.max(0,(gesture===1||gesture===3?.29:.51)-values[2]/100).toFixed(2);
-    e.target.previousElementSibling.textContent=values[i]/100};
-  bind(root,k=>{
-    if(k.startsWith('tab'))tab=+k.slice(3);
-    if(k==='camera'){
-      active=false;
-      import('./air-control.js?v=134').then(m=>{
-        if(root.isConnected && !root.querySelector('.air-live'))m.mount(root,draw);
-      }).catch(()=>{root.querySelector('header b').textContent='Camera module unavailable'});
-      return;
-    }
-    if(k==='power'){active=!active;gesture=0}
-    if(k==='run-custom'){root.querySelector('aside p').textContent='Preview shortcut · '+custom;return}
-    if(k==='hit')step++;
-    if(k==='reset')step=0;
-    if(k==='defaults')values.splice(0,4,35,44,0,200);
-    if(k==='record')record=true;
-    if(k==='save'&&record){custom=root.querySelector('aside input').value;record=false}
-    if(k.startsWith('pose')){gesture=+k.slice(4);active=true}
-    draw();
-  });
-  draw();
+  update();
 }
 function bazaar(root){
   const items=['Graphing Calculator','Calculus Textbook','Backpack','Office Chair','Apple iPad Air','Desk Lamp'].map((name,i)=>({name,price:[45,28,16,35,280,12][i],image:i}));
@@ -278,7 +176,7 @@ async function loadTool(root){
   root.innerHTML='<section role="status">Loading… <progress></progress></section>';
   const v=new URL(SRC).search;
   const tool=await import((root.classList.contains('art-remote')?'./art.js':root.classList.contains('sprite-vault')?'./vault.js':'./air-control.js')+v);
-  if(root.isConnected)await tool.mount(root,()=>air(root));
+  if(root.isConnected)await tool.mount(root);
 }
 const apps={'art-remote':loadTool,'race-engineer':racing,'air-mouse':loadTool,'sprite-vault':loadTool,'student-bazaar':bazaar,nova};
 window.mountDemo=(body,a)=>{
