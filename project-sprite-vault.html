@@ -1,102 +1,150 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js snap">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sprite Vault — Sean Raj Madanu</title>
-<meta name="description" content="A Fortnite sprite tracker.">
-<meta name="color-scheme" content="light dark">
+<meta name="description" content="Sprite Vault turns a collection screen into a searchable record of 117 sprites. I built it to track ownership, levels and mastery across profiles.">
+<link rel="canonical" href="https://seanmadanu.com/project-sprite-vault.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sean Raj Madanu">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="Sprite Vault — Sean Raj Madanu">
-<meta property="og:description" content="A Fortnite sprite tracker.">
-<meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=1788306293">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=1788306293">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicons/favicon-16x16.png?v=1788306293">
-<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicons/favicon-48x48.png?v=1788306293">
-<link rel="apple-touch-icon" href="assets/img/favicons/favicon-180x180.png?v=1788306293">
+<meta property="og:description" content="Sprite Vault turns a collection screen into a searchable record of 117 sprites. I built it to track ownership, levels and mastery across profiles.">
+<meta property="og:url" content="https://seanmadanu.com/project-sprite-vault.html">
+<meta property="og:image" content="https://seanmadanu.com/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sean Raj Madanu — software engineer, Los Angeles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sprite Vault — Sean Raj Madanu">
+<meta name="twitter:description" content="Sprite Vault turns a collection screen into a searchable record of 117 sprites. I built it to track ownership, levels and mastery across profiles.">
+<meta name="twitter:image" content="https://seanmadanu.com/assets/img/og.jpg">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=171">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=171">
+<link rel="apple-touch-icon" href="assets/img/favicons/favicon-180x180.png?v=171">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=grove8">
-<script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/gallery.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=Jacquard+24&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=171">
+<script>if(location.protocol!=='file:' && !matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('ascii-pending');setTimeout(()=>document.documentElement.classList.remove('ascii-pending'),4000)}</script>
+<script>document.documentElement.classList.replace('no-js','js');try{document.documentElement.dataset.theme=localStorage.getItem('srm-theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
-<body data-page="project-sprite-vault">
+<body id="top" data-page="project-sprite-vault">
 <a class="skip" href="#main">Skip to content</a>
+<div class="paper" aria-hidden="true"></div>
+
+<div class="hud hud--bl" aria-hidden="true"><span class="hud__dot"></span><b>LOS ANGELES</b> — <time data-clock>00:00:00</time></div>
+<div class="hud hud--br" aria-hidden="true">scroll <b data-scroll>000</b>%</div>
+
 <header class="masthead">
-  <div class="wrap masthead__inner">
-    <a class="wordmark" href="index.html">
-      <span>Sean Raj Madanu</span>
-    </a>
+  <div class="band band--menu" aria-hidden="true"><video class="band__v" src="assets/img/footer/menu-crisp.mp4" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
+  <div class="wrap masthead__in">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li class="crumb crumb--name"><a class="wordmark" href="index.html"><span class="wordmark__name">Sean Raj Madanu</span></a></li>
+        <li class="crumb"><a href="projects.html">Projects</a></li>
+        <li class="crumb"><a href="projects.html#s-computer-vision">Computer Vision</a></li>
+        <li class="crumb"><a href="#top">Sprite Vault</a></li>
+      </ol>
+    </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
     </button>
     <nav class="nav" id="nav" data-open="false" aria-label="Primary">
-        <a href="index.html#about">About</a>
-        <a href="work.html" aria-current="page">Work</a>
-        <a href="lab.html">Lab</a>
-        <a href="workshop.html">Workshop</a>
-        <a href="trails.html">Trails</a>
-        <a href="contact.html">Contact</a>
-      <button class="theme-toggle" type="button" aria-label="Switch theme">
+        <a href="projects.html"><i>01</i>Projects</a>
+        <a href="workshop.html"><i>02</i>Workshop</a>
+        <a href="trails.html"><i>03</i>Trails</a>
+        <a href="contact.html"><i>04</i>Contact</a>
+      <button class="theme" type="button" aria-label="Switch theme">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" stroke-linecap="round"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" stroke-linejoin="round"/></svg>
       </button>
     </nav>
   </div>
 </header>
+<script>
+  (() => {
+    const header = document.querySelector('.masthead');
+    const measure = () => document.documentElement.style.setProperty(
+      '--home-header', header.offsetHeight + 'px'
+    );
+    measure();
+    new ResizeObserver(measure).observe(header);
+  })();
+</script>
 <main id="main">
-<section class="pagehead wrap"><p class="eyebrow">macOS</p><h1 class="display">Sprite Vault</h1><p class="lede">A Fortnite sprite tracker.</p><div class="workrow__tags"><span class="tag">SwiftUI</span><span class="tag">ScreenCaptureKit</span><span class="tag">Vision</span></div></section>
-<section class="section wrap"><p class="prose">I use screen capture and text recognition to turn a game screen into a searchable inventory. Each player profile keeps its own levels, ownership records and mastery totals.</p>
-<div class="shots shots--desktop">
-<figure><a href="assets/img/screens/collection.webp"><img src="assets/img/screens/collection.webp" width="1500" height="864" loading="lazy" alt="Sprite collection and mastery"></a><figcaption><span>01</span>Sprite collection and mastery</figcaption></figure>
-<figure><a href="assets/img/screens/filter.webp"><img src="assets/img/screens/filter.webp" width="1500" height="864" loading="lazy" alt="Search owned sprites"></a><figcaption><span>02</span>Search owned sprites</figcaption></figure>
-</div>
-<dialog class="shot-viewer" aria-label="Project screenshots">
-<img alt=""><footer><output aria-live="polite"></output>
-<button data-prev aria-label="Previous screenshot">←</button>
-<button data-next aria-label="Next screenshot">→</button>
-<button data-close aria-label="Close gallery" autofocus>×</button></footer></dialog>
-<script defer src="assets/js/gallery.js"></script>
-<div class="btn-row"><a class="btn" href="https://github.com/seanrmadanu/SpriteVault">View source ↗</a><a class="btn btn--ghost" href="work.html">All projects</a></div></section>
-<section class="section wrap nextup nextup--project"><a class="nextup__link" href="project-student-bazaar.html"><span><span class="nextup__eyebrow">Next project</span><span class="nextup__title">Student Bazaar</span></span><span class="nextup__go">→</span></a></section></main>
+<section class="pagehead wrap">
+  <p class="tag reveal"><a class="back" href="projects.html#apps">&larr; All projects</a></p>
+  <p class="tag reveal">Computer Vision</p>
+  <h1 class="pagehead__t reveal">Sprite Vault</h1>
+  <div class="pagehead__row reveal">
+    <p class="prose">Sprite Vault turns a collection screen into a searchable record of 117 sprites. I built it to track ownership, levels and mastery across profiles.</p>
+    <p class="tag">SwiftUI · ScreenCaptureKit · Vision</p>
+  </div>
+<div class="project-links"><a href="computer.html#sprite-vault">Try the interactive demo →</a><a href="https://github.com/seanrmadanu/SpriteVault">View source ↗</a></div></section>
+<div class="wrap"><article class="project-frame">
+        <div><span class="tag">macOS app</span><h2>Track the collection</h2><p class="prose">Each card shows a sprite’s artwork and progress. The totals update as I mark sprites owned or mastered, and each profile keeps its own collection.</p></div>
+        <a class="landscape" href="assets/img/screens/collection.webp" aria-label="Full screenshot of Track the collection"><img loading="lazy" decoding="async" width="1500" height="864" src="assets/img/screens/collection.webp" alt="macOS app · Track the collection"></a></article><article class="project-frame">
+        <div><span class="tag">macOS app</span><h2>Narrow the grid</h2><p class="prose">The Owned filter hides missing sprites. Search within the results to check a specific sprite without scrolling through the full catalog.</p></div>
+        <a class="landscape" href="assets/img/screens/filter.webp" aria-label="Full screenshot of Narrow the grid"><img loading="lazy" decoding="async" width="1500" height="864" src="assets/img/screens/filter.webp" alt="macOS app · Narrow the grid"></a></article></div><section class="wrap">
+  <div class="nextup">
+    <a href="project-nova.html">
+      <span class="nextup__k">next project</span>
+      <span class="nextup__t">Nova</span>
+    </a>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M5 19L19 5M9 5h10v10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+</main>
 <footer class="colophon">
+  <div class="band band--foot" aria-hidden="true"><video class="band__v" src="assets/img/footer/footer-crisp.mp4" muted loop playsinline preload="none" disablepictureinpicture></video></div>
   <div class="wrap">
     <div class="colophon__grid">
       <div>
-        <h4>Sean Raj Madanu</h4>
-        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Software engineer · Applied AI, computer vision, iOS and macOS.</p>
-        <p class="mono dim" data-clock>Los Angeles, California</p>
+        <h3><a href="index.html">Sean Raj Madanu</a></h3>
+        <p class="prose" style="font-size:.75rem;max-width:34ch">Software engineer in
+        Los Angeles. Applied AI, computer vision, and native Apple apps.</p>
       </div>
       <div>
-        <h4>Pages</h4>
+        <h3>Pages</h3>
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="work.html">Work &mdash; seven projects</a></li>
-          <li><a href="lab.html">Lab &mdash; experiments</a></li>
-          <li><a href="workshop.html">Workshop &mdash; repair log</a></li>
-          <li><a href="trails.html">Trails &amp; travel</a></li>
-          <li><a href="index.html#about">About &amp; skills</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="computer.html">Computer</a></li>
+          <li><a href="workshop.html">Workshop</a></li>
+          <li><a href="trails.html">Trails</a></li>
+          <li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
       <div>
-        <h4>Contact</h4>
+        <h3>Elsewhere</h3>
+        <ul>
+          <li><a href="https://github.com/seanrmadanu" target=_blank rel=noopener>GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/seanrajmadanu/" target=_blank rel=noopener>LinkedIn</a></li>
+          <li><a href="assets/Sean-Raj-Madanu-Resume.pdf">Résumé</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
         <ul>
           <li><a href="mailto:seanrmadanu@gmail.com">seanrmadanu@gmail.com</a></li>
-          <li><a href="https://github.com/seanrmadanu" rel="me noopener">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/seanrajmadanu/" rel="me noopener">LinkedIn</a></li>
-          <li><a href="assets/Sean-Raj-Madanu-Resume.pdf" download>Download r&eacute;sum&eacute; (PDF)</a></li>
+          <li>Los Angeles, California</li>
+          <li><a href="#top">Back to top</a></li>
         </ul>
       </div>
     </div>
     <div class="colophon__note">
       <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
-      <span></span>
+      <span>Los Angeles // open to relocation</span>
     </div>
   </div>
 </footer>
-<a class="orb" href="contact.html" aria-label="Go to the contact page"><span class="orb__label">Contact</span></a>
-<script src="assets/js/site.js?v=grove9"></script>
+<script src="assets/js/site.js?v=171" defer></script>
+<script src="assets/js/portfolio.js?v=171" defer></script>
+<script type="module">if (document.documentElement.classList.contains("ascii-pending")) import("./assets/js/reveal.js?v=171")</script>
+<script src="https://srm-stats.vercel.app/t.js" async></script>
 </body>
 </html>

@@ -1,0 +1,2 @@
+Windows XP icons (shell32.dll), the Windows XP logo and the Bliss wallpaper are Microsoft’s.
+Icons from github.com/bartekl1/windows-ui-assets (provided for archival, educational and personal use).

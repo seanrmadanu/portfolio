@@ -1,0 +1,3 @@
+01-home.webp | Island open: live sky and weather, the Active tool card, now playing with a per-app volume knob
+02-apps.webp | Apps grid: each tool has its own switch and a live status
+03-limits.webp | Monochrome tool icons and the AI Limits bars for Claude and ChatGPT
