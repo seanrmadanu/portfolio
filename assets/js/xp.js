@@ -131,7 +131,7 @@
         '<button type="button" class="xpoff__b" data-act="logoff">' + icon('logoff') + '<span>Log Off</span></button>' +
         '<button type="button" class="xpoff__b" data-act="off">' + icon('shutdown') + '<span>Turn Off</span></button>' +
       '</div>' +
-      '<div class="xpoff__bot"><span>Log Off goes back to Projects. Turn Off goes to the home page.</span><button type="button" class="xp-btn" data-act="cancel">Cancel</button></div>' +
+      '<div class="xpoff__bot"><span>Log Off and Turn Off both go back to Projects.</span><button type="button" class="xp-btn" data-act="cancel">Cancel</button></div>' +
       '</div>';
     root.appendChild(dlg);
     var btns = [].slice.call(dlg.querySelectorAll('button'));
@@ -157,7 +157,7 @@
       var a = b.getAttribute('data-act');
       if (a === 'cancel') close();
       if (a === 'logoff') leave('projects.html');
-      if (a === 'off') { try { sessionStorage.removeItem('srm-reveal-origin'); } catch (err) {} leave('index.html'); }
+      if (a === 'off') { try { sessionStorage.removeItem('srm-reveal-origin'); } catch (err) {} leave('projects.html'); }
     });
     dlg.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); close(); }
@@ -792,7 +792,6 @@
     let menu;
     function dismiss(){menu?.remove();menu=null}
     const minimizeAll=()=>windows().filter(w=>!w.hasAttribute('data-min')).forEach(w=>OS.minimize(w.dataset.win));
-    const reset=()=>{icons.forEach(n=>n.style.translate='');save('grouped-positions',{})};
     root.addEventListener('contextmenu',e=>{
       if(e.target.closest('input,textarea,video,.phone,.isl,.art-view'))return;
       e.preventDefault();dismiss();closeStart();
@@ -801,7 +800,7 @@
       const rows=item?{'Open':()=>item.matches('.osd')?item.click():item.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))}
         :key?{'Activate':()=>OS.open(key),'Minimize':()=>OS.minimize(key),'Maximize / Restore':()=>OS.maximize(key),'Close':()=>OS.close(key)}
         :e.target.closest('.mb')?{'Show the Desktop':minimizeAll,'Restore All':()=>windows().forEach(w=>OS.open(w.dataset.win)),'AirMouse':()=>OS.open('air-mouse')}
-        :{'Arrange Icons':reset,'My Projects':()=>OS.open('projects'),'Show the Desktop':minimizeAll,'Help and Tutorial':()=>clippy.tour(true)};
+        :{'My Projects':()=>OS.open('projects'),'Show the Desktop':minimizeAll,'Help and Tutorial':()=>clippy.tour(true)};
       menu=el('div','air-context');menu.role='menu';root.append(menu);
       for(const [label,action] of Object.entries(rows)){
         const b=el('button','',label);b.role='menuitem';b.onclick=()=>{dismiss();action()};menu.append(b);
@@ -827,33 +826,22 @@
       }
     });
     d.addEventListener('pointerdown',e=>{if(!menu?.contains(e.target))dismiss()},true);
-    const positions=()=>get('grouped-positions')||{};
-    function put(n,left,top){
-      n.style.translate='';
-      const a=n.getBoundingClientRect(),r=desk.getBoundingClientRect();
-      n.style.translate=(Math.max(0,Math.min(left,r.width-a.width))-a.left+r.left)+'px '+(Math.max(32,Math.min(top,r.height-a.height))-a.top+r.top)+'px';
-    }
-    function arrange(){
-      const pos=positions();
-      for(const n of icons)if(pos[n.dataset.dockId])put(n,...pos[n.dataset.dockId]);
-    }
-    requestAnimationFrame(arrange);addEventListener('resize',arrange);
     let drag;
     function cancel(){drag?.box?.remove();drag=null}
     root.addEventListener('pointerdown',e=>{
       const node=e.target.closest('.osd,.osf__row,.art-file');
       if(e.button||(!node&&e.target!==desk&&e.target!==dock))return;
-      cancel();const a=node?.getBoundingClientRect();
+      cancel();
       for(const n of icons)n.classList.toggle('air-selected',n===node);
-      drag={node,x:e.clientX,y:e.clientY,left:a?.left,top:a?.top};
+      if(node?.matches('.osd'))return;   // desktop icons stay where they are
+      drag={node,x:e.clientX,y:e.clientY};
       if(e.isTrusted&&!e.target.closest('.osf__tw'))(node||desk).setPointerCapture(e.pointerId);
     });
     d.addEventListener('pointermove',e=>{
       if(!drag)return;
-      const {node,x,y,left,top}=drag,dx=e.clientX-x,dy=e.clientY-y;
+      const {node,x,y}=drag,dx=e.clientX-x,dy=e.clientY-y;
       if(!drag.moved&&Math.hypot(dx,dy)<5)return;
       drag.moved=true;
-      if(node?.matches('.osd')){put(node,left+dx,top+dy);return}
       if(!drag.box){drag.box=el('div','air-box');d.body.append(drag.box)}
       const box=drag.box.style;
       if(node){
@@ -871,12 +859,8 @@
     d.addEventListener('pointerup',e=>{
       if(drag?.moved&&drag.node){
         const n=drag.node;
-        if(n.matches('.osd')){
-          const a=n.getBoundingClientRect();save('grouped-positions',{...positions(),[n.dataset.dockId]:[a.left,a.top]});
-        }else{
-          const dest=d.elementFromPoint(e.clientX,e.clientY)?.closest('.art-file,.osf__row');
-          if(dest&&dest!==n&&dest.parentNode===n.parentNode)dest.before(n);
-        }
+        const dest=d.elementFromPoint(e.clientX,e.clientY)?.closest('.art-file,.osf__row');
+        if(dest&&dest!==n&&dest.parentNode===n.parentNode)dest.before(n);
         const block=event=>{event.stopImmediatePropagation();event.preventDefault()};
         n.addEventListener('click',block,true);setTimeout(()=>n.removeEventListener('click',block,true),0);
       }
@@ -886,6 +870,47 @@
   installDesktop();
   // links from before Groo Money had its own icon
   const id = {'nova-ios':'tender',iphone:'tender'}[location.hash.slice(1)] || location.hash.slice(1);
+  // Remember the desktop for a reload: which windows, where, and in what order.
+  const SESSION='srm-xp-session';
+  addEventListener('pagehide',()=>{
+    try{
+      // Setup didn't finish: let it play again.
+      if(root.classList.contains('xp-building'))return sessionStorage.removeItem(SESSION);
+      const windows=[...root.querySelectorAll('.osw[data-win]')].sort((a,b)=>a.style.zIndex-b.style.zIndex).map(w=>({
+        id:w.dataset.win,max:w.hasAttribute('data-max'),min:w.hasAttribute('data-min'),
+        box:[w.style.left,w.style.top,w.style.width,w.style.height].map(parseFloat)
+      }));
+      sessionStorage.setItem(SESSION,JSON.stringify({windows,phone:!simTask?'closed':root.classList.contains('xp-sim')?'open':'min'}));
+    }catch{}
+  });
+  let session=null;
+  // Only a reload or the browser's back button resumes. A new visit starts fresh.
+  if(/^(reload|back_forward)$/.test(performance.getEntriesByType('navigation')[0]?.type)){
+    try{session=JSON.parse(sessionStorage.getItem(SESSION))}catch{}
+  }
+  if(session){
+    clippy.instant();
+    addEventListener('DOMContentLoaded',()=>{
+      const desk=root.querySelector('[data-desk]');
+      if(session.phone==='min'){OS.open('tender');OS.minimize('tender')}
+      for(const {id,max,min,box} of session.windows){
+        if(!Object.hasOwn(OS.apps,id))continue;
+        OS.open(id);
+        const w=root.querySelector('.osw[data-win="'+id+'"]');
+        if(!w)continue;
+        if(max)OS.maximize(id,true);
+        else if(box.every(Number.isFinite)){
+          const width=Math.min(box[2],desk.clientWidth),height=Math.min(box[3],desk.clientHeight-32);
+          w.style.width=width+'px';w.style.height=height+'px';
+          w.style.left=Math.max(0,Math.min(box[0],desk.clientWidth-width))+'px';
+          w.style.top=Math.max(32,Math.min(box[1],desk.clientHeight-height))+'px';
+        }
+        if(min)OS.minimize(id);
+      }
+      if(session.phone==='open')OS.open('tender');
+    },{once:true});
+    return;
+  }
   // Direct app links and reduced motion bypass the animated setup.
   if (!reduce && !id && !root.classList.contains('xp-sim')) {
     clippy.boot();

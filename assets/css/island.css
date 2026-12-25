@@ -565,6 +565,8 @@
 }
 #os[data-skin=xp] .isl__flare{display:none}
 #os[data-skin=xp] .isl__shape{background:var(--luna);box-shadow:inset 0 0 0 1px #00389c,0 3px 8px #00245166;border-radius:0 0 7px 7px}
+/* closed, the notch lets what's behind it show through */
+#os[data-skin=xp] .isl:not([data-mode=page],[data-mode=alert]) .isl__shape{background:linear-gradient(#529affb8,#0867f59e 12%,#0050dd94 80%,#023ab7a8);backdrop-filter:blur(7px);box-shadow:inset 0 0 0 1px #00389c99,0 2px 6px #00245140}
 #os[data-skin=xp] .isl[data-mode=page] .isl__shape{background:#ece9d8;box-shadow:inset 0 0 0 3px #0055e5,0 5px 15px #00154566}
 #os[data-skin=xp] .isl__bar{background:var(--luna);padding:0 7px;color:white;text-shadow:1px 1px #00349c}
 #os .isl__title{font:bold 14px "Trebuchet MS",Tahoma,sans-serif;color:white}

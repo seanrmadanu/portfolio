@@ -7,7 +7,7 @@ const btn=(key,label,on=false,extra='')=>`<button type="button" data-do="${key}"
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const art=(n,lazy=true)=>`<img src="${DEMO}sprites/${slug(n)}.webp" alt="" width="200" height="200" ${lazy?'loading="lazy"':''} decoding="async" draggable="false">`;
 const VARIANTS=['Holofoil','Galaxy','Gummy','Quack','Gold','Cube','Gem'];
-const TABS=['Collection','Scan window','Import','Compare','Activity'];
+const TABS=['Import','Collection','Activity','Compare'],[IMPORT,LIST,ACTIVITY,COMPARE]=TABS.keys();
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 
 export async function mount(root){
@@ -21,7 +21,7 @@ export async function mount(root){
     {name:'Test recording',items:blank()}
   ];
   const log=[];
-  let tab=0,who=0,selected=-1,query='',filter='All',rarity='Any rarity',picked='',tour=-1;
+  let tab=IMPORT,who=0,selected=-1,query='',filter='All',rarity='Any rarity',tour=-1;
   const count=(p=who)=>profiles[p].items.filter(s=>s.owned).length;
   const note=(text,i)=>log.unshift({text,i,at:new Date()});
 
@@ -133,26 +133,23 @@ export async function mount(root){
       ${btn('owned',s.owned?'Owned ✓':'Mark owned',s.owned)}${btn('master',s.master?'Mastered ✓':'Mastered',s.master)}${btn('needed',s.needed?'Needs summon ✓':'Needs summon',s.needed)}${btn('minus','−',false,'aria-label="Level down"')} Level ${s.level} ${btn('plus','+',false,'aria-label="Level up"')}${btn('done','Done')}</div></aside>`;
   }
   const pages=[
+    ()=>'<h2 class="sv-import">Import a recording <small>via test video</small></h2>',
     ()=>`<div class="filters"><input placeholder="Search sprites" aria-label="Search sprites" value="${esc(query)}"><select aria-label="Rarity">${['Any rarity',...new Set(catalog.map(x=>x.rarity))].map(x=>`<option ${x===rarity?'selected':''}>${esc(x)}</option>`).join('')}</select>${['All','Owned','Missing','Mastered','Summon'].map(x=>btn('filter'+x,x===filter?x+' ✓':x,x===filter)).join('')}</div>
-      ${selected>=0?detail():''}${who===1&&!count()?`<div class="sv-empty"><b>Nothing here yet</b><p>Import the test recording to fill this profile.</p>${btn('tab2','Go to Import',true)}</div>`:''}<div class="sprite-grid"></div>`,
-    ()=>`<h2>Choose a window</h2><p>On a Mac, Sprite Vault can watch a game window live. It checks that the Sprites → Collection page is open before it saves anything. Pick one to see what it does.</p>
-      <div class="sv-windows">${btn('win-lobby','<b>Remote Play</b><small>Game lobby</small>',picked==='lobby')}${btn('win-sprites','<b>Remote Play</b><small>Sprites → Collection</small>')}</div>
-      ${picked==='lobby'?'<p class="sv-warn" role="status"><b>Please open Sprites → Collection.</b> This window doesn’t show the collection, so nothing was saved.</p>':''}`,
-    ()=>'<h2>Import a recording</h2>',
+      ${selected>=0?detail():''}${who===1&&!count()?`<div class="sv-empty"><b>Nothing here yet</b><p>Import the test recording to fill this profile.</p>${btn('tab'+IMPORT,'Go to Import',true)}</div>`:''}<div class="sprite-grid"></div>`,
+    ()=>'<h2>Activity</h2>'+(log.length?log.map(x=>`<p class="sv-log">${x.i!=null?art(catalog[x.i].name):'<i></i>'}<span>${esc(x.text)}</span><time>${x.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time></p>`).join(''):`<p>Scans and edits are logged here. Import the test recording or change a sprite to add one.</p>`),
     ()=>{
       const [a,b]=[0,1].map(p=>profiles[p].items),only=(x,y)=>catalog.map((c,i)=>x[i].owned&&!y[i].owned?i:-1).filter(i=>i>=0);
       const col=(p,list)=>`<div><h3>Only in ${esc(profiles[p].name)} · ${list.length}</h3><div class="sv-list">${list.map(i=>`<div>${art(catalog[i].name)}<b>${esc(catalog[i].name)}</b><small>${catalog[i].rarity}</small></div>`).join('')||'<p>None</p>'}</div></div>`;
       return `<h2>${esc(profiles[0].name)} · ${count(0)}　/　${esc(profiles[1].name)} · ${count(1)}</h2><p>${a.filter((s,i)=>s.owned&&b[i].owned).length} sprites are in both.</p><div class="sv-cols">${col(0,only(a,b))}${col(1,only(b,a))}</div>`;
-    },
-    ()=>'<h2>Activity</h2>'+(log.length?log.map(x=>`<p class="sv-log">${x.i!=null?art(catalog[x.i].name):'<i></i>'}<span>${esc(x.text)}</span><time>${x.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</time></p>`).join(''):`<p>Scans and edits are logged here. Import the test recording or change a sprite to add one.</p>`)
+    }
   ];
   function draw(){
-    if(tab!==2&&!video.paused)video.pause();
+    if(tab!==IMPORT&&!video.paused)video.pause();
     top();
     root.querySelector('nav').innerHTML=TABS.map((x,i)=>btn('tab'+i,x,i===tab)).join('');
     page.innerHTML=pages[tab]();
-    if(tab===2)page.append(scanner);
-    if(tab===0){
+    if(tab===IMPORT)page.append(scanner);
+    if(tab===LIST){
       cards();
       page.querySelector('select').onchange=e=>{rarity=e.target.value;cards()};
       page.querySelector('input').oninput=e=>{query=e.target.value;cards()};
@@ -162,12 +159,12 @@ export async function mount(root){
 
   /* ---------- the tour ---------- */
   const steps=[
-    ['My real collection','This is the data saved by the Mac app: all 117 sprites, with my levels and masteries. Search it, filter it or select a sprite for details.',()=>{tab=0;who=0;selected=-1},'.filters'],
-    ['Each sprite','A sprite’s page shows what it does and its level. Changes you make stay in this window.',()=>{tab=0;who=0;selected=1},'.sv-detail'],
-    ['Import a recording','This is my test recording. Press Next to start the import.',()=>{tab=2},'[data-do=scan-go]'],
-    ['Reading in real time','The dashed area is what gets read. Boxes mark the name, level, mastery badge and selected card. Each sprite joins the list as it’s confirmed.',()=>{tab=2;if(!done)start()},'.sv-stage'],
-    ['Compare','See which sprites the recording missed and what’s in both lists.',()=>{tab=3},'.sv-cols'],
-    ['Activity','Every sprite the scan saved is logged here, along with your edits.',()=>{tab=4},'.sv-page h2']
+    ['My real collection','This is the data saved by the Mac app: all 117 sprites, with my levels and masteries. Search it, filter it or select a sprite for details.',()=>{tab=LIST;who=0;selected=-1},'.filters'],
+    ['Each sprite','A sprite’s page shows what it does and its level. Changes you make stay in this window.',()=>{tab=LIST;who=0;selected=1},'.sv-detail'],
+    ['Import a recording','This is my test recording. Press Next to start the import.',()=>{tab=IMPORT},'[data-do=scan-go]'],
+    ['Reading in real time','The dashed area is what gets read. Boxes mark the name, level, mastery badge and selected card. Each sprite joins the list as it’s confirmed.',()=>{tab=IMPORT;if(!done)start()},'.sv-stage'],
+    ['Activity','Every sprite the scan saved is logged here, along with your edits.',()=>{tab=ACTIVITY},'.sv-page h2'],
+    ['Compare','See which sprites the recording missed and what’s in both lists.',()=>{tab=COMPARE},'.sv-cols']
   ];
   function aim(){
     root.querySelectorAll('.sv-aim').forEach(n=>n.classList.remove('sv-aim'));
@@ -191,7 +188,7 @@ export async function mount(root){
     if(k==='tour-back')return guide(tour-1);
     if(k==='tour-end')return guide(steps.length);
     if(k==='scan-go'){
-      if(done){tab=0;who=1;filter='Owned';selected=-1;return draw()}
+      if(done){tab=LIST;who=1;filter='Owned';selected=-1;return draw()}
       if(playing)video.pause();else start();
       return top();
     }
@@ -201,9 +198,7 @@ export async function mount(root){
       scanner.querySelectorAll('.sv-speed button').forEach(x=>x.classList.toggle('chosen',x===b));
       return;
     }
-    if(k.startsWith('tab')){tab=+k.slice(3);picked=''}
-    if(k==='win-lobby')picked='lobby';
-    if(k==='win-sprites'){tab=2;draw();if(!done)start();return}
+    if(k.startsWith('tab'))tab=+k.slice(3);
     if(k.startsWith('filter'))filter=k.slice(6);
     if(k==='profile'){who=1-who;selected=-1}
     if(k.startsWith('card'))selected=+k.slice(4);
@@ -223,7 +218,7 @@ export async function mount(root){
   });
   root.closest('.osw')?.addEventListener('keydown',e=>{
     if(!e.ctrlKey||!e.altKey||e.code!=='KeyS'&&e.code!=='KeyX')return;
-    e.preventDefault();tab=e.code==='KeyS'?1:0;draw();
+    e.preventDefault();tab=e.code==='KeyS'?IMPORT:LIST;draw();
   });
   draw();
   let toured=true;
