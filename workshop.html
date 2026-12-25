@@ -1,172 +1,271 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js snap">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workshop — Sean Raj Madanu</title>
-<meta name="description" content="Electronics repair and embedded systems.">
-<meta name="color-scheme" content="light dark">
+<meta name="description" content="Electronics repair, embedded diagnostics, and project ideas for a universal remote and home automation.">
+<link rel="canonical" href="https://seanmadanu.com/workshop.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sean Raj Madanu">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="Workshop — Sean Raj Madanu">
-<meta property="og:description" content="Electronics repair and embedded systems.">
-<meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=1788306293">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=1788306293">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicons/favicon-16x16.png?v=1788306293">
-<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicons/favicon-48x48.png?v=1788306293">
-<link rel="apple-touch-icon" href="assets/img/favicons/favicon-180x180.png?v=1788306293">
+<meta property="og:description" content="Electronics repair, embedded diagnostics, and project ideas for a universal remote and home automation.">
+<meta property="og:url" content="https://seanmadanu.com/workshop.html">
+<meta property="og:image" content="https://seanmadanu.com/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sean Raj Madanu — software engineer, Los Angeles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Workshop — Sean Raj Madanu">
+<meta name="twitter:description" content="Electronics repair, embedded diagnostics, and project ideas for a universal remote and home automation.">
+<meta name="twitter:image" content="https://seanmadanu.com/assets/img/og.jpg">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicons/favicon.svg?v=171">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png?v=171">
+<link rel="apple-touch-icon" href="assets/img/favicons/favicon-180x180.png?v=171">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=grove8">
-<script>document.documentElement.className=document.documentElement.className.replace('no-js','js');try{var t=localStorage.getItem('srm-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=Jacquard+24&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=171">
+<script>if(location.protocol!=='file:' && !matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('ascii-pending');setTimeout(()=>document.documentElement.classList.remove('ascii-pending'),4000)}</script>
+<script>document.documentElement.classList.replace('no-js','js');try{document.documentElement.dataset.theme=localStorage.getItem('srm-theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
-<body data-page="workshop">
+<body id="top" data-page="workshop">
 <a class="skip" href="#main">Skip to content</a>
+<div class="paper" aria-hidden="true"></div>
+
+<div class="hud hud--bl" aria-hidden="true"><span class="hud__dot"></span><b>LOS ANGELES</b> — <time data-clock>00:00:00</time></div>
+<div class="hud hud--br" aria-hidden="true">scroll <b data-scroll>000</b>%</div>
+
 <header class="masthead">
-  <div class="wrap masthead__inner">
-    <a class="wordmark" href="index.html">
-      <span>Sean Raj Madanu</span>
-    </a>
+  <div class="band band--menu" aria-hidden="true"><video class="band__v" src="assets/img/footer/menu-crisp.mp4" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
+  <div class="wrap masthead__in">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li class="crumb crumb--name"><a class="wordmark" href="index.html"><span class="wordmark__name">Sean Raj Madanu</span></a></li>
+        <li class="crumb"><a href="#top">Workshop</a></li>
+      </ol>
+    </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
     </button>
     <nav class="nav" id="nav" data-open="false" aria-label="Primary">
-        <a href="index.html#about">About</a>
-        <a href="work.html">Work</a>
-        <a href="lab.html">Lab</a>
-        <a href="workshop.html" aria-current="page">Workshop</a>
-        <a href="trails.html">Trails</a>
-        <a href="contact.html">Contact</a>
-      <button class="theme-toggle" type="button" aria-label="Switch theme">
+        <a href="projects.html"><i>01</i>Projects</a>
+        <a href="workshop.html" aria-current="page"><i>02</i>Workshop</a>
+        <a href="trails.html"><i>03</i>Trails</a>
+        <a href="contact.html"><i>04</i>Contact</a>
+      <button class="theme" type="button" aria-label="Switch theme">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" stroke-linecap="round"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" stroke-linejoin="round"/></svg>
       </button>
     </nav>
   </div>
 </header>
+<script>
+  (() => {
+    const header = document.querySelector('.masthead');
+    const measure = () => document.documentElement.style.setProperty(
+      '--home-header', header.offsetHeight + 'px'
+    );
+    measure();
+    new ResizeObserver(measure).observe(header);
+  })();
+</script>
 <main id="main">
-
 <section class="pagehead wrap">
-  <p class="eyebrow">Workshop</p>
-  <h1 class="display">Electronics repair</h1>
-<p class="lede">Camera repairs, phone and computer recovery, and motor controller diagnostics.</p>
-  <p class="mono dim" style="margin-top:1.4rem;">Photographs of the bench coming soon.</p>
+  <p class="tag reveal">Index // Workshop</p>
+  <h1 class="pagehead__t reveal">Workshop</h1>
+  <div class="pagehead__row reveal">
+    <p class="prose">Repair notes and hardware projects covering fault isolation, component replacement, data recovery, and home device control.</p>
+    <p class="tag">electronics &amp; hardware</p>
+  </div>
+</section>
+
+<section class="section wrap" id="current">
+    <div class="shead">
+      <span class="shead__no">01</span>
+      <h2 class="shead__t">Currently working on</h2>
+      <span class="shead__meta">in progress</span>
+    </div>
+
+<div style="margin-top:0">
+  <div class="grid grid--2" style="align-items:start">
+    <div class="reveal">
+      <h3 class="card__t" style="margin-bottom:.6rem">Sony DCR-SR45 display repair</h3>
+      <p class="prose">I&rsquo;m replacing the display and its flex cable on a Sony DCR-SR45 camcorder.</p>
+    </div>
+    <div class="reveal"><div class="panel "><div class="panel__in">      <div class="spec">
+        <div class="spec__row"><span class="spec__k">Status</span><span class="spec__v">In progress</span></div>
+        <div class="spec__row"><span class="spec__k">Device</span><span class="spec__v">Sony DCR-SR45</span></div>
+        <div class="spec__row"><span class="spec__k">Replacing</span><span class="spec__v">Display &middot; flex cable</span></div>
+      </div></div></div></div>
+  </div>
+</div>
+<div style="margin-top:clamp(2rem,4vw,3rem)">
+  <div class="grid grid--2" style="align-items:start">
+    <div class="reveal">
+      <h3 class="card__t" style="margin-bottom:.6rem">Electric scooter battery replacement</h3>
+      <p class="prose">The battery has stopped working. When I press the power button, the display turns on briefly and the scooter shuts down. I haven&rsquo;t confirmed whether the cells, the battery management system, or another electrical fault is responsible.</p><p class="prose">So far, I&rsquo;ve moved a 36&nbsp;V battery from a Maxshot V1 Pro into a JHY J03 Pro and adapted the charging-port wiring. The J03 ran normally and lasted longer at first. I also replaced a charging port with a broken solder joint, and swapped a mismatched 48&nbsp;V controller for a 36&nbsp;V one with a new display.</p><p class="prose">A second Maxshot V1 Pro still shows an E2 error. Swapping the controller, display, throttle, and brake sensor didn&rsquo;t clear it. The motor phases each measured about 0.4&nbsp;&Omega;, and I then found a broken motor wire. Further testing needs a working 36&nbsp;V battery.</p>
+    </div>
+    <div class="reveal"><div class="panel "><div class="panel__in">      <div class="spec">
+        <div class="spec__row"><span class="spec__k">Status</span><span class="spec__v">Paused by battery failure</span></div>
+        <div class="spec__row"><span class="spec__k">Scooters</span><span class="spec__v">JHY J03 Pro &middot; Maxshot V1 Pro</span></div>
+        <div class="spec__row"><span class="spec__k">Battery</span><span class="spec__v">36 V &middot; 7.8 Ah</span></div>
+        <div class="spec__row"><span class="spec__k">Replaced</span><span class="spec__v">Battery &middot; charging port &middot; controller &middot; display</span></div>
+        <div class="spec__row"><span class="spec__k">Open faults</span><span class="spec__v">Battery shutdown &middot; Maxshot E2 error</span></div>
+        <div class="spec__row"><span class="spec__k">Next</span><span class="spec__v">Inspect the battery and measure its voltage</span></div>
+      </div></div></div></div>
+  </div>
+</div>
+<div style="margin-top:clamp(2rem,4vw,3rem)">
+  <div class="grid grid--2" style="align-items:start">
+    <div class="reveal">
+      <h3 class="card__t" style="margin-bottom:.6rem">MacBook Air SSD recovery</h3>
+      <p class="prose">I&rsquo;m working to recover photos and files from a liquid-damaged MacBook Air (A1466). I tested the SSD in the original MacBook Air and through an adapter on my M4 Mac. In both setups, the drive was detected intermittently, stalled during FileVault unlock, and then disconnected.</p><p class="prose">I&rsquo;ve kept the original SSD intact while waiting for data recovery equipment. The next step is to attempt to make a full copy of the drive so recovery can proceed from that copy.</p>
+    </div>
+    <div class="reveal"><div class="panel "><div class="panel__in">      <div class="spec">
+        <div class="spec__row"><span class="spec__k">Status</span><span class="spec__v">Waiting for data recovery equipment</span></div>
+        <div class="spec__row"><span class="spec__k">Device</span><span class="spec__v">MacBook Air (A1466)</span></div>
+        <div class="spec__row"><span class="spec__k">Original SSD</span><span class="spec__v">Kept intact</span></div>
+        <div class="spec__row"><span class="spec__k">Next</span><span class="spec__v">Attempt a full copy</span></div>
+      </div></div></div></div>
+  </div>
+</div>
 </section>
 
 <section class="section wrap">
-  <h2 class="h2">Cameras</h2>
-  <p class="lede" style="margin-top:.5rem;">Optics, displays and internal components.</p>
-  <div class="table-wrap">
-    <table class="data">
-      <thead><tr><th>Repair</th><th>What it involved</th></tr></thead>
-      <tbody>
-        <tr><td>Lens replacement</td><td>Stripped the assembly, replaced the damaged element, reseated a seized focus barrel &mdash; then checked against a focus chart, not the viewfinder.</td></tr>
-        <tr><td>Display replacement</td><td>A dead rear LCD is often the ribbon or its connector, not the panel. Continuity check and reseat first.</td></tr>
-        <tr><td>Internal components</td><td>Card readers, buttons, hinges and flex cables that fatigue where the body pivots.</td></tr>
-      </tbody>
-    </table>
+    <div class="shead">
+      <span class="shead__no">02</span>
+      <h2 class="shead__t">Cameras</h2>
+      <span class="shead__meta">repair</span>
+    </div>
+
+  <div class="reveal"><ul class="bul"><li><b>Optics.</b> Replaced a damaged lens element, reseated a seized focus barrel, and checked the assembly against a focus chart.</li><li><b>Displays.</b> Check ribbon continuity and connector seating before ordering a replacement panel.</li><li><b>Internal components.</b> Diagnose faults in card readers, buttons, hinges, and flex cables.</li></ul></div>
+</section>
+
+<section class="section wrap">
+    <div class="shead">
+      <span class="shead__no">03</span>
+      <h2 class="shead__t">Phones</h2>
+      <span class="shead__meta">repair</span>
+    </div>
+
+  <div class="reveal"><ul class="bul"><li><b>Liquid damage.</b> Isolate battery power, clean corrosion, and check for shorted rails before re-powering the board.</li><li><b>Data recovery.</b> Stabilize the device long enough to secure a backup before assessing the rest of the repair.</li><li><b>Controls and charging.</b> Isolate mechanical, electrical, and software causes behind worn button flexes, boot loops, charging faults, or loss of touch.</li></ul></div>
+</section>
+
+<section class="section wrap">
+    <div class="shead">
+      <span class="shead__no">04</span>
+      <h2 class="shead__t">Computers</h2>
+      <span class="shead__meta">repair</span>
+    </div>
+
+  <div class="reveal"><ul class="bul"><li><b>Operating system recovery.</b> Diagnose failed updates, damaged bootloaders, corrupted volumes, and driver conflicts on Windows, macOS, and Linux.</li><li><b>Storage and data recovery.</b> Image failing drives first and work from the image.</li><li><b>Component replacement.</b> Install SSDs, memory, batteries, and fans. Restore user data after a clean installation when required.</li></ul></div>
+</section>
+
+<section class="section wrap" id="drivetrain">
+    <div class="shead">
+      <span class="shead__no">05</span>
+      <h2 class="shead__t">Embedded diagnostics</h2>
+      <span class="shead__meta">investigated</span>
+    </div>
+
+  <div class="grid grid--2" style="align-items:start">
+    <div class="reveal">
+      <h3 class="card__t" style="margin-bottom:.6rem">BLDC drivetrain controller</h3>
+      <p class="prose">Integrated a donor motor with a light-electric-vehicle
+      controller and investigated telemetry, commutation, and packaging. The dashboard
+      reported approximately 15.5&nbsp;mph while comparison testing indicated
+      8&ndash;9&nbsp;mph. I traced candidate debug connections on the control board and
+      designed a 3D-printed enclosure for the replacement controller.</p>
+    </div>
+    <div class="reveal"><div class="panel "><div class="panel__in">      <div class="spec">
+        <div class="spec__row"><span class="spec__k">Status</span><span class="spec__v">Investigated</span></div>
+        <div class="spec__row"><span class="spec__k">Dashboard</span><span class="spec__v">~15.5 mph</span></div>
+        <div class="spec__row"><span class="spec__k">Measured</span><span class="spec__v">8&ndash;9 mph</span></div>
+        <div class="spec__row"><span class="spec__k">Work</span><span class="spec__v">Telemetry &middot; commutation</span></div>
+        <div class="spec__row"><span class="spec__k">Output</span><span class="spec__v">3D-printed enclosure</span></div>
+      </div></div></div></div>
   </div>
 </section>
 
 <section class="section wrap">
-  <h2 class="h2">Phones</h2>
-  <p class="lede" style="margin-top:.5rem;">Water damage, data recovery, mechanical failures.</p>
-  <div class="table-wrap">
-    <table class="data">
-      <thead><tr><th>Repair</th><th>What it involved</th></tr></thead>
-      <tbody>
-        <tr><td>Water damage</td><td><b>Battery disconnected first, always.</b> Most liquid-damaged boards are killed by the power still running through them, not by the water. Then teardown, isopropyl clean, corrosion lifted off pads, dry, and check for shorted rails before re-powering.</td></tr>
-        <tr><td>Data retrieval</td><td>When the photos matter more than the phone, the order changes: stabilise the device enough for one successful backup, take the data off, then decide whether a full repair is worth it.</td></tr>
-        <tr><td>Button replacement</td><td>Power and volume flexes wear out mechanically. Simple once the board is out; expensive if you rush the adhesive and crack a good display.</td></tr>
-        <tr><td>Troubleshooting</td><td>Boot loops, charging faults, no-signal and dead-touch. Separating a software cause from a hardware one before opening anything saves most of the work.</td></tr>
-      </tbody>
-    </table>
+    <div class="shead">
+      <span class="shead__no">06</span>
+      <h2 class="shead__t">Upcoming builds</h2>
+      <span class="shead__meta">concepts</span>
+    </div>
+
+  <div class="grid grid--2">
+    <div class="reveal"><div class="panel "><div class="panel__in">
+        <div class="card__no"><span>01</span><span>Concept</span></div>
+        <h3 class="card__t">Universal remote</h3>
+        <p class="card__d">A single controller for TVs and media equipment. Start with devices that use infrared and support common actions such as power, volume, and input switching.</p></div></div></div>
+    <div class="reveal"><div class="panel "><div class="panel__in">
+        <div class="card__no"><span>02</span><span>Concept</span></div>
+        <h3 class="card__t">Home automation</h3>
+        <p class="card__d">Explore simple routines for lighting, smart plugs, and sensors. Start with room-based controls and scheduled scenes, with manual overrides for everyday use.</p></div></div></div>
   </div>
 </section>
 
-<section class="section wrap">
-  <h2 class="h2">Computers</h2>
-  <p class="lede" style="margin-top:.5rem;">Windows, macOS and Linux.</p>
-  <div class="table-wrap">
-    <table class="data">
-      <thead><tr><th>Repair</th><th>What it involved</th></tr></thead>
-      <tbody>
-        <tr><td>Damaged OS</td><td>Broken boot loaders, corrupted system volumes, failed updates, driver conflicts. A live USB and a careful read of the actual error recovers most without a reinstall.</td></tr>
-        <tr><td>Data recovery</td><td><b>Image the drive first, recover from the image second.</b> A failing disk gets fewer chances the more you read from it, so the one good pass should be the one that copies everything.</td></tr>
-        <tr><td>Hardware upgrades</td><td>SSDs, memory, batteries, thermal repastes, fan replacements &mdash; often the difference between replacing a machine and keeping it three more years.</td></tr>
-        <tr><td>Reinstallation</td><td>Clean installs with the user's data restored intact, which is the part that takes the time.</td></tr>
-      </tbody>
-    </table>
+<section class="wrap">
+  <div class="nextup">
+    <a href="trails.html">
+      <span class="nextup__k">next</span>
+      <span class="nextup__t">Trails &amp; travel</span>
+    </a>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M5 19L19 5M9 5h10v10" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
-</section>
-
-<section class="section wrap">
-  <h2 class="h2">BLDC Drivetrain Reverse Engineering</h2>
-  <p class="lede" style="margin-top:.5rem;">A cross-platform motor integration that evolved into an embedded-systems investigation &mdash; covering inaccurate telemetry, unstable commutation, controller compatibility, and firmware-interface tracing.</p>
-  <p class="prose">What began as a hardware repair developed into a broader motor-control engineering project.</p>
-  <div class="btn-row" style="margin-top:1.4rem;">
-    <a class="btn" href="lab.html#scooter">Explore the drivetrain project <span class="arrow" aria-hidden="true">&rarr;</span></a>
-  </div>
-</section>
-
-<section class="section wrap">
-  <h2 class="h2">The bench</h2>
-  <dl class="deflist">
-    <div class="defrow reveal"><dt>Diagnosis</dt><dd>Multimeter, continuity and short detection, thermal inspection, live USB media, and photographing every disassembly step</dd></div>
-    <div class="defrow reveal"><dt>Rework</dt><dd>Temperature-controlled soldering, hot air, flux, isopropyl and ultrasonic cleaning, precision drivers, spudgers, heat and suction for adhesive</dd></div>
-    <div class="defrow reveal"><dt>Software side</dt><dd>Disk imaging and recovery, bootable rescue environments, OS reinstalls</dd></div>
-    <div class="defrow reveal"><dt>Rules</dt><dd>Disconnect the battery first. Image before you recover. Change one variable at a time. Say when a repair is not worth the money</dd></div>
-  </dl>
-</section>
-<section class="section wrap"><h2 class="h2">ART Remote</h2><p class="lede">Concept · An infrared controller for power, volume and input selection across TVs and audio equipment.</p></section>
-<section class="section wrap nextup nextup--trails">
-  <a class="nextup__link" href="trails.html">
-    <span>
-      <span class="nextup__eyebrow">Next</span>
-      <span class="nextup__title">Trails &amp; Travel</span>
-      <span class="nextup__desc">Hiking the San Gabriels, travelling between states, and photographing what the weather does on the way back down.</span>
-    </span>
-    <span class="nextup__go" aria-hidden="true">&rarr;</span>
-  </a>
 </section>
 </main>
 <footer class="colophon">
+  <div class="band band--foot" aria-hidden="true"><video class="band__v" src="assets/img/footer/footer-crisp.mp4" muted loop playsinline preload="none" disablepictureinpicture></video></div>
   <div class="wrap">
     <div class="colophon__grid">
       <div>
-        <h4>Sean Raj Madanu</h4>
-        <p class="prose" style="font-size:.95rem;max-width:36ch;margin-bottom:.8rem;">Software engineer · Applied AI, computer vision, iOS and macOS.</p>
-        <p class="mono dim" data-clock>Los Angeles, California</p>
+        <h3><a href="index.html">Sean Raj Madanu</a></h3>
+        <p class="prose" style="font-size:.75rem;max-width:34ch">Software engineer in
+        Los Angeles. Applied AI, computer vision, and native Apple apps.</p>
       </div>
       <div>
-        <h4>Pages</h4>
+        <h3>Pages</h3>
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="work.html">Work &mdash; seven projects</a></li>
-          <li><a href="lab.html">Lab &mdash; experiments</a></li>
-          <li><a href="workshop.html">Workshop &mdash; repair log</a></li>
-          <li><a href="trails.html">Trails &amp; travel</a></li>
-          <li><a href="index.html#about">About &amp; skills</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="computer.html">Computer</a></li>
+          <li><a href="workshop.html">Workshop</a></li>
+          <li><a href="trails.html">Trails</a></li>
+          <li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
       <div>
-        <h4>Contact</h4>
+        <h3>Elsewhere</h3>
+        <ul>
+          <li><a href="https://github.com/seanrmadanu" target=_blank rel=noopener>GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/seanrajmadanu/" target=_blank rel=noopener>LinkedIn</a></li>
+          <li><a href="assets/Sean-Raj-Madanu-Resume.pdf">Résumé</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
         <ul>
           <li><a href="mailto:seanrmadanu@gmail.com">seanrmadanu@gmail.com</a></li>
-          <li><a href="https://github.com/seanrmadanu" rel="me noopener">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/seanrajmadanu/" rel="me noopener">LinkedIn</a></li>
-          <li><a href="assets/Sean-Raj-Madanu-Resume.pdf" download>Download r&eacute;sum&eacute; (PDF)</a></li>
+          <li>Los Angeles, California</li>
+          <li><a href="#top">Back to top</a></li>
         </ul>
       </div>
     </div>
     <div class="colophon__note">
       <span>&copy; <span data-year>2026</span> Sean Raj Madanu</span>
-      <span></span>
+      <span>Los Angeles // open to relocation</span>
     </div>
   </div>
 </footer>
-<a class="orb" href="contact.html" aria-label="Go to the contact page"><span class="orb__label">Contact</span></a>
-<script src="assets/js/site.js?v=grove9"></script>
+<script src="assets/js/site.js?v=171" defer></script>
+<script src="assets/js/portfolio.js?v=171" defer></script>
+<script type="module">if (document.documentElement.classList.contains("ascii-pending")) import("./assets/js/reveal.js?v=171")</script>
+<script src="https://srm-stats.vercel.app/t.js" async></script>
 </body>
 </html>

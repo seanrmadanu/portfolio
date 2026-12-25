@@ -1,12 +1,13 @@
 {
-  "name": "Sean Raj Madanu",
+  "name": "Sean Raj Madanu — AI + Software Engineer",
   "short_name": "Sean Raj Madanu",
   "start_url": "./",
   "display": "browser",
-  "background_color": "#F5F2EC",
-  "theme_color": "#F5F2EC",
+  "background_color": "#eeecec",
+  "theme_color": "#eeecec",
   "icons": [
-    { "src": "assets/img/favicons/favicon-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/img/favicons/favicon-512x512.png", "sizes": "512x512", "type": "image/png" }
+    {"src": "assets/img/favicons/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "assets/img/favicons/favicon-192x192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/img/favicons/favicon-512x512.png", "sizes": "512x512", "type": "image/png"}
   ]
 }

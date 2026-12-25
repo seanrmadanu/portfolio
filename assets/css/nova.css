@@ -1,0 +1,43 @@
+/* Nova teaser: a field of characters that turns into whatever Nova is asked for.
+   Text on the left, the field on the right. Drawn and timed by nova.js.        */
+.nova__field{position:relative;width:100%;aspect-ratio:1/.9;max-height:calc(100dvh - 11rem);min-width:0}
+.nova__field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nova__status{display:flex;align-items:center;gap:.8em}
+.nova__status::before{content:"";width:7px;height:7px;background:var(--ink-3);transition:background .2s}
+.nova[data-step="hear"] .nova__status::before,
+.nova[data-step="act"] .nova__status::before{background:var(--accent)}
+.nova__said{
+  margin:0 0 18px;min-height:3.15em;color:var(--ink);
+  font-size:clamp(1.875rem,3.6vw,3.5rem);font-weight:600;letter-spacing:-.045em;line-height:1.05;text-wrap:balance;
+}
+.nova__reply{min-height:3.4em;margin:0}
+.nova__meta{min-height:1.6em;margin:10px 0 0}
+.nova__reply,.nova__meta{opacity:0;transition:opacity .25s}
+.nova:is([data-step="act"],[data-step="ring"]) :is(.nova__reply,.nova__meta){opacity:1}
+
+.nova__cues{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:26px}
+.nova__cues button{
+  position:relative;min-height:44px;padding:0;border:0;background:none;cursor:pointer;
+  font:600 15px/1.2 var(--mono);color:var(--ink-3);
+}
+.nova__cues button:is(:hover,[aria-pressed="true"]){color:var(--ink)}
+.nova__cues button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.nova__cues [data-cue]::before,.nova__cues [data-cue]::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:var(--edge-soft)}
+.nova__cues [data-cue]::after{height:2px;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:0 0}
+.nova__pause{min-width:44px}
+.no-js .nova__cues{display:none}
+.nova__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+
+/* the same thing on the projects page, where the row already has its own text */
+.project-frame>a.nova--card{display:block;position:relative;aspect-ratio:3/2;padding:0;text-decoration:none}
+.nova--card .nova__field{position:absolute;inset:0 0 3.6rem;width:auto;aspect-ratio:auto;max-height:none}
+.nova--card .nova__said{position:absolute;inset:auto 1.2rem 1.3rem;margin:0;min-height:0;font-size:clamp(.875rem,1.35vw,1.1875rem);letter-spacing:-.01em;line-height:1.3;text-align:center}
+
+@media(min-width:1000px){.nova__said{min-height:2.1em}}
+@media(max-width:720px){
+  .nova{gap:0!important}
+  .nova>.nova__field{order:-1;aspect-ratio:1/.86;max-height:44dvh}
+  .nova__said{min-height:2.1em}
+  .nova__cues{gap:0 12px;margin-top:14px}
+  .nova__cues button{font-size:.8125rem}
+}

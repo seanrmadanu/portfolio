@@ -1,877 +1,819 @@
-/* Sean Raj Madanu — portfolio behaviour.
-   Small on purpose: theme, nav, reveal, image fallbacks, local clock. */
 (function () {
   'use strict';
+  var d = document, w = window, root = d.documentElement;
+  root.className = root.className.replace('no-js', 'js');
 
-  /* ---- theme ------------------------------------------------- */
-  var root = document.documentElement;
-  try {
-    var saved = localStorage.getItem('srm-theme');
-    if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
-  } catch (e) { /* private mode, blocked storage — the media query still works */ }
+  /* the first-visit intro and its Replay button: assets/js/intro.js */
 
-  function currentTheme() {
-    var attr = root.getAttribute('data-theme');
-    if (attr) return attr;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  /* ---- theme ---- */
+  var btn = d.querySelector('.theme');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var cur = root.getAttribute('data-theme');
+      if (!cur) cur = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('srm-theme', next); } catch (e) {}
+    });
   }
 
-  document.addEventListener('click', function (ev) {
-    var btn = ev.target.closest('.theme-toggle');
-    if (!btn) return;
-    var next = currentTheme() === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('srm-theme', next); } catch (e) {}
-    btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  });
-
-  /* ---- way back to Sunlit Grove ------------------------------ */
-  /* Sunlit Grove leaves its own address in this tab when someone opens it, so
-     the button only appears for people who arrived from there. */
-  try {
-    var grove = sessionStorage.getItem('grove-return');
-    if (grove && grove.indexOf('/grove/') === 0) {
-      var back = document.createElement('a');
-      back.className = 'grove-back';
-      back.href = grove;
-      /* the same pixel lettering as the signpost in the grove */
-      back.innerHTML = '<span class="grove-back__plate"><svg viewBox="0 0 8 7" width="16" height="14" aria-hidden="true"><path fill="currentColor" d="M3 0h1v3h4v1h-4v3h-1v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1z"/></svg><svg class="grove-back__long" viewBox="0 0 39 7" width="78" height="14" aria-hidden="true"><path fill="currentColor" d="M0 0h4v1h-4zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h4v1h-4zM7 0h3v1h-3zM6 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM6 3h5v1h-5zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM13 0h4v1h-4zM12 1h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM13 6h4v1h-4zM18 0h1v1h-1zM22 0h1v1h-1zM18 1h1v1h-1zM21 1h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM18 3h2v1h-2zM18 4h1v1h-1zM20 4h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM18 6h1v1h-1zM22 6h1v1h-1zM28 0h5v1h-5zM30 1h1v1h-1zM30 2h1v1h-1zM30 3h1v1h-1zM30 4h1v1h-1zM30 5h1v1h-1zM30 6h1v1h-1zM35 0h3v1h-3zM34 1h1v1h-1zM38 1h1v1h-1zM34 2h1v1h-1zM38 2h1v1h-1zM34 3h1v1h-1zM38 3h1v1h-1zM34 4h1v1h-1zM38 4h1v1h-1zM34 5h1v1h-1zM38 5h1v1h-1zM35 6h3v1h-3z"/></svg><svg class="grove-back__word" viewBox="0 0 29 7" width="58" height="14" aria-hidden="true"><path fill="currentColor" d="M1 0h4v1h-4zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM3 3h2v1h-2zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h4v1h-4zM6 0h4v1h-4zM6 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM6 3h4v1h-4zM6 4h1v1h-1zM8 4h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM13 0h3v1h-3zM12 1h1v1h-1zM16 1h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM12 3h1v1h-1zM16 3h1v1h-1zM12 4h1v1h-1zM16 4h1v1h-1zM12 5h1v1h-1zM16 5h1v1h-1zM13 6h3v1h-3zM18 0h1v1h-1zM22 0h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM20 6h1v1h-1zM24 0h5v1h-5zM24 1h1v1h-1zM24 2h1v1h-1zM24 3h4v1h-4zM24 4h1v1h-1zM24 5h1v1h-1zM24 6h5v1h-5z"/></svg></span>';
-      back.setAttribute('aria-label', 'Back to Grove');
-      document.body.appendChild(back);
-    }
-  } catch (e) { /* blocked storage — no button */ }
-
-  /* ---- mobile nav -------------------------------------------- */
-  var navBtn = document.querySelector('.nav-toggle');
-  var nav = document.querySelector('.nav');
-  if (navBtn && nav) {
-    navBtn.addEventListener('click', function () {
+  /* ---- mobile nav ---- */
+  var tog = d.querySelector('.nav-toggle'), nav = d.querySelector('.nav');
+  if (tog && nav) {
+    tog.addEventListener('click', function () {
       var open = nav.getAttribute('data-open') === 'true';
       nav.setAttribute('data-open', String(!open));
-      navBtn.setAttribute('aria-expanded', String(!open));
+      tog.setAttribute('aria-expanded', String(!open));
     });
-    nav.addEventListener('click', function (ev) {
-      if (ev.target.tagName === 'A' && window.innerWidth <= 760) {
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a') && innerWidth <= 860) {
         nav.setAttribute('data-open', 'false');
-        navBtn.setAttribute('aria-expanded', 'false');
+        tog.setAttribute('aria-expanded', 'false');
       }
     });
   }
 
-  /* ---- reveal on scroll -------------------------------------- */
-  var targets = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    Array.prototype.forEach.call(targets, function (el) { el.classList.add('is-in'); });
-  } else {
+  /* ---- breadcrumb: the section and subsection on screen ----
+     Names are read here, before the scramble below touches the headings. */
+  (function () {
+    var list = d.querySelector('.crumbs ol'), head = d.querySelector('.masthead');
+    if (!list || !head) return;
+    function entry(box, title) {
+      if (!title) return null;
+      var name = title.textContent.replace('\u2197', '').trim();
+      if (!box.id) {
+        // a project can be a tool card too, so number a repeated name
+        var id = 's-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), n = 1, free = id;
+        while (d.getElementById(free)) free = id + '-' + (++n);
+        box.id = free;
+      }
+      return { box: box, name: name };
+    }
+    var page = list.children.length > 1 ? list.lastElementChild.textContent.trim() : '';
+    var sections = [].map.call(d.querySelectorAll('main section'), function (box) {
+      var s = entry(box, box.querySelector('.shead__t'));
+      if (!s || s.name === page) return null;
+      s.subs = [].map.call(box.querySelectorAll('.project-frame, .tools-grid > *, #current > div:not(.shead), #drivetrain .grid'), function (sub) {
+        return entry(sub, sub.querySelector('h3'));
+      }).filter(Boolean);
+      return s;
+    }).filter(Boolean);
+    if (!sections.length) return;
+
+    // the item a line across the page (y) runs through; side by side means no single one
+    function at(items, y) {
+      var hit = items.filter(function (i) {
+        var r = i.box.getBoundingClientRect();
+        return r.top <= y && r.bottom > y;
+      });
+      return hit.length === 1 ? hit[0] : null;
+    }
+    var shown = [null, null], live = [], queued = false;
+    function update() {
+      queued = false;
+      var top = head.offsetHeight, room = innerHeight - top;
+      var section = at(sections, top + room * .35);
+      var next = [section, section && at(section.subs, top + room * .2)];
+      next.forEach(function (item, i) {
+        if (item === shown[i]) return;
+        if (live[i]) live[i].remove();
+        live[i] = null;
+        shown[i] = item;
+        if (!item) return;
+        var li = d.createElement('li'), a = d.createElement('a');
+        li.className = 'crumb crumb--live';
+        a.href = '#' + item.box.id;
+        a.textContent = item.name;
+        li.appendChild(a);
+        list.insertBefore(li, i ? null : live[1] || null);
+        live[i] = li;
+      });
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    addEventListener('load', queue);
+    update();
+  })();
+
+  /* ---- SD cards: a stack to swipe on a phone ----
+     Swipe left for the next card, right for the one before. A tap on the
+     front card opens it; the dots and keyboard focus work too. */
+  (function () {
+    var row = d.querySelector('.desk__row');
+    if (!row) return;
+    var cards = [].slice.call(row.querySelectorAll('.folder')), n = cards.length;
+    var phone = matchMedia('(max-width: 700px)');
+    var front = 0, from = null, dx = 0, moved = false;
+    var dots = d.createElement('div');
+    dots.className = 'deck__dots';
+    cards.forEach(function (card, i) {
+      card.draggable = false;
+      var b = d.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Show ' + card.querySelector('.folder__name').textContent);
+      b.addEventListener('click', function () { show(i); });
+      dots.appendChild(b);
+      card.addEventListener('focus', function () { if (phone.matches && from === null) show(i); });
+      card.addEventListener('click', function (e) {
+        if (!phone.matches) return;
+        if (moved || i !== front) e.preventDefault();
+        if (!moved) show(i);
+      });
+    });
+
+    // back: the previous card waits right behind the front one, not the next
+    function stack(back) {
+      cards.forEach(function (card, i) {
+        var pos = (i - front + n) % n;
+        if (back && pos) pos = n - pos;
+        card.style.setProperty('--pos', pos);
+        card.toggleAttribute('data-front', !pos);
+        if (pos) dots.children[i].removeAttribute('aria-current');
+        else dots.children[i].setAttribute('aria-current', 'true');
+      });
+    }
+    function show(i) { front = (i + n) % n; stack(); }
+    function setup() {
+      row.classList.toggle('is-deck', phone.matches);
+      if (phone.matches) { row.after(dots); stack(); } else dots.remove();
+    }
+
+    row.addEventListener('pointerdown', function (e) {
+      moved = false;
+      if (!phone.matches || !e.isPrimary || e.button) return;
+      from = e.clientX; dx = 0;
+    });
+    row.addEventListener('pointermove', function (e) {
+      if (from === null || !e.isPrimary) return;
+      dx = e.clientX - from;
+      if (!moved && Math.abs(dx) > 8) {
+        moved = true;
+        row.classList.add('is-dragging');
+        try { row.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (!moved) return;
+      stack(dx > 0);
+      cards[front].style.setProperty('--drag', dx + 'px');
+    });
+    function release(e) {
+      if (from === null || !e.isPrimary) return;
+      from = null;
+      row.classList.remove('is-dragging');
+      cards[front].style.removeProperty('--drag');
+      if (e.type === 'pointerup' && Math.abs(dx) > 45) show(front + (dx < 0 ? 1 : -1));
+      else stack();
+    }
+    row.addEventListener('pointerup', release);
+    row.addEventListener('pointercancel', release);
+    phone.addEventListener('change', setup);
+    setup();
+  })();
+
+  /* ---- reveal ---- */
+  var items = d.querySelectorAll('.reveal');
+  var showAll = function () {
+    items.forEach(function (el) { el.style.transitionDelay = '0ms'; el.classList.add('is-in'); });
+  };
+  if ('IntersectionObserver' in window && items.length) {
+    var seen = false;
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) show(entry.target);
+      seen = true;
+      entries.forEach(function (en) {
+        // reveal when in view, or when already scrolled past (deep links, restored scroll)
+        if (en.isIntersecting || en.boundingClientRect.top < 0) {
+          en.target.classList.add('is-in');
+          io.unobserve(en.target);
+        }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-    Array.prototype.forEach.call(targets, function (el) { io.observe(el); });
-
-    function show(el) {
-      if (el.classList.contains('is-in')) return;
-      var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
-      setTimeout(function () { el.classList.add('is-in'); }, delay);
-      io.unobserve(el);
-    }
-
-    /* Safety net. An observer on a hidden or restored-from-bfcache page can
-       miss its first callback, which would leave content stuck at opacity 0.
-       Anything already within the viewport gets shown outright.            */
-    function sweep() {
-      Array.prototype.forEach.call(document.querySelectorAll('.reveal:not(.is-in)'), function (el) {
-        if (el.getBoundingClientRect().top < window.innerHeight * 1.05) show(el);
-      });
-    }
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) sweep(); });
-    window.addEventListener('pageshow', sweep);
-    window.addEventListener('load', sweep);
-    setTimeout(sweep, 900);
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = Math.min(i % 5, 4) * 45 + 'ms';
+      io.observe(el);
+    });
+    // safety net: if the observer never reports (background/throttled page),
+    // never leave content permanently invisible
+    setTimeout(function () { if (!seen) { io.disconnect(); showAll(); } }, 2500);
+  } else {
+    showAll();
   }
 
-  /* ---- image slots -------------------------------------------
-     Photos live in assets/img/. Each slot is declared without an
-     extension; we probe the common formats in turn and fall back to
-     a labelled placeholder only once every one of them has failed.
-     That way you can drop in .png, .webp, .avif or .heic without
-     touching the markup.                                          */
-  var EXTS = ['jpg', 'jpeg', 'png', 'webp', 'avif',
-              'JPG', 'JPEG', 'PNG', 'WEBP',
-              'heic', 'HEIC', 'heif', 'tif', 'tiff', 'gif'];
+  /* ---- text scramble ----
+     Measured off the reference clip (reference/scramble.mp4), frame by
+     frame at 30fps:
 
-  Array.prototype.forEach.call(document.querySelectorAll('img[data-slot]'), function (img) {
-    var base = img.getAttribute('data-slot');
-    var i = 0;
+       head   the visible length grows at ~37 characters a second
+       lock   settled characters follow at ~24/s, starting 0.17s later
+       noise  the unsettled tail re-randomises every ~66ms, not every
+              frame -- consecutive frames in the clip repeat
 
-    function placeholder() {
-      var ph = document.createElement('div');
-      ph.className = 'ph';
-      ph.setAttribute('role', 'img');
-      ph.setAttribute('aria-label', img.alt || 'Photograph slot');
-      ph.innerHTML = 'Photo slot<span>' + base + '.*</span>';
-      if (img.parentNode) img.parentNode.replaceChild(ph, img);
-    }
+     So a short headline resolves in just under a second, left to right,
+     with a tail of symbols running ahead of the settled text.  Spaces are
+     never scrambled; the clip keeps them, which is what holds the word
+     shapes together while the rest is still noise.
 
-    function nextFormat() {
-      i += 1;
-      if (i < EXTS.length) { img.src = base + '.' + EXTS[i]; return; }
-      placeholder();
-    }
+     It works on text nodes rather than textContent so <br>, <em> and
+     anything else inline survives, and it only runs on display text --
+     body copy scrambling is noise you have to read through. */
+  var SCRAM = '.hero__t,.hero__tag,.pagehead__t,.shead__t,.shead__no,' +
+              '.shead__meta,.card__t,.card__no,.index__t,.index__no,' +
+              '.folder__name,.folder__n,.plate__label,' +
+              '.mcard__rt,.mcard__v,.mcard__site,' +
+              '.spec__k,.spec__v,.tag,.sd__line';
+  var GLYPH = '!@#$%^&*()/\|+';
+  var reduce = w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var jobs = [], pumping = false;
 
-    /* Gallery frames follow the photograph, not the other way round: a
-       portrait shot in a landscape slot would be cropped to nothing. */
-    function fitFrame() {
-      var fig = img.closest && img.closest('.shot');
-      if (!fig || !img.naturalWidth) return;
-      var portrait = img.naturalHeight > img.naturalWidth * 1.05;
-      fig.classList.toggle('shot--tall', portrait);
-      if (portrait) fig.classList.remove('shot--wide');
-    }
-
-    img.addEventListener('error', nextFormat);
-    img.addEventListener('load', fitFrame);
-    if (img.complete) { img.naturalWidth === 0 ? nextFormat() : fitFrame(); }
-  });
-
-  /* ---- local time in Los Angeles ------------------------------ */
-  var clock = document.querySelector('[data-clock]');
-  if (clock) {
-    var tick = function () {
-      try {
-        clock.textContent = new Intl.DateTimeFormat('en-US', {
-          hour: 'numeric', minute: '2-digit',
-          timeZone: 'America/Los_Angeles'
-        }).format(new Date()) + ' in Los Angeles';
-      } catch (e) { clock.textContent = 'Los Angeles, California'; }
-    };
-    tick();
-    setInterval(tick, 30000);
+  function nodesOf(el) {
+    var w = d.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), out = [], n;
+    while ((n = w.nextNode())) if (n.nodeValue.length) out.push(n);
+    return out;
   }
 
-  /* ---- section motion -----------------------------------------
-     Sections contract slightly and dim as they leave the viewport,
-     the same gesture the opening curtain makes.                    */
-  (function () {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var items = document.querySelectorAll('main > section, main > article');
-    if (!items.length || !('IntersectionObserver' in window)) return;
+  function arm(el) {
+    if (el.__scram) return null;
+    var nodes = nodesOf(el);
+    if (!nodes.length) return null;
+    var full = nodes.map(function (n) { return n.nodeValue; }).join('');
+    if (!full.trim() || full.length > 120) return null;
+    var job = { el: el, nodes: nodes, full: full, L: full.length,
+                last: 0, head: -1, lock: -1, t0: 0,
+                // data-scram="fixed": every character is on screen from the
+                // first frame -- noise until the sweep locks it -- and the box
+                // is pinned to its final width.  For right-aligned text, where
+                // the type-on head and the noise glyphs' differing widths
+                // would otherwise drag the left edge back and forth.
+                fixed: el.getAttribute('data-scram') === 'fixed' };
+    // capture each node's length BEFORE blanking it -- doing this after
+    // write(job, '') records zeroes and nothing can ever settle back
+    nodes.forEach(function (n) { n.__len = n.nodeValue.length; });
+    el.__scram = job;
+    // an aria-label would rename a link or its contents, so only elements
+    // with nothing interactive inside get one
+    if (!el.querySelector('a,button,input,select,textarea')) {
+      el.setAttribute('aria-label', full);
+      job.labelled = true;
+    }
+    // Deliberately NOT blanked here.  Blanking on arm means that if rAF
+    // never runs -- a throttled tab, a starved renderer, a frame that
+    // threw -- the page sits there with no headings.  The text is removed
+    // by the first animation frame instead, so the failure direction is
+    // "never animates" rather than "never appears".
+    return job;
+  }
 
-    var live = [];
-    Array.prototype.forEach.call(items, function (el) {
-      if (!el.classList.contains('curtain') && !el.classList.contains('section--pin')) {
-        el.classList.add('sect-motion');
-      }
-    });
+  function write(job, str) {
+    // slice by the ORIGINAL node lengths: reading nodeValue.length here
+    // measures the node this function already blanked, so every later
+    // frame would write nothing
+    var at = 0;
+    for (var i = 0; i < job.nodes.length; i++) {
+      var len = job.nodes[i].__len;
+      job.nodes[i].nodeValue = str.substr(at, len);
+      at += len;
+    }
+  }
 
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        var i = live.indexOf(e.target);
-        if (e.isIntersecting && i === -1) live.push(e.target);
-        else if (!e.isIntersecting && i !== -1) {
-          live.splice(i, 1);
-          e.target.style.transform = '';
-          e.target.style.opacity = '';
-        }
+  function settle(job) {
+    write(job, job.full);
+    if (job.labelled) job.el.removeAttribute('aria-label');
+    job.el.style.minHeight = '';
+    if (job.fixed) {
+      job.el.style.width = '';
+      job.el.style.flex = '';
+      job.el.style.textOverflow = '';
+    }
+    job.el.__scram = null;
+    if (job.onDone) job.onDone();
+  }
+
+  /* Text inside a .reveal block must not start before the block shows.
+     The scramble fires on the first pixel in view; the fade-in waits for
+     6% and runs 0.55s.  On the member card that gap swallowed the wave:
+     the site link -- the longest line -- had settled everything but
+     "portfolio" by the time the card could be seen.  So hold until the
+     block is revealed, then give the fade a head start.
+
+     Only for text that scrolls in.  Text already on screen when the page
+     loads -- the hero name -- fires with now === true and starts on the
+     very next frame: holding it made the fade show the full name first
+     and the scramble kick in after, which reads as a glitch on reload. */
+  var REVEAL_LEAD = 220;
+
+  function fire(job, now) {
+    if (!job || job.queued) return;
+    var rv = now === true ? null : job.el.closest('.reveal');
+    if (rv && !rv.classList.contains('is-in')) {
+      if (job.waiting) return;
+      job.waiting = true;
+      var mo = new MutationObserver(function () {
+        if (!rv.classList.contains('is-in')) return;
+        mo.disconnect();
+        setTimeout(function () { job.waiting = false; fire(job); }, REVEAL_LEAD);
       });
-      if (live.length) tick();
-    }, { rootMargin: '12% 0px 12% 0px' });
-    Array.prototype.forEach.call(items, function (el) {
-      if (!el.classList.contains('curtain') && !el.classList.contains('section--pin')) io.observe(el);
-    });
-
-    function tick() {
-      var vh = window.innerHeight;
-      for (var k = 0; k < live.length; k++) {
-        var el = live[k], r = el.getBoundingClientRect();
-        var arriving = (vh - r.top) / (vh * 0.40);
-        var leaving  = r.bottom / (vh * 0.42);
-        var p = Math.min(arriving, leaving, 1);
-        if (p < 0) p = 0;
-        var e = p * p * (3 - 2 * p);
-        el.style.transform = 'scale(' + (0.978 + 0.022 * e).toFixed(4) + ')';
-        el.style.opacity = (0.52 + 0.48 * e).toFixed(3);
-      }
-    }
-
-    var pending = false;
-    function onScroll() {
-      if (pending || !live.length) return;
-      pending = true;
-      requestAnimationFrame(function () { tick(); pending = false; });
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    tick();
-  })();
-
-  /* ---- reading progress ---------------------------------------- */
-  (function () {
-    var bar = document.createElement('div');
-    bar.className = 'progress';
-    document.body.appendChild(bar);
-    var pending = false;
-    function draw() {
-      var h = document.documentElement.scrollHeight - window.innerHeight;
-      var p = h > 0 ? window.scrollY / h : 0;
-      bar.style.width = (Math.min(1, Math.max(0, p)) * 100).toFixed(2) + '%';
-      bar.style.opacity = p > 0.004 ? '1' : '0';
-    }
-    window.addEventListener('scroll', function () {
-      if (pending) return;
-      pending = true;
-      requestAnimationFrame(function () { draw(); pending = false; });
-    }, { passive: true });
-    window.addEventListener('resize', draw);
-    draw();
-  })();
-
-  /* ---- staggered arrival for grouped items ---------------------
-     Rows of a table, cards in a grid and steps of a diagram arrive
-     in sequence rather than all at once.                          */
-  (function () {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!('IntersectionObserver' in window)) return;
-    var groups = document.querySelectorAll(
-      'table.data tbody, .worklist, .grid, .facts, .spec, .flow, .deflist, .contact-list');
-    if (!groups.length) return;
-
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var kids = e.target.children, n = 0;
-        for (var i = 0; i < kids.length && i < 14; i++) {
-          (function (el, d) {
-            setTimeout(function () { el.classList.add('is-in'); }, d);
-          })(kids[i], n * 45);
-          n++;
-        }
-        for (var j = 14; j < kids.length; j++) kids[j].classList.add('is-in');
-        io.unobserve(e.target);
-      });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
-
-    Array.prototype.forEach.call(groups, function (g) {
-      Array.prototype.forEach.call(g.children, function (k) { k.classList.add('stagger'); });
-      io.observe(g);
-    });
-  })();
-
-  /* ---- the orb: drag it, let go, it drifts on -------------------
-     Position is driven here rather than by a CSS keyframe, because a
-     keyframe would snap back to its own timeline the moment you let
-     go. A spring pulls it toward a wandering target; dragging just
-     overrides that, and releasing hands the spring your throw.     */
-  (function () {
-    var orb = document.querySelector('.orb');
-    if (!orb) return;
-
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var PAD = 18;
-    var x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0;
-    var dragging = false, moved = 0, grabX = 0, grabY = 0;
-    var lastX = 0, lastY = 0, lastT = 0;
-
-    function limits() {
-      return { maxX: Math.max(PAD, window.innerWidth  - orb.offsetWidth  - PAD),
-               maxY: Math.max(PAD, window.innerHeight - orb.offsetHeight - PAD) };
-    }
-    function clamp() {
-      var l = limits();
-      if (x < PAD)    { x = PAD;    vx =  Math.abs(vx) * 0.4; }
-      if (y < PAD)    { y = PAD;    vy =  Math.abs(vy) * 0.4; }
-      if (x > l.maxX) { x = l.maxX; vx = -Math.abs(vx) * 0.4; }
-      if (y > l.maxY) { y = l.maxY; vy = -Math.abs(vy) * 0.4; }
-    }
-    function apply() { orb.style.translate = Math.round(x) + 'px ' + Math.round(y) + 'px'; }
-
-    // The drift stays in a band down the right-hand edge, so it never
-    // wanders across the reading column. Dragging can put it anywhere;
-    // letting go, it makes its way back to the right.
-    function pickTarget() {
-      var l = limits();
-      var band = Math.min(150, l.maxX * 0.28);
-      tx = l.maxX - Math.random() * band;
-      ty = PAD + Math.random() * l.maxY;
-    }
-
-    function remember() {
-      try {
-        localStorage.setItem('srm-orb', JSON.stringify({
-          x: x / Math.max(1, window.innerWidth),
-          y: y / Math.max(1, window.innerHeight)
-        }));
-      } catch (e) {}
-    }
-
-    // start where it was last left, even across pages
-    var l0 = limits();
-    x = l0.maxX; y = l0.maxY;
-    try {
-      var saved = JSON.parse(localStorage.getItem('srm-orb') || 'null');
-      if (saved && isFinite(saved.x) && isFinite(saved.y)) {
-        x = saved.x * window.innerWidth;
-        y = saved.y * window.innerHeight;
-      }
-    } catch (e) {}
-    clamp(); apply(); pickTarget();
-
-    /* Nova is this same orb, and one Groo Money screenshot has it in frame.
-       When that picture scrolls into view the orb flies over, says so, and
-       then goes back to drifting. Once per visit to the page.
-       data-nova on the link is where Nova sits in the picture, "x% y%".   */
-    var greeting = false;
-    var nova = (function () {
-      var link = document.querySelector('[data-nova]');
-      var label = orb.querySelector('.orb__label');
-      var img = link && link.querySelector('img');
-      if (!img || !label) return null;
-
-      var at = link.getAttribute('data-nova').split(' ').map(parseFloat);
-      var usual = label.textContent;
-      var viewer = document.querySelector('.shot-viewer');
-      var seenAt = 0, arrivedAt = 0, done = false;
-
-      var ring = document.createElement('span');
-      ring.className = 'nova-ring';
-      ring.setAttribute('aria-hidden', 'true');
-      ring.style.left = at[0] + '%';
-      ring.style.top = at[1] + '%';
-      link.appendChild(ring);
-
-      function finish() {
-        greeting = false;
-        done = arrivedAt > 0;          // cut off on the way over: try again later
-        seenAt = arrivedAt = 0;
-        orb.classList.remove('is-greeting');
-        link.classList.remove('is-nova');
-        vx = vy = 0; pickTarget();
-        // swap the words back only once the bubble has faded
-        setTimeout(function () { if (!greeting) label.textContent = usual; }, 260);
-      }
-
-      return function (now) {
-        if (done) return;
-        var r = img.getBoundingClientRect();
-        var spotY = r.top + r.height * at[1] / 100;
-        var inView = img.complete && !dragging && !(viewer && viewer.open) &&
-                     spotY > window.innerHeight * 0.12 && spotY < window.innerHeight * 0.85;
-
-        if (!inView) { if (greeting) finish(); seenAt = 0; return; }
-        if (!seenAt) seenAt = now;
-        if (!greeting) {
-          if (now - seenAt < 300) return;    // just scrolling past
-          greeting = true;
-          orb.classList.remove('is-announcing');
-        }
-
-        // level with Nova, just off the right-hand edge of the phone
-        tx = Math.min(limits().maxX, r.right + 14);
-        ty = spotY - orb.offsetHeight / 2;
-        if (!arrivedAt && (reduce || Math.abs(tx - x) + Math.abs(ty - y) < 24)) {
-          arrivedAt = now;
-          label.textContent = 'Hey, that\u2019s me, Nova!';
-          orb.classList.add('is-greeting');
-          link.classList.add('is-nova');
-        }
-        if (arrivedAt && now - arrivedAt > 5500) finish();
-      };
-    })();
-    if (nova && reduce) setInterval(function () { nova(performance.now()); }, 200);
-
-    function frame() {
-      if (nova) nova(performance.now());
-      if (greeting) {
-        x += (tx - x) * 0.09;
-        y += (ty - y) * 0.09;
-        clamp(); apply();
-      } else if (!dragging) {
-        var dx = tx - x, dy = ty - y;
-        if (Math.abs(dx) + Math.abs(dy) < 26) pickTarget();
-        vx += dx * 0.00028;            // a very soft pull
-        vy += dy * 0.00028;
-        vx *= 0.99; vy *= 0.99;        // drag, so a throw settles
-        var sp = Math.sqrt(vx * vx + vy * vy);
-        if (sp > 1.6) { vx = vx / sp * 1.6; vy = vy / sp * 1.6; }
-        x += vx; y += vy;
-        clamp(); apply();
-      }
-      requestAnimationFrame(frame);
-    }
-    if (!reduce) requestAnimationFrame(frame);
-
-    orb.addEventListener('pointerdown', function (e) {
-      dragging = true; moved = 0;
-      grabX = e.clientX - x; grabY = e.clientY - y;
-      lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
-      vx = vy = 0;
-      orb.classList.add('is-dragging');
-      try { orb.setPointerCapture(e.pointerId); } catch (err) {}
-      e.preventDefault();
-    });
-
-    orb.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      var nx = e.clientX - grabX, ny = e.clientY - grabY;
-      moved += Math.abs(nx - x) + Math.abs(ny - y);
-      x = nx; y = ny;
-      clamp(); apply();
-      var now = performance.now(), dt = Math.max(8, now - lastT);
-      vx = (e.clientX - lastX) / dt * 15;   // carry the throw into the spring
-      vy = (e.clientY - lastY) / dt * 15;
-      lastX = e.clientX; lastY = e.clientY; lastT = now;
-    });
-
-    function release() {
-      if (!dragging) return;
-      dragging = false;
-      orb.classList.remove('is-dragging');
-      var sp = Math.sqrt(vx * vx + vy * vy);
-      if (sp > 14) { vx = vx / sp * 14; vy = vy / sp * 14; }
-      pickTarget();
-      remember();
-    }
-    orb.addEventListener('pointerup', release);
-    orb.addEventListener('pointercancel', release);
-    orb.addEventListener('lostpointercapture', release);
-
-    // a drag must not also count as a click through to the contact page
-    orb.addEventListener('click', function (e) {
-      if (moved > 8) { e.preventDefault(); e.stopPropagation(); }
-    });
-
-    window.addEventListener('resize', function () { clamp(); apply(); pickTarget(); });
-    window.addEventListener('pagehide', remember);
-
-    /* It says what it is without being asked — but only a few times, and
-       with a widening gap. Two quick hellos, then it backs off and stops;
-       nobody needs telling four times that this is the contact button. */
-    (function announce() {
-      if (/contact\.html$/.test(location.pathname)) return;   // already there
-      if (reduce) return;
-      var gaps = [3400, 12000, 34000, 80000];
-      var shown = 0, hovering = false, timer = null;
-
-      orb.addEventListener('pointerenter', function () { hovering = true; });
-      orb.addEventListener('pointerleave', function () { hovering = false; });
-      orb.addEventListener('click', function () { shown = gaps.length; });
-
-      function schedule() {
-        if (shown >= gaps.length) return;
-        timer = setTimeout(function () {
-          if (dragging || hovering || greeting || document.hidden) { schedule(); return; }
-          orb.classList.add('is-announcing');
-          setTimeout(function () {
-            orb.classList.remove('is-announcing');
-            shown++;
-            schedule();
-          }, shown < 2 ? 2400 : 1900);
-        }, gaps[shown]);
-      }
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden && timer) { clearTimeout(timer); timer = null; schedule(); }
-      });
-      schedule();
-    })();
-  })();
-
-  /* ---- the way back ---------------------------------------------
-     Going to Contact should not cost you your place. Any link to the
-     contact page records where you were first, and the contact page
-     offers to take you back there.                                  */
-  (function () {
-    var PAGE_NAMES = {
-      'index': 'About', 'work': 'Work', 'lab': 'Lab',
-      'workshop': 'Workshop', 'trails': 'Trails & Travel',
-      'project-perception': 'Robot Perception Verification System',
-      'project-productivity': 'Context-Aware AI Productivity Assistant',
-      'project-air-mouse': 'Webcam Air Mouse',
-      'project-student-bazaar': 'Student Bazaar',
-      'project-racing-trainer': 'Racing Trainer'
-    };
-    function store(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
-    function read(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
-
-    var here = document.body.getAttribute('data-page') || '';
-    var onContact = here === 'contact';
-
-    if (!onContact) {
-      document.addEventListener('click', function (e) {
-        var a = e.target.closest && e.target.closest('a[href]');
-        if (!a) return;
-        var href = a.getAttribute('href') || '';
-        if (!/(^|\/)contact\.html(\?|#|$)/.test(href)) return;
-        store('srm-return', JSON.stringify({
-          href: location.pathname + location.search,
-          y: Math.round(window.scrollY),
-          label: PAGE_NAMES[here] || document.title.split('\u2014')[0].trim(),
-          page: here
-        }));
-      }, true);
+      mo.observe(rv, { attributes: true, attributeFilter: ['class'] });
       return;
     }
+    job.queued = true;
+    // long strings would otherwise run for many seconds at the clip's rate
+    job.lockCps = Math.max(24, job.L / 0.95);
+    job.headCps = job.lockCps * 1.54;
+    jobs.push(job);
+    pump();
+  }
 
-    var slot = document.querySelector('[data-continue]');
-    if (!slot) return;
-    var ret;
-    try { ret = JSON.parse(read('srm-return') || 'null'); } catch (e) { ret = null; }
-    if (!ret || !ret.href) return;
+  function pump() {
+    // a stored rAF handle can be left non-null by a frame that threw, and
+    // then nothing ever restarts; this flag is cleared by the tick itself
+    if (!pumping) { pumping = true; requestAnimationFrame(stick); }
+  }
 
-    // hand the destination its scroll position, then flag the arrival
-    try {
-      store('srm-scroll:' + new URL(ret.href, location.href).pathname, String(ret.y || 0));
-    } catch (e) {}
+  function stick(now) {
+    pumping = false;
+    for (var i = jobs.length - 1; i >= 0; i--) {
+      var j = jobs[i];
+      if (!j.t0) {
+        // first frame for this job: pin the height off the live text, then
+        // take the text away.  Until this runs the heading is readable.
+        var h = j.el.offsetHeight;
+        if (h) j.el.style.minHeight = h + 'px';
+        if (j.fixed) {
+          var wd = j.el.getBoundingClientRect().width;
+          if (wd) {
+            j.el.style.width = wd + 'px';
+            j.el.style.flex = 'none';
+            j.el.style.textOverflow = 'clip';
+          }
+        }
+        j.t0 = now;
+      }
+      var t = (now - j.t0) / 1000;
+      var head = j.fixed ? j.L : Math.min(j.L, Math.floor(t * j.headCps));
+      var lock = Math.min(j.L, Math.max(0, Math.floor((t - 0.17) * j.lockCps)));
+      if (lock >= j.L) { settle(j); jobs.splice(i, 1); continue; }
+      // head 0 would write an empty string.  Leave the real text in place
+      // for that one frame instead: if the loop stalls here -- a throttled
+      // tab, a frame that threw -- the heading is still readable rather
+      // than blank.  head reaches 1 about 27ms in, so nothing is lost.
+      if (head < 1) continue;
+      if (now - j.last >= 66 || head !== j.head || (j.fixed && lock !== j.lock)) {
+        j.last = now; j.head = head; j.lock = lock;
+        var out = j.full.slice(0, lock);
+        for (var k = lock; k < head; k++) {
+          var c = j.full.charAt(k);
+          out += (c === ' ' || c === ' ' || c === '\n')
+                 ? c : GLYPH.charAt((Math.random() * GLYPH.length) | 0);
+        }
+        write(j, out);
+      }
+    }
+    if (jobs.length) pump();
+  }
 
-    var url = ret.href + (ret.href.indexOf('?') > -1 ? '&' : '?') + 'resume=1';
-    var a = document.createElement('a');
-    a.className = 'continue-btn';
-    a.href = url;
-    a.innerHTML = '<span>Continue reading &mdash; <span class="where">' +
-                  ret.label.replace(/</g, '&lt;') +
-                  '</span></span><span class="arrow" aria-hidden="true">&rarr;</span>';
-    slot.appendChild(a);
-    slot.removeAttribute('hidden');
-  })();
+  function scramble(root) {
+    if (reduce) return;
+    var els = [].slice.call((root || d).querySelectorAll(SCRAM));
+    if (!els.length) return;
+    var armed = [];
+    els.forEach(function (el) {
+      var job = arm(el);
+      if (job) armed.push(job);
+    });
+    if (!armed.length) return;
 
-  /* ---- where a visitor lands ----------------------------------
-     Arriving fresh should always start at the welcome screen, but a
-     reload should leave you exactly where you were. The browser's own
-     restoration cannot tell those apart, so it is turned off and the
-     two cases handled separately.                                   */
-  (function () {
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* Anything already on screen starts now, measured rather than observed.
+       An IntersectionObserver reports on threshold CROSSINGS: if its first
+       report says "not intersecting" -- which happens here because arming
+       empties the element, and a zero-area box can never satisfy a non-zero
+       threshold -- the element is already in view, never crosses anything
+       again, and no second callback is ever delivered.  Every heading above
+       the fold was waiting for the timeout instead, so pages rendered with
+       no headings for three seconds. */
+    function inView(el) {
+      var r = el.getBoundingClientRect();
+      return r.top < (w.innerHeight || d.documentElement.clientHeight) && r.bottom > 0;
+    }
 
-    /* The scroll cue used to be a plain jump to #work, which rewrote the
-       address bar. Reopening that URL later dropped you at Work instead of
-       the welcome. Scroll to it, but leave the address alone. */
-    var cue = document.querySelector('.curtain__scroll');
-    if (cue) {
-      cue.addEventListener('click', function (e) {
-        var target = document.querySelector(cue.getAttribute('href') || '');
-        if (!target) return;
-        e.preventDefault();
-        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-        try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+    var rest = [];
+    armed.forEach(function (job) {
+      if (inView(job.el)) fire(job, true); else rest.push(job);
+    });
+    if (!rest.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      rest.forEach(function (job) { fire(job); });
+      return;
+    }
+    // threshold 0, so a single pixel counts and a collapsed box still reports
+    var sio = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (en.isIntersecting || en.boundingClientRect.top < 0) {
+          fire(en.target.__scram);
+          sio.unobserve(en.target);
+        }
       });
+    }, { threshold: 0 });
+    rest.forEach(function (job) { sio.observe(job.el); });
+
+    // backstop: scrolling re-checks by measurement, so a silent observer
+    // cannot strand text below the fold either
+    function sweep() {
+      var left = [];
+      rest.forEach(function (job) {
+        if (job.queued) return;
+        if (inView(job.el)) { sio.unobserve(job.el); fire(job); } else left.push(job);
+      });
+      rest = left;
+      if (!rest.length) w.removeEventListener('scroll', onScroll);
+    }
+    var tick = false;
+    function onScroll() {
+      if (tick) return;
+      tick = true;
+      requestAnimationFrame(function () { tick = false; sweep(); });
+    }
+    w.addEventListener('scroll', onScroll, { passive: true });
+    // and a short net, not three seconds
+    setTimeout(function () {
+      rest.forEach(function (job) { if (!job.queued) { sio.unobserve(job.el); fire(job); } });
+      rest = [];
+      w.removeEventListener('scroll', onScroll);
+    }, 1200);
+  }
+
+  /* Hover the name and the scramble runs again, over and over, until the
+     pointer leaves.  Each pass is allowed to finish and hold for a beat
+     before the next one starts -- restarting the instant it settles means
+     the name is never actually readable while you are pointing at it. */
+  var LOOP_HOLD = 220;
+
+  function loopOn(el) {
+    if (reduce || !el) return;
+    var over = false, busy = false, hold = null;
+
+    function go() {
+      if (busy) return;
+      var job = arm(el);
+      if (!job) return;                 // a pass is already running
+      busy = true;
+      job.onDone = function () {
+        busy = false;
+        if (over) hold = setTimeout(function () { hold = null; if (over) go(); }, LOOP_HOLD);
+      };
+      fire(job, true);                  // it is under the pointer, so on screen
     }
 
-    var key;
-    try {
-      if (!window.sessionStorage) return;
-      key = 'srm-scroll:' + location.pathname;
-    } catch (e) { return; }
-
-    try { history.scrollRestoration = 'manual'; } catch (e) {}
-
-    function navType() {
-      try {
-        var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-        if (n && n.type) return n.type;
-        if (performance.navigation) {
-          return performance.navigation.type === 1 ? 'reload'
-               : performance.navigation.type === 2 ? 'back_forward' : 'navigate';
-        }
-      } catch (e) {}
-      return 'navigate';
-    }
-
-    function save() {
-      try { sessionStorage.setItem(key, String(Math.round(window.scrollY))); } catch (e) {}
-    }
-
-    function place() {
-      // coming back from Contact: restore the exact spot, then tidy the URL
-      if (/[?&]resume=1\b/.test(location.search)) {
-        var back = parseInt(sessionStorage.getItem(key) || '', 10);
-        if (isFinite(back) && back > 0) {
-          window.scrollTo({ top: back, left: 0, behavior: 'instant' });
-        }
-        var clean = location.search.replace(/([?&])resume=1&?/, '$1').replace(/[?&]$/, '');
-        try { history.replaceState(null, '', location.pathname + clean + location.hash); } catch (e) {}
-        window.dispatchEvent(new Event('scroll'));
+    el.addEventListener('pointerenter', function (e) {
+      // on a touch screen pointerenter fires on tap and pointerleave may
+      // never arrive, which would leave this looping forever
+      if (e.pointerType === 'touch') return;
+      over = true;
+      // if the first-reveal pass is still running, ride it instead of
+      // trying to arm an element that is already armed
+      var live = el.__scram;
+      if (live && !live.onDone) {
+        busy = true;
+        live.onDone = function () {
+          busy = false;
+          if (over) hold = setTimeout(function () { hold = null; if (over) go(); }, LOOP_HOLD);
+        };
         return;
       }
-      if (location.hash) return;                 // an explicit anchor wins
-      var t = navType();
-      if (t === 'reload' || t === 'back_forward') {
-        var y = parseInt(sessionStorage.getItem(key) || '', 10);
-        if (isFinite(y) && y > 0) {
-          window.scrollTo({ top: y, left: 0, behavior: 'instant' });
-        }
-      } else {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        save();
-      }
-      // let the header, progress bar and section motion catch up
-      window.dispatchEvent(new Event('scroll'));
+      go();
+    });
+    el.addEventListener('pointerleave', function () {
+      over = false;
+      if (hold) { clearTimeout(hold); hold = null; }
+    });
+  }
+
+  w.srmScramble = scramble;
+  // The boot curtain covers the page for several seconds.  Arming at load
+  // would run every scramble behind it and settle long before anyone sees
+  // the page, so wait for the curtain to lift.
+  if (root.hasAttribute('data-boot')) {
+    var bootWatch = new MutationObserver(function () {
+      if (!root.hasAttribute('data-boot')) { bootWatch.disconnect(); scramble(d); }
+    });
+    bootWatch.observe(root, { attributes: true, attributeFilter: ['data-boot'] });
+    setTimeout(function () { bootWatch.disconnect(); scramble(d); }, 22000);
+  } else {
+    scramble(d);
+  }
+  loopOn(d.querySelector('.mcard__v--name'));
+
+  /* Hover an SD card and its label text scrambles in again -- every time,
+     not just the first.  Re-entering mid-pass restarts the pass from the
+     beginning rather than being ignored. */
+  function replay(el) {
+    var j = el.__scram;
+    if (j && j.queued) {                // mid-pass: rewind it
+      j.t0 = 0; j.last = 0; j.head = -1; j.lock = -1;
+      pump();
+      return;
     }
+    if (!j) j = arm(el);
+    if (j) fire(j, true);               // under the pointer, so on screen
+  }
+  if (!reduce) {
+    [].forEach.call(d.querySelectorAll('.folder'), function (card) {
+      var lines = card.querySelectorAll('.sd__line');
+      function go(e) {
+        if (e.pointerType === 'touch') return;   // a tap navigates anyway
+        [].forEach.call(lines, replay);
+      }
+      card.addEventListener('pointerenter', go);
+      card.addEventListener('focus', go);
+    });
+  }
 
-    if (document.readyState === 'complete') place();
-    else window.addEventListener('load', place);
 
-    var pending = false;
-    window.addEventListener('scroll', function () {
-      if (pending) return;
-      pending = true;
-      requestAnimationFrame(function () { save(); pending = false; });
-    }, { passive: true });
-    window.addEventListener('pagehide', save);
-  })();
-
-  /* ---- résumé: view or download ---------------------------------
-     Every résumé link becomes a control that opens out into View
-     and Download. Built here rather than in the markup so all
-     eleven pages stay in step, and so the plain link still works
-     if this script never runs.                                    */
+  /* ---- menu: Contact scrolls on the homepage ----
+     Projects, Workshop and Trails are real pages now, so the menu and the
+     folders just link to them. Only Contact is a same-page jump. */
   (function () {
-    var links = document.querySelectorAll('a[href$="Sean-Raj-Madanu-Resume.pdf"]');
-    if (!links.length) return;
-    var PDF = 'assets/Sean-Raj-Madanu-Resume.pdf';
-    var viewer = null, lastFocus = null;
-
-    function nativeViewer() {
-      return window.matchMedia('(hover: none)').matches ||
-             window.matchMedia('(max-width: 760px)').matches;
-    }
-
-    function build() {
-      viewer = document.createElement('div');
-      viewer.className = 'viewer';
-      viewer.setAttribute('role', 'dialog');
-      viewer.setAttribute('aria-modal', 'true');
-      viewer.setAttribute('aria-label', 'Résumé');
-      viewer.hidden = true;
-      viewer.innerHTML =
-        '<div class="viewer__bar">' +
-          '<span class="viewer__title">Sean Raj Madanu &mdash; R\u00e9sum\u00e9</span>' +
-          '<a class="btn" href="' + PDF + '" download>Download</a>' +
-          '<button class="viewer__close" type="button" aria-label="Close">&#10005;</button>' +
-        '</div>' +
-        '<iframe class="viewer__frame" title="R\u00e9sum\u00e9" src=""></iframe>';
-      document.body.appendChild(viewer);
-      viewer.querySelector('.viewer__close').addEventListener('click', close);
-      viewer.addEventListener('mousedown', function (e) {
-        if (e.target === viewer) close();          // click the backdrop
-      });
-      return viewer;
-    }
-
-    function open() {
-      if (!viewer) build();
-      lastFocus = document.activeElement;
-      var frame = viewer.querySelector('.viewer__frame');
-      if (!frame.getAttribute('src')) frame.setAttribute('src', PDF + '#view=Fit&pagemode=none');
-      viewer.hidden = false;
-      document.body.classList.add('viewer-open');
-      viewer.querySelector('.viewer__close').focus();
-      document.addEventListener('keydown', onKey);
-    }
-
-    function close() {
-      if (!viewer || viewer.hidden) return;
-      viewer.hidden = true;
-      document.body.classList.remove('viewer-open');
-      document.removeEventListener('keydown', onKey);
-      if (lastFocus && lastFocus.focus) lastFocus.focus();
-    }
-
-    function onKey(e) {
-      if (e.key === 'Escape') { close(); return; }
-      if (e.key !== 'Tab') return;
-      // keep the keyboard inside the dialog while it is open
-      var f = viewer.querySelectorAll('a[href], button');
-      if (!f.length) return;
-      var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-
-    Array.prototype.forEach.call(links, function (a) {
-      if (!a.classList.contains('btn')) {
-        // a plain link, in the footer: straight to the viewer
-        a.addEventListener('click', function (e) {
-          if (nativeViewer()) { a.target = '_blank'; a.rel = 'noopener'; return; }
-          e.preventDefault();
-          open();
-        });
-        return;
-      }
-      var variant = a.className;                       // keep btn / btn--ghost
-      var wrap = document.createElement('span');
-      wrap.className = 'resume';
-      var main = document.createElement('button');
-      main.type = 'button';
-      main.className = variant;
-      // it no longer downloads on its own — Download is one of the two
-      // choices it opens — so calling it "Download résumé" would mislead
-      main.textContent = 'R\u00e9sum\u00e9';
-      var opts = document.createElement('span');
-      opts.className = 'resume__options';
-      var view = document.createElement('a');
-      view.className = 'btn btn--ghost';
-      view.textContent = 'View';
-      view.href = PDF;                      // a real link, so no popup blocking
-      view.target = '_blank';
-      view.rel = 'noopener';
-      var dl = document.createElement('a');
-      dl.className = 'btn btn--ghost';
-      dl.href = PDF;
-      dl.setAttribute('download', '');
-      dl.textContent = 'Download';
-      opts.appendChild(view); opts.appendChild(dl);
-      wrap.appendChild(main); wrap.appendChild(opts);
-      a.parentNode.replaceChild(wrap, a);
-
-      view.addEventListener('click', function (e) {
-        if (nativeViewer()) return;         // let the browser take it
+    var onHome = !!d.getElementById('contact');
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('.nav a[href], .colophon a[href]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey ||
+          e.shiftKey || e.altKey || a.target) return;
+      if (a.getAttribute('href') === 'index.html#contact' && onHome) {
         e.preventDefault();
-        open();
-      });
-      // no hover on touch, so the main button reveals the pair instead
-      main.addEventListener('click', function () {
-        var isOpen = wrap.classList.toggle('is-open');
-        main.setAttribute('aria-expanded', String(isOpen));
-        if (isOpen) {
-          view.focus();
-        } else {
-          // focus was moved into the menu when it opened, so :focus-within
-          // would hold it open even after the class comes off
-          if (wrap.contains(document.activeElement)) main.focus();
-        }
-      });
-      // and clicking anywhere else, or Escape, puts it away
-      document.addEventListener('click', function (e) {
-        if (wrap.contains(e.target)) return;
-        if (!wrap.classList.contains('is-open')) return;
-        wrap.classList.remove('is-open');
-        main.setAttribute('aria-expanded', 'false');
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || !wrap.classList.contains('is-open')) return;
-        wrap.classList.remove('is-open');
-        main.setAttribute('aria-expanded', 'false');
-        main.focus();
-      });
-      main.setAttribute('aria-expanded', 'false');
-      main.setAttribute('aria-haspopup', 'true');
+        var t = d.getElementById('contact');
+        t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        try { history.replaceState(history.state, '', '#contact'); } catch (err) {}
+      }
     });
   })();
 
-  /* ---- share ----------------------------------------------------
-     The QR encodes location.origin, so it points at wherever the site
-     is actually being served from — localhost, a phone on the same
-     network, or the real domain later. Nothing to regenerate.      */
+  /* ---- the member card: tilt toward the pointer ----
+     Off reference/card-effect.mov: the card leans toward wherever the
+     pointer is -- the side under it comes forward -- with a glare riding
+     on the surface and a halo behind that slides the other way.  The
+     motion is a critically-damped follow rather than a direct mapping,
+     which is what gives the clip its weight: the card catches up to the
+     pointer instead of snapping to it, and settles flat when it leaves.
+
+     The pointer is measured against the stage, not the card: the card's
+     own box moves as it tilts, and measuring that would feed back. */
   (function () {
-    var trigger = document.querySelector('[data-share]');
-    if (!trigger || typeof QR === 'undefined') return;
-    var panel = null, lastFocus = null;
+    var stage = d.querySelector('[data-tilt]');
+    if (!stage || reduce) return;
+    var card = stage.querySelector('.mcard');
+    var MAX = 10;                       // degrees at the card's edge
+    var cur = { rx: 0, ry: 0, gx: 50, gy: 30, lit: 0 };
+    var tgt = { rx: 0, ry: 0, gx: 50, gy: 30, lit: 0 };
+    var raf = 0, last = 0;
 
-    function url() {
-      // The site may live in a subdirectory — on GitHub Pages it sits at
-      // /portfolio/ — so take the folder this page is in rather than the
-      // bare origin, which would point at the wrong place entirely.
-      return location.origin + location.pathname.replace(/[^/]*$/, '');
-    }
-
-    function drawQR(canvas, text) {
-      var m = QR.encode(text), n = m.length, quiet = 4, px = 8;
-      canvas.width = canvas.height = (n + quiet * 2) * px;
-      var g = canvas.getContext('2d');
-      g.fillStyle = '#ffffff'; g.fillRect(0, 0, canvas.width, canvas.height);
-      g.fillStyle = '#111111';
-      for (var r = 0; r < n; r++)
-        for (var c = 0; c < n; c++)
-          if (m[r][c]) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
-    }
-
-    function build() {
-      panel = document.createElement('div');
-      panel.className = 'share';
-      panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-modal', 'true');
-      panel.setAttribute('aria-label', 'Share this site');
-      panel.hidden = true;
-      panel.innerHTML =
-        '<div class="share__card">' +
-          '<button class="share__close" type="button" aria-label="Close">&#10005;</button>' +
-          '<p class="share__title">Scan or copy</p>' +
-          '<canvas class="share__qr"></canvas>' +
-          '<p class="share__url"></p>' +
-          '<div class="share__row">' +
-            '<button class="btn" type="button" data-copy>Copy link</button>' +
-          '</div>' +
-        '</div>';
-      document.body.appendChild(panel);
-
-      panel.querySelector('.share__close').addEventListener('click', close);
-      panel.addEventListener('mousedown', function (e) { if (e.target === panel) close(); });
-
-      var copy = panel.querySelector('[data-copy]');
-      copy.addEventListener('click', function () {
-        var link = url();
-        function done() { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy link'; }, 1600); }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(link).then(done, fallback);
-        } else fallback();
-        function fallback() {
-          var t = document.createElement('textarea');
-          t.value = link; t.setAttribute('readonly', '');
-          t.style.position = 'fixed'; t.style.opacity = '0';
-          document.body.appendChild(t); t.select();
-          try { document.execCommand('copy'); done(); } catch (e) {}
-          document.body.removeChild(t);
-        }
-      });
-
-      // where the OS offers a share sheet, use it
-      if (navigator.share) {
-        var native = document.createElement('button');
-        native.type = 'button';
-        native.className = 'btn btn--ghost';
-        native.textContent = 'Share\u2026';
-        native.addEventListener('click', function () {
-          navigator.share({ title: 'Sean Raj Madanu', url: url() }).catch(function () {});
-        });
-        panel.querySelector('.share__row').appendChild(native);
+    function step(t) {
+      var dt = last ? Math.min(64, t - last) : 16.7;
+      last = t;
+      var k = 1 - Math.pow(1 - 0.11, dt / 16.7);   // same feel at any refresh rate
+      var moving = false;
+      for (var key in cur) {
+        cur[key] += (tgt[key] - cur[key]) * k;
+        if (Math.abs(tgt[key] - cur[key]) > 0.01) moving = true;
+        else cur[key] = tgt[key];
       }
-      return panel;
+      card.style.setProperty('--rx', cur.rx.toFixed(3));
+      card.style.setProperty('--ry', cur.ry.toFixed(3));
+      card.style.setProperty('--gx', cur.gx.toFixed(2) + '%');
+      card.style.setProperty('--gy', cur.gy.toFixed(2) + '%');
+      card.style.setProperty('--lit', cur.lit.toFixed(3));
+      stage.style.setProperty('--rx', cur.rx.toFixed(3));
+      stage.style.setProperty('--ry', cur.ry.toFixed(3));
+      stage.style.setProperty('--lit', cur.lit.toFixed(3));
+      raf = moving ? requestAnimationFrame(step) : 0;
+      if (!raf) last = 0;
     }
+    function kick() { if (!raf) raf = requestAnimationFrame(step); }
 
-    function open() {
-      if (!panel) build();
-      lastFocus = document.activeElement;
-      try { drawQR(panel.querySelector('.share__qr'), url()); }
-      catch (e) { panel.querySelector('.share__qr').hidden = true; }
-      panel.querySelector('.share__url').textContent = url();
-      panel.hidden = false;
-      document.body.classList.add('viewer-open');
-      panel.querySelector('.share__close').focus();
-      document.addEventListener('keydown', onKey);
-    }
-    function close() {
-      if (!panel || panel.hidden) return;
-      panel.hidden = true;
-      document.body.classList.remove('viewer-open');
-      document.removeEventListener('keydown', onKey);
-      if (lastFocus && lastFocus.focus) lastFocus.focus();
-    }
-    function onKey(e) {
-      if (e.key === 'Escape') { close(); return; }
-      if (e.key !== 'Tab') return;
-      var f = panel.querySelectorAll('button');
-      if (!f.length) return;
-      var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-
-    trigger.addEventListener('click', open);
+    stage.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var r = stage.getBoundingClientRect();
+      var nx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
+      var ny = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+      // rotateX(+) brings the bottom edge forward, rotateY(-) the right
+      tgt.rx = ny * MAX * 0.8;
+      tgt.ry = -nx * MAX;
+      tgt.gx = (nx + 1) * 50;
+      tgt.gy = (ny + 1) * 50;
+      tgt.lit = 1;
+      kick();
+    });
+    stage.addEventListener('pointerleave', function () {
+      tgt.rx = 0; tgt.ry = 0; tgt.lit = 0;
+      kick();
+    });
   })();
 
-  /* ---- current year ------------------------------------------- */
-  Array.prototype.forEach.call(document.querySelectorAll('[data-year]'), function (el) {
-    el.textContent = String(new Date().getFullYear());
+  /* ---- share: copy the portfolio URL ---- */
+  (function () {
+    var url = d.querySelector('[data-share-url]');
+    var btn = d.querySelector('[data-copy]');
+    var ok = d.querySelector('[data-copy-ok]');
+    if (!url) return;
+    var href = location.protocol === 'file:' ? 'https://seanmadanu.com/' : new URL('index.html', location.href).href;
+    url.textContent = href;
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      function done() {
+        if (!ok) return;
+        ok.hidden = false;
+        setTimeout(function () { ok.hidden = true; }, 2400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(href).then(done, function () {});
+        return;
+      }
+      // older Safari and any non-secure origin
+      var ta = d.createElement('textarea');
+      ta.value = href; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;opacity:0';
+      d.body.appendChild(ta); ta.select();
+      try { d.execCommand('copy'); done(); } catch (e) {}
+      d.body.removeChild(ta);
+    });
+  })();
+
+  /* ---- HUD readout ---- */
+  var clock = d.querySelector('[data-clock]');
+  if (clock) {
+    var zone = 'America/Los_Angeles';
+    var day = d.querySelector('[data-day]');
+    var weekday = new Intl.DateTimeFormat('en-US', {weekday: 'long', timeZone: zone});
+    var clockFormat = {hour: '2-digit', minute: '2-digit', timeZone: zone};
+    if (!day) clockFormat.second = '2-digit';
+    var time = new Intl.DateTimeFormat('en-GB', clockFormat);
+    var tick = function () {
+      var now = new Date();
+      if (day) day.textContent = weekday.format(now);
+      clock.textContent = time.format(now);
+      clock.dateTime = now.toISOString();
+    };
+    tick(); setInterval(tick, day ? 10000 : 1000);
+  }
+  var scrollOut = d.querySelector('[data-scroll]');
+  if (scrollOut) {
+    var onScroll = function () {
+      var max = d.documentElement.scrollHeight - innerHeight;
+      var p = max > 0 ? Math.round((scrollY / max) * 100) : 0;
+      scrollOut.textContent = String(Math.min(100, p)).padStart(3, '0');
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---- compose: scroll-driven editorial layout ---------------------- */
+  (function () {
+    var stages = [].slice.call(d.querySelectorAll('.compose'));
+    if (!stages.length) return;
+
+    // stacked fallback: no pinning, no state changes
+    var stacked = function () {
+      var reduced = false;
+      try { reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      return reduced || innerWidth <= 860;
+    };
+
+    function layout() {
+      var off = stacked();
+      stages.forEach(function (st) {
+        var track = st.querySelector('.compose__track');
+        var n = parseInt(st.getAttribute('data-states'), 10) || 4;
+        if (off) { track.style.height = ''; st.setAttribute('data-state', '0'); }
+        // one viewport of scroll per state, plus one to read the last one
+        else track.style.height = (n + 0.6) * 100 + 'vh';
+      });
+    }
+
+    var ticking = false;
+    function update() {
+      ticking = false;
+      if (stacked()) return;
+      stages.forEach(function (st) {
+        var track = st.querySelector('.compose__track');
+        var n = parseInt(st.getAttribute('data-states'), 10) || 4;
+        var r = track.getBoundingClientRect();
+        var span = r.height - innerHeight;
+        if (span <= 0) return;
+        var p = (-r.top) / span;                       // 0 -> 1 through the track
+        var i = Math.floor(p * n);
+        i = Math.max(0, Math.min(n - 1, i));
+        if (st.getAttribute('data-state') !== String(i)) {
+          st.setAttribute('data-state', String(i));
+          var step = st.querySelector('.compose__step');
+          if (step) step.textContent = pad(i + 1) + ' / ' + pad(n);
+        }
+      });
+    }
+    function pad(v) { return (v < 10 ? '0' : '') + v; }
+
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+
+    layout();
+    update();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', function () { layout(); update(); });
+  })();
+
+  /* index.html#projects etc. (old menu links) -> the real page */
+  (function () {
+    var m = /^#(projects|workshop|trails)$/.exec(location.hash);
+    if (m) location.replace(m[1] + '.html');
+  })();
+
+  /* ---- year ---- */
+  d.querySelectorAll('[data-year]').forEach(function (el) {
+    el.textContent = new Date().getFullYear();
   });
+  /* ---- label band: the menu and the footer run one clock ----
+     Both are the same clip cut in two (see assets/img/footer). The first
+     video leads; the rest are pulled back to it whenever they drift. */
+  var bands = [].slice.call(d.querySelectorAll('video.band__v'));
+  if (bands.length) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const visible = new Set();
+    function syncBand(v) {
+      if (still || document.hidden || !visible.has(v)) { v.pause(); return; }
+      if (v !== bands[0] && !bands[0].paused && v.readyState >= 1) v.currentTime = bands[0].currentTime;
+      v.play().catch(function () {});
+    }
+    /* The clip is hard-edged dots in three greys, which no video of a sane size
+       keeps. So the video only has to be close: each pixel is snapped back to the
+       nearest grey here, then enlarged with its edges intact. If WebGL isn't
+       there, the plain video shows. */
+    function crisp(v) {
+      const cv = d.createElement('canvas'), gl = cv.getContext('webgl2', {alpha:false, antialias:false, depth:false});
+      if (!gl) return;
+      const prog = gl.createProgram();
+      [[gl.VERTEX_SHADER, `
+        void main(){ gl_Position = vec4(vec2(gl_VertexID%2, gl_VertexID/2)*4.-1., 0., 1.); }`],
+       [gl.FRAGMENT_SHADER, `
+        precision highp float;
+        uniform sampler2D clip;
+        uniform vec2 view;
+        out vec4 color;
+        float dot_(ivec2 p, ivec2 n){
+          float l = texelFetch(clip, clamp(p, ivec2(0), n-1), 0).g*255.;
+          return l < 38. ? 0. : l < 92. ? 48. : 154.;
+        }
+        void main(){
+          ivec2 n = textureSize(clip, 0);
+          float scale = max(view.x/float(n.x), view.y/float(n.y));   // cover, from the top left
+          vec2 p = vec2(gl_FragCoord.x, view.y-gl_FragCoord.y)/scale - .5;
+          vec2 f = clamp((fract(p)-.5)*max(scale, 1.)+.5, 0., 1.);     // blend only across one screen pixel
+          ivec2 i = ivec2(floor(p));
+          float l = mix(mix(dot_(i, n), dot_(i+ivec2(1,0), n), f.x),
+                        mix(dot_(i+ivec2(0,1), n), dot_(i+1, n), f.x), f.y);
+          color = vec4(vec3(l/255.), 1.);
+        }`]].forEach(([type, src]) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, '#version 300 es\n' + src); gl.compileShader(sh); gl.attachShader(prog, sh);
+      });
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+      const view = gl.getUniformLocation(prog, 'view');
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST));
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+      cv.className = 'band__c';
+      function draw() {
+        if (v.readyState < 2 || gl.isContextLost()) return;
+        const k = Math.min(3, window.devicePixelRatio || 1);
+        const w = Math.round(v.clientWidth*k), h = Math.round(v.clientHeight*k);
+        if (!w || !h) return;
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
+        gl.uniform2f(view, w, h);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!cv.parentNode) v.after(cv);
+      }
+      cv.addEventListener('webglcontextlost', () => cv.remove());
+      if (v.requestVideoFrameCallback) {
+        const next = () => { draw(); v.requestVideoFrameCallback(next); };
+        v.requestVideoFrameCallback(next);
+      } else {
+        let on = false;
+        const loop = () => { if (v.paused) { on = false; return; } draw(); requestAnimationFrame(loop); };
+        v.addEventListener('play', () => { if (!on) { on = true; loop(); } });
+      }
+      v.addEventListener('loadeddata', draw);
+      new ResizeObserver(draw).observe(v);
+    }
+    const observer = new IntersectionObserver(entries=>{
+      entries.forEach(({target,isIntersecting})=>{
+        if (isIntersecting) visible.add(target); else visible.delete(target);
+        syncBand(target);
+      });
+    }, {rootMargin:'150px'});
+    bands.forEach(v=>observer.observe(v));
+    bands.forEach(crisp);
+    d.addEventListener('visibilitychange',()=>bands.forEach(syncBand));
+  }
 })();

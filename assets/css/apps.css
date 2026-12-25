@@ -1,0 +1,159 @@
+/* Computer page: Sprite Vault, ART Remote, the iPhone's body and home screen, and
+   XP window dragging. Loaded after xp.css, which holds the shared control styles. */
+
+/* ---------- dragging and zooming windows ---------- */
+.osw__frame{position:absolute;z-index:9200;box-sizing:border-box;pointer-events:none;mix-blend-mode:difference;
+  --dots:conic-gradient(#fff 25%,#000 0 50%,#fff 0 75%,#000 0) 0 0/2px 2px;padding:4px;background:var(--dots);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#os .osw__ghost{position:fixed;z-index:9400;margin:0;pointer-events:none;box-sizing:border-box}
+.xpsim__bar{touch-action:none}
+
+/* ---------- Sprite Vault ---------- */
+#os .sprite-vault{position:relative;display:flex;flex-direction:column;min-height:100%}
+#os .sprite-vault>header{display:flex;align-items:center;gap:10px}
+.sv-head{margin-left:auto;display:flex;gap:5px}
+#os .sprite-vault .sv-page{flex:1;background:#fff}
+.sv-art{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border:1px solid #0003;background:radial-gradient(circle at 50% 35%,#f4f6fa,#b9c1cf)}
+.sv-art[data-r=Rare]{background:radial-gradient(circle at 50% 35%,#a9dcff,#2b78c5)}
+.sv-art[data-r=Epic]{background:radial-gradient(circle at 50% 35%,#e3b9ff,#7c3cbd)}
+.sv-art[data-r=Legendary]{background:radial-gradient(circle at 50% 35%,#ffdfa6,#d17a20)}
+.sv-art[data-r=Mythic]{background:radial-gradient(circle at 50% 35%,#fff2a8,#c79a12)}
+.sv-art[data-r=Special]{background:radial-gradient(circle at 50% 35%,#ffd9f1,#8a7bea 60%,#4fb7d8)}
+.sv-art img{display:block;width:100%;height:100%;object-fit:contain}
+#os .sprite-vault .sprite-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:8px 0}
+#os .sprite-vault .sprite-grid button{padding:5px;align-content:start;min-width:0}
+#os .sprite-vault .sprite-grid b{font-weight:700;overflow-wrap:anywhere}
+.sprite-vault [data-locked] img{filter:brightness(0);opacity:.35}
+#os .sprite-vault .sv-detail{display:grid;grid-template-columns:132px 1fr;gap:12px;margin:0 0 8px;padding:8px}
+#os .sprite-vault .sv-detail h2{margin:0;font-size:1.4em}
+.sv-detail button{margin:0 3px 3px 0}
+.sv-empty{padding:14px;border:1px dashed #919b9c;text-align:center}
+.sv-windows{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;max-width:520px}
+#os .sprite-vault .sv-windows button{display:grid;gap:2px;text-align:left;padding:10px}
+#os .sprite-vault .sv-warn{padding:8px 10px;background:#ffffe1;border:1px solid #c9a227}
+.sv-stage{position:relative;background:#000;width:min(100%,calc((100cqh - 190px) * 16 / 9));min-width:min(100%,430px);margin:0 auto;aspect-ratio:16/9;overflow:hidden}
+#os .sprite-vault .sv-stage video{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:fill}
+.sv-overlay{position:absolute;inset:0;pointer-events:none}
+.sv-overlay i{position:absolute;box-sizing:border-box;font-style:normal;opacity:0;transition:opacity .15s}
+.is-on .sv-overlay i{opacity:1}
+.sv-overlay b{position:absolute;left:-2px;bottom:100%;padding:1px 5px;font:700 11px/1.35 Consolas,Menlo,monospace!important;white-space:nowrap;background:var(--c);color:#04150c}
+/* the app's own crop for the name panel, in the clip's coordinates */
+.sv-roi{--c:#ffffffd0;left:52%;top:34.1%;width:46%;height:45.1%;border:1.5px dashed #ffffffb0}
+.sv-box{border:2px solid var(--c);box-shadow:0 0 0 1px #0008}
+.sv-box--card{--c:#ffd23f}
+.sv-box--name{--c:#5ef08a}
+.sv-box--lv{--c:#5fd0ff}
+.sv-box--m{--c:#ff9df0}
+.sv-box--name b,.sv-box--lv b{left:auto;right:100%;bottom:0;margin-right:5px}
+.sv-box--m b{left:100%;bottom:0;margin-left:5px}
+.is-hit .sv-box--card{--c:#5ef08a}
+.sv-roi::after{content:"";position:absolute;left:0;right:0;height:2px;background:#5ef08a;box-shadow:0 0 12px 2px #5ef08a99}
+.is-on .sv-roi::after{animation:sv-sweep 1.5s linear infinite alternate}
+@keyframes sv-sweep{from{top:0}to{top:100%}}
+.sv-bar{display:flex;align-items:center;gap:7px;padding:7px 0;flex-wrap:wrap}
+.sv-bar progress{flex:1;min-width:80px;height:14px}
+.sv-speed{display:flex}
+.sv-time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv-out{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:10px;align-items:start}
+.sv-now{display:flex;gap:9px;align-items:center;min-height:66px;padding:6px;border:1px solid #919b9c;background:#fff}
+.sv-now img{width:54px;height:54px;object-fit:contain;flex:none}
+.sv-now div{display:grid;gap:1px;min-width:0}
+.sv-now b{font-size:1.2em}
+.sv-now small{color:#1c7a34}
+#os .sprite-vault h3{margin:0 0 5px}
+.sv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px;max-height:190px;overflow:auto}
+.sv-list>div{display:grid;grid-template-columns:30px 1fr;column-gap:6px;align-items:center;padding:2px 4px;background:#f3f6fc;border:1px solid #d5deee}
+.sv-list img{grid-row:1/3;width:30px;height:30px;object-fit:contain}
+.sv-list b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-list small{color:#265687}
+.sv-found .sv-list>div:first-child{animation:sv-in .3s ease-out}
+@keyframes sv-in{from{background:#b9f3c8;transform:translateY(-6px)}}
+.sv-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sv-cols .sv-list{max-height:none}
+#os .sprite-vault .sv-how{color:#444;max-width:75ch}
+#os .sprite-vault .sv-log{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;margin:0;padding:3px 4px;border-bottom:1px solid #e4e4dc}
+.sv-log img{width:26px;height:26px;object-fit:contain}
+.sv-log time{color:#555}
+.sv-tour{position:sticky;bottom:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 11px;background:#ffffe1;color:#000;border-top:1px solid #000;box-shadow:0 -3px 8px #0003}
+.sv-tour[hidden]{display:none}
+.sv-tour small{display:block;color:#555}
+#os .sprite-vault .sv-tour p{margin:2px 0 0;max-width:68ch}
+.sv-tour>div:last-child{display:flex;gap:5px;flex:none}
+.sv-aim{outline:3px solid #ff9a1f!important;outline-offset:2px}
+@container(max-width:560px){
+  .sv-out,.sv-cols{grid-template-columns:1fr}
+  .sv-overlay b{font-size:9px!important}
+  .sv-box--m b{left:auto;right:0;bottom:100%;margin:0}
+  #os .demo .art-say{width:92%}
+  #os .sprite-vault .sprite-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+  #os .sprite-vault .sv-detail{grid-template-columns:84px 1fr}
+  .sv-tour{display:block}
+  .sv-tour>div:last-child{margin-top:7px}
+}
+
+/* ---------- ART Remote ---------- */
+#os .art-remote{display:flex;flex-direction:column;min-height:100%}
+#os .art-remote>header{display:flex;gap:10px;align-items:center}
+#os .art-remote>header a{margin-left:auto}
+#os .demo .art-tools{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;align-items:center}
+#os .demo .art-tools button{border:1px solid #003c74;border-radius:3px;top:0}
+#os .demo .art-tools button.chosen{background:linear-gradient(#fff,#dbe8fb);box-shadow:inset 0 0 0 2px #83b5f1}
+.art-tools label{white-space:nowrap;display:flex;gap:6px;align-items:center}
+.art-tools input{width:110px}
+.art-zoom{margin-left:auto;display:flex;gap:4px}
+.art-stage{position:relative;height:max(300px,calc(100cqh - 200px));overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#fff,#d8e0ea 85%)}
+#os .art-stage .art-view{height:100%;background:none}
+.art-stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.art-stage svg.is-on{opacity:1}
+.art-stage path{fill:none;stroke:#51617a;stroke-width:1}
+.art-stage circle{fill:#51617a}
+.art-stage path.on{stroke:#0b57d0;stroke-width:2}
+.art-stage circle.on{fill:#0b57d0}
+.art-labels{position:absolute;inset:0;pointer-events:none;visibility:hidden}
+.art-labels.is-on{visibility:visible}
+#os .demo .art-labels button{position:absolute;left:0;top:0;pointer-events:auto;display:flex;gap:6px;align-items:center;min-height:0;padding:3px 8px 3px 4px;white-space:nowrap;background:#fff;border:1px solid #8497b0;font-size:11.5px}
+#os .demo .art-labels button.chosen{background:#316ac5;color:#fff;border-color:#1b4590}
+.art-labels i{display:grid;place-items:center;min-width:17px;height:17px;border-radius:9px;background:#33475f;color:#fff;font:700 10px/1 var(--xp-font);font-style:normal}
+#os .demo .art-labels.is-small button{padding:2px;border-radius:12px}
+.art-labels.is-small span{display:none}
+.art-stage.is-flat{height:auto;padding:10px}
+.art-stage.is-flat .art-labels{position:static;visibility:visible;display:flex;flex-wrap:wrap;gap:4px}
+#os .demo .art-stage.is-flat .art-labels button{position:static}
+#os .demo .art-say{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:min(560px,92%);margin:0;padding:8px 12px;background:#ffffe1;border:1px solid #000;color:#000;box-shadow:2px 2px 4px #0004}
+#os .art-remote .art-info{display:grid;grid-template-columns:1fr 1.35fr;gap:18px;background:#fff;white-space:normal}
+#os .art-info h2{margin:0 0 4px;font-size:1.3em}
+.art-info ul{margin:0;padding-left:17px}
+.art-info li{margin:2px 0;list-style:disc}
+@container(max-width:560px){#os .art-remote .art-info{grid-template-columns:1fr}.art-tools input{width:80px}}
+
+/* ---------- the iPhone: 71.9 x 150 mm body, 402 x 874 pt display ---------- */
+#os .phone{
+  --u:min(calc((100cqh - 96px) / 906),calc((100cqw - 34px) / 434),.86px);
+  width:calc(434 * var(--u) + 26px);height:calc(906 * var(--u) + 56px);padding:42px 13px 14px;
+}
+#os .phone__device{
+  width:calc(434 * var(--u));height:calc(906 * var(--u));border-radius:calc(71 * var(--u));
+  /* polished edge, brushed band, then the black glass */
+  background:linear-gradient(90deg,#4b4a48,#c9c6c1 .7%,#8f8c87 1.5%,#a9a6a1 50%,#8f8c87 98.500%,#c9c6c1 99.300%,#4b4a48);
+  box-shadow:0 0 0 .5px #2b2a29,0 calc(10 * var(--u)) calc(26 * var(--u)) #0005;
+}
+#os .phone__device::before{content:"";position:absolute;inset:calc(5 * var(--u));border-radius:calc(66 * var(--u));background:#050506;box-shadow:0 0 0 calc(.8 * var(--u)) #1b1b1c}
+/* action, volume up and down on the left; side button and camera control on the right */
+#os .phone__device::after{content:"";position:absolute;z-index:-1;inset:0 calc(-3.200 * var(--u));
+  --m:linear-gradient(90deg,#55534f,#bdbab5 45%,#6b6965);
+  background:var(--m) 0 calc(152 * var(--u))/calc(7 * var(--u)) calc(32 * var(--u)) no-repeat,
+    var(--m) 0 calc(212 * var(--u))/calc(7 * var(--u)) calc(62 * var(--u)) no-repeat,
+    var(--m) 0 calc(290 * var(--u))/calc(7 * var(--u)) calc(62 * var(--u)) no-repeat,
+    var(--m) 100% calc(236 * var(--u))/calc(7 * var(--u)) calc(100 * var(--u)) no-repeat,
+    var(--m) 100% calc(560 * var(--u))/calc(5 * var(--u)) calc(74 * var(--u)) no-repeat}
+#os .phone__device{isolation:isolate}
+#os .phone__screen{
+  inset:calc(16 * var(--u)) auto auto calc(16 * var(--u));width:calc(402 * var(--u));height:calc(874 * var(--u));border-radius:calc(55 * var(--u));
+  background:#0B120F;
+}
+#os .phone__screen::after{box-shadow:none}
+#os .phone__status{grid-template-columns:1fr calc(125 * var(--u)) 1fr}
+#os .phone__status > *{height:calc(37 * var(--u));margin-top:calc(14 * var(--u))}
+#os .phone__island{box-shadow:none;background:radial-gradient(circle at 86% 50%,#1a2340 0 5%,#0a0a0c 6% 9%,transparent 10%) #000}
+@media(prefers-reduced-motion:reduce){.sv-roi::after,.sv-found .sv-list>div:first-child{animation:none!important}}
