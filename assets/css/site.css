@@ -27,7 +27,7 @@
   --chamfer:polygon(0 0,calc(100% - var(--notch)) 0,100% var(--notch),100% 100%,var(--notch) 100%,0 calc(100% - var(--notch)));
   --chamfer-tr:polygon(0 0,calc(100% - var(--notch)) 0,100% var(--notch),100% 100%,0 100%);
 
-  /* One face everywhere: the member card's.  --mono used to be IBM Plex
+  /* One face everywhere: Archivo.  --mono used to be IBM Plex
      Mono; it now points at Archivo too, so every rule that asked for it
      follows without being touched.  Numbers stay tabular (see body) so
      the clock and coordinates do not jitter as digits change. */
@@ -567,7 +567,7 @@ figure.fig{display:grid;gap:.6rem}
 
 /* ---------- colophon ---------- */
 .colophon{
-  border-top:1px solid var(--line-2);padding-block:clamp(2rem,5vw,3rem) 3.5rem;
+  border-top:1px solid var(--line-2);padding-block:clamp(2rem,5vw,3rem) 1.5rem;
   position:relative;isolation:isolate;background:var(--paper);
 }
 /* the label band: the menu and the footer each carry the same clip
@@ -594,13 +594,6 @@ figure.fig{display:grid;gap:.6rem}
 }
 .colophon li{font-size:.75rem;padding:.22rem 0;color:var(--ink-2)}
 .colophon li a:hover{color:var(--ink)}
-.colophon__note{
-  display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
-  margin-top:clamp(1.5rem,4vw,2.5rem);padding-top:1rem;
-  border-top:1px solid var(--line);
-  font-size:.625rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
-}
-
 /* ---------- reveal ---------- */
 .reveal{opacity:0;transform:translateY(.75rem);transition:opacity .55s var(--ease),transform .55s var(--ease)}
 .reveal.is-in{opacity:1;transform:none}
@@ -1027,12 +1020,9 @@ img,svg,video,canvas{max-width:100%}
 }
 
 /* =============================================================
-   cred — the member card
-   Measured off reference/member-card.webp (the SUN card, 350 x 220).
-   Every length below is that card's, as a percentage or in cqw of the
-   card's width, so it is the reference's geometry at any size -- down to
-   a phone, where the card is roughly the reference's own pixel size and
-   needs no separate layout.
+   cred — Sean's two-sided business card
+   Every length on the card is a percentage or in cqw of its width, so it
+   keeps its proportions at any size.
    ============================================================= */
 .cred{
   padding-block:clamp(2.5rem,7vw,5rem) clamp(3.5rem,10vw,7.5rem);
@@ -1064,143 +1054,95 @@ img,svg,video,canvas{max-width:100%}
 
 .mcard{
   --rx:0;--ry:0;--gx:50%;--gy:30%;--lit:0;
-  --mcard-r:1.14cqw;
-  position:relative;container-type:inline-size;
-  aspect-ratio:350 / 220;
-  background:#FBFBFA;
-  /* the outer corner matches the frame's, not the reference's softer 10px */
-  border-radius:var(--mcard-r);
-  box-shadow:
-    0 0 0 1px rgba(0,0,0,.18),
-    inset 0 0 0 1px rgba(0,0,0,.07),
-    calc(var(--ry) * -1.3px) calc(var(--rx) * 1.3px + 1.375rem) 3.75rem -1rem rgba(0,0,0,.7);
+  position:relative;
+  aspect-ratio:1686 / 1054;
+  border-radius:5.3cqw;
+  box-shadow:calc(var(--ry) * -1.3px) calc(var(--rx) * 1.3px + 1.375rem) 3.75rem -1rem rgba(0,0,0,.7);
   transform:rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg));
-  transform-style:preserve-3d;
-  font-family:var(--disp);color:#0B0B0B;
-  overflow:hidden;
+  font-family:var(--disp);color:#FAFAF8;cursor:pointer;
 }
-
-/* the ruled frame: inset 9 on a 350 x 220 card */
-.mcard__frame{
-  position:absolute;inset:4.091% 2.571%;
-  border:max(1px,.43cqw) solid #1C1C1C;border-radius:var(--mcard-r);
-  overflow:hidden;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  grid-template-rows:64.6% 17.8% 1fr;
-  grid-template-areas:"art info" "bar info" "strip strip";
+/* Two sheets lying on each other.  site.js folds the top one back from its
+   bottom-right corner; a click carries the fold right across the card. */
+.mcard__turn{position:absolute;inset:0;border-radius:5.3cqw;pointer-events:none}
+.mcard__face{
+  position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#111;
 }
-
-.mcard__art{
-  grid-area:art;position:relative;
-  background:#F4F4F2;
-  overflow:hidden;
+.mcard:not([data-side="back"]) .mcard__front,.mcard[data-side="back"] .mcard__back{z-index:2}
+/* the card is near black, so on the dark theme it needs an edge */
+.mcard__face::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
 }
-/* Sean's engraving, cropped from the top to this box's 1.27:1.  Multiply
-   lets its white paper take the panel's own tone instead of sitting on it
-   as a brighter rectangle. */
-.mcard__owl{
-  display:block;width:100%;height:100%;
-  object-fit:cover;object-position:50% 0;
-  mix-blend-mode:multiply;
+.mcard__rays{
+  position:absolute;inset:0;width:100%;height:100%;
+  fill:none;stroke:#2B2B2B;stroke-width:6;
 }
-
-.mcard__bar{
-  grid-area:bar;margin:0;background:#050505;
-  display:flex;align-items:center;justify-content:center;
+.mcard__id{
+  position:absolute;inset:0 37% 0 6.5%;
+  display:flex;flex-direction:column;justify-content:center;
 }
-.mcard__word{display:block;height:52%;width:auto;fill:#F4F4F0}
-/* the name.  Jacquard 24: blackletter built on a pixel grid, so it sits
-   between the engraved owl and the square-module QR. */
 .mcard__name{
-  font-family:"Jacquard 24",Georgia,serif;font-weight:400;
-  font-size:12cqw;line-height:1;letter-spacing:.02em;
-  color:#F4F4F0;transform:translateY(.02em);
+  margin:0;font-family:Lora,Georgia,serif;font-weight:400;
+  font-size:10.6cqw;line-height:.92;letter-spacing:0;text-transform:none;color:inherit;
 }
+.mcard__role{margin:2cqw 0 0;font-size:4.3cqw;font-weight:500;line-height:1.2;color:#C9C9C4}
+.mcard__links{list-style:none;margin:4.6cqw 0 0;padding:0;font-size:2.15cqw;line-height:1;color:#A9A9A4}
+/* the email leads the list; the links under it step down */
+.mcard__links li:first-child{font-size:3.1cqw;font-weight:600;color:#FAFAF8;margin-bottom:.5cqw}
+.mcard__links li{margin:0;padding:0}
+.mcard__links a{
+  display:inline-block;padding:.8cqw 0;color:inherit;
+  text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.25em;
+  transition:text-decoration-color .18s var(--ease);
+}
+.mcard__links a:is(:hover,:focus-visible){text-decoration-color:currentColor}
+/* a phone's card is small: the links take the size up to stay readable */
+@media (max-width:520px){
+  .mcard__links{font-size:2.9cqw;margin-top:3cqw}
+  .mcard__links li:first-child{font-size:3.8cqw}
+}
+.mcard__photo{
+  position:absolute;right:1.15%;top:1.75%;width:33.6%;height:96.5%;
+  object-fit:cover;border-radius:0 4.4cqw 4.4cqw 0;
+}
+.mcard__art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* midway between the owl's ear and Spider-Man's hand */
+.mcard__qr{position:absolute;left:50%;top:50%;width:28%;height:auto;transform:translate(-50%,-50%)}
 
-.mcard__info{
-  grid-area:info;min-width:0;
-  border-left:max(1px,.43cqw) solid #1C1C1C;
-  display:flex;flex-direction:column;
+/* A click anywhere but a link turns the card (site.js).  This button gives
+   the keyboard the same thing, and lies behind the faces so links stay on top. */
+.mcard__flip{
+  position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;
+  background:none;border-radius:5.3cqw;
 }
-.mcard__role{
-  margin:0;height:11.07cqw;flex:none;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 3.4cqw 0 3.2cqw;
-  font-weight:300;font-size:4.15cqw;letter-spacing:-.005em;
-  color:#1A1A1A;
-}
-.mcard__role>span[aria-hidden]{font-weight:300;font-size:1.05em}
-.mcard__rows{margin:0;flex:none}
-.mcard__r{
-  height:3.86cqw;display:flex;align-items:center;gap:.35em;min-width:0;
-  border-top:max(1px,.29cqw) solid #2A2A2A;
-  padding:0 2cqw 0 4cqw;
-  font-weight:600;font-size:2.55cqw;line-height:1;
-}
-.mcard__r:last-child{border-bottom:max(1px,.29cqw) solid #2A2A2A}
-.mcard__r dt{flex:none;letter-spacing:.01em}
-.mcard__r dd{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mcard__r a{color:inherit;text-decoration:none;
-            background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
-            transition:background-size .25s var(--ease)}
-.mcard__r a:hover,.mcard__r a:focus-visible{background-size:100% 1px}
+.mcard__front:not([inert]) .mcard__links a{pointer-events:auto}
+.mcard__flip:focus-visible{outline:2px solid currentColor;outline-offset:3px;color:var(--ink)}
 
-/* the QR takes the room the reference's two extra rows had */
-.mcard__qrbox{flex:1;min-height:0;display:grid;place-items:center;padding:1.6cqw 0 1.8cqw}
-.mcard__qr{display:block;height:100%;max-height:26cqw;width:auto;aspect-ratio:1;color:#111}
-
-.mcard__strip{
-  grid-area:strip;min-width:0;
-  background:linear-gradient(180deg,#C2C2C0,#B4B4B2);
-  border-top:max(1px,.43cqw) solid #1C1C1C;
-  display:flex;align-items:center;justify-content:space-between;gap:3cqw;
-  padding:0 3.6cqw 0 3.4cqw;
+/* The fold.  Both layers are the size of the card and drawn by site.js:
+   the cast is clipped by the card's edge, the flap is free to leave it. */
+.mcard__cast{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.mcard__flap{
+  position:absolute;inset:0;z-index:3;
+  filter:drop-shadow(0 .3cqw 1.1cqw rgba(0,0,0,.5));
 }
-.mcard__social{display:flex;align-items:center;gap:2.2cqw;flex:none}
-.mcard__social a{display:block;color:#1A1A1A;line-height:0;
-                 transition:color .18s var(--ease),transform .18s var(--ease)}
-.mcard__social svg{width:5.6cqw;height:5.6cqw;fill:currentColor}
-/* the site's accent, taken a step darker: the strip is light grey in both
-   themes, and the accent itself only clears it by 3.1:1 -- this is 4:1 */
-.mcard__social a:hover,.mcard__social a:focus-visible{color:#1D33DB;transform:translateY(-.3cqw)}
-.mcard__site{
-  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-weight:700;font-size:3.85cqw;letter-spacing:-.01em;
-  color:#0B0B0B;text-decoration:none;
+.mcard__flap>span{
+  position:absolute;inset:0;border-radius:5.3cqw;overflow:hidden;
+  transform-origin:0 0;color:#1A1A1A;
 }
-.mcard__site:hover,.mcard__site:focus-visible{text-decoration:underline;text-underline-offset:.16em}
+/* the mirrored sheet's box reaches past the card even where it is clipped
+   away; without this it would widen the page */
+main:has(.mcard){overflow-x:clip}
+.mcard:not([data-fold]) :is(.mcard__cast,.mcard__flap){display:none}
+.mcard__flap svg{position:absolute;right:1.7cqw;bottom:1.7cqw;width:2.7cqw;height:2.7cqw}
 
 /* light on the card: a glare that follows the pointer, and a falloff on
-   the side turned away from it.  Both sit over the content and ignore the
-   pointer, so links underneath still work. */
+   the side turned away from it */
 .mcard__glare,.mcard__shade{
   position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   opacity:var(--lit);
 }
-.mcard__glare{
-  background:
-    radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.9),rgba(255,255,255,.22) 28%,rgba(255,255,255,0) 55%),
-    linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 48%,rgba(255,255,255,0) 62%);
-  background-size:100% 100%,240% 100%;
-  background-position:0 0,var(--gx) 0;
-  mix-blend-mode:overlay;
-}
-.mcard__shade{
-  background:radial-gradient(farthest-corner at var(--gx) var(--gy),rgba(0,0,0,0) 32%,rgba(0,0,0,.22));
-  mix-blend-mode:multiply;
-}
-
-/* At phone width the card is about the reference's own pixel size, and
-   the reference's field text is ~9px there -- legible in print, not on a
-   screen held at arm's length.  The fields get a size up; the QR gives up
-   the room. */
-@media (max-width:520px){
-  /* and the email is 21 characters, so the row's own padding gives way
-     rather than the address truncating */
-  .mcard__r{height:4.7cqw;font-size:2.72cqw;letter-spacing:-.012em;padding:0 1.2cqw 0 2.6cqw;gap:.28em}
-  .mcard__role{height:10cqw}
-}
+.mcard__glare{background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.16),rgba(255,255,255,.04) 30%,rgba(255,255,255,0) 58%)}
+.mcard__shade{background:radial-gradient(farthest-corner at var(--gx) var(--gy),rgba(0,0,0,0) 32%,rgba(0,0,0,.3))}
 
 /* on a phone the card is nearly full width, and the halo's side spill
    would run past the screen edge */
@@ -1323,7 +1265,14 @@ html.snap{
   scroll-padding-top:var(--home-header,0px);
   scroll-snap-type:y mandatory;
 }
-.snap #main{padding-bottom:clamp(3rem,8vw,6rem)}   /* the next-page band stands clear of the footer */
+/* The page ends on the footer, and the next-page link fills whatever the
+   footer leaves of the screen (site.js measures it), so no gap shows. */
+.snap #main{padding-bottom:0}
+.snap .nextup-page{
+  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);
+  min-height:calc(var(--snap-h) - var(--foot-h,16rem));
+}
+.snap .nextup{border-bottom:0}
 .snap :is(.projects-intro,#main > .pagehead,#main > :is(.section,.cred),#apps > .section,.project-frame){
   scroll-margin-top:0;
   scroll-snap-align:start;

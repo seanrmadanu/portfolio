@@ -218,7 +218,7 @@
   var SCRAM = '.hero__t,.hero__tag,.pagehead__t,.shead__t,.shead__no,' +
               '.shead__meta,.card__t,.card__no,.index__t,.index__no,' +
               '.folder__name,.folder__n,.plate__label,' +
-              '.mcard__rt,.mcard__v,.mcard__site,' +
+              '.mcard__role,' +
               '.spec__k,.spec__v,.tag,.sd__line';
   var GLYPH = '!@#$%^&*()/\|+';
   var reduce = w.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -441,52 +441,6 @@
     }, 1200);
   }
 
-  /* Hover the name and the scramble runs again, over and over, until the
-     pointer leaves.  Each pass is allowed to finish and hold for a beat
-     before the next one starts -- restarting the instant it settles means
-     the name is never actually readable while you are pointing at it. */
-  var LOOP_HOLD = 220;
-
-  function loopOn(el) {
-    if (reduce || !el) return;
-    var over = false, busy = false, hold = null;
-
-    function go() {
-      if (busy) return;
-      var job = arm(el);
-      if (!job) return;                 // a pass is already running
-      busy = true;
-      job.onDone = function () {
-        busy = false;
-        if (over) hold = setTimeout(function () { hold = null; if (over) go(); }, LOOP_HOLD);
-      };
-      fire(job, true);                  // it is under the pointer, so on screen
-    }
-
-    el.addEventListener('pointerenter', function (e) {
-      // on a touch screen pointerenter fires on tap and pointerleave may
-      // never arrive, which would leave this looping forever
-      if (e.pointerType === 'touch') return;
-      over = true;
-      // if the first-reveal pass is still running, ride it instead of
-      // trying to arm an element that is already armed
-      var live = el.__scram;
-      if (live && !live.onDone) {
-        busy = true;
-        live.onDone = function () {
-          busy = false;
-          if (over) hold = setTimeout(function () { hold = null; if (over) go(); }, LOOP_HOLD);
-        };
-        return;
-      }
-      go();
-    });
-    el.addEventListener('pointerleave', function () {
-      over = false;
-      if (hold) { clearTimeout(hold); hold = null; }
-    });
-  }
-
   w.srmScramble = scramble;
   // The boot curtain covers the page for several seconds.  Arming at load
   // would run every scramble behind it and settle long before anyone sees
@@ -500,7 +454,6 @@
   } else {
     scramble(d);
   }
-  loopOn(d.querySelector('.mcard__v--name'));
 
   /* Hover an SD card and its label text scrambles in again -- every time,
      not just the first.  Re-entering mid-pass restarts the pass from the
@@ -546,7 +499,7 @@
     });
   })();
 
-  /* ---- the member card: tilt toward the pointer ----
+  /* ---- the business card: tilt toward the pointer ----
      Off reference/card-effect.mov: the card leans toward wherever the
      pointer is -- the side under it comes forward -- with a glare riding
      on the surface and a halo behind that slides the other way.  The
@@ -605,6 +558,143 @@
       tgt.rx = 0; tgt.ry = 0; tgt.lit = 0;
       kick();
     });
+  })();
+
+  /* ---- the business card: peel it over ----
+     The sheet's bottom-right corner C is carried to a point P.  Paper folded
+     that way creases along the line halfway between them, square to C-P, so
+     everything here follows from P: the top side is cut along the crease, the
+     flap is the cut piece mirrored across it, and the shading runs square to
+     it.  At rest P sits just in from the corner; hovering lifts it on a
+     spring; a click takes it along an arc off the far side. */
+  (function () {
+    var flip = d.querySelector('.mcard__flip');
+    if (!flip) return;
+    var card = flip.closest('.mcard');
+    var front = card.querySelector('.mcard__front');
+    var back = card.querySelector('.mcard__back');
+    var cast = card.querySelector('.mcard__cast');
+    var flap = card.querySelector('.mcard__flap');
+    var sheet = flap.firstElementChild;
+    var REST = { x: .09, y: .09 }, LIFT = { x: .105, y: .15 };   // of the card's width
+    var TURN = 950;
+    var pos = { x: REST.x, y: REST.y }, vel = { x: 0, y: 0 };
+    var goal = REST, raf = 0, last = 0, turn = null;
+
+    // the part of the card on one side of the crease, as a clip-path
+    function cut(W, H, mx, my, ux, uy, sign) {
+      var box = [[0, 0], [W, 0], [W, H], [0, H]], out = [];
+      function side(p) { return sign * ((p[0] - mx) * ux + (p[1] - my) * uy); }
+      box.forEach(function (a, i) {
+        var b = box[(i + 1) % 4], sa = side(a), sb = side(b);
+        if (sa >= 0) out.push(a);
+        if ((sa >= 0) !== (sb >= 0)) {
+          var t = sa / (sa - sb);
+          out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        }
+      });
+      if (out.length < 3) return 'polygon(0 0,0 0,0 0)';
+      return 'polygon(' + out.map(function (p) {
+        return p[0].toFixed(2) + 'px ' + p[1].toFixed(2) + 'px';
+      }).join(',') + ')';
+    }
+
+    // px, py: how far the corner has been carried in, in card widths
+    function draw(px, py, fade) {
+      var W = card.offsetWidth, H = card.offsetHeight;
+      var dx = Math.max(px, .0005) * W, dy = Math.max(py, .0005) * W;
+      var len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;   // crease -> corner
+      var mx = W - dx / 2, my = H - dy / 2, depth = len / 2;
+      var top = card.dataset.side === 'back' ? back : front;
+      top.style.clipPath = cut(W, H, mx, my, ux, uy, -1);
+      (top === front ? back : front).style.clipPath = '';
+      sheet.style.clipPath = cut(W, H, mx, my, ux, uy, 1);
+      var k = 2 * (mx * ux + my * uy);
+      sheet.style.transform = 'matrix(' + [1 - 2 * ux * ux, -2 * ux * uy, -2 * ux * uy,
+        1 - 2 * uy * uy, k * ux, k * uy].map(function (n) { return n.toFixed(5); }).join(',') + ')';
+      // a CSS gradient is measured from its own start: find the crease on it
+      var deg = Math.atan2(ux, -uy) * 180 / Math.PI;
+      var at = (mx - W / 2) * ux + (my - H / 2) * uy + (Math.abs(W * ux) + Math.abs(H * uy)) / 2;
+      var curl = Math.min(depth, W * .17);
+      function stop(c, n) { return c + ' ' + (at + n).toFixed(1) + 'px'; }
+      sheet.style.background = 'linear-gradient(' + deg.toFixed(2) + 'deg,' + [
+        stop('#8E8E89', 0), stop('#C9C9C4', curl * .2), stop('#FFFFFF', curl * .52),
+        stop('#EDEDE9', curl), stop('#DCDCD7', curl * 1.8)].join(',') + ')';
+      var reach = Math.min(depth * 1.3, W * .16);
+      cast.style.background = 'linear-gradient(' + deg.toFixed(2) + 'deg,' + [
+        stop('rgba(0,0,0,.85)', 0), stop('rgba(0,0,0,.35)', reach * .45),
+        stop('rgba(0,0,0,0)', reach)].join(',') + ')';
+      flap.style.opacity = fade === undefined ? '' : fade.toFixed(3);
+    }
+
+    function swap() {
+      var on = card.dataset.side !== 'back';
+      card.dataset.side = on ? 'back' : 'front';
+      front.inert = on;
+      back.inert = !on;
+      flip.setAttribute('aria-pressed', String(on));
+    }
+
+    function step(t) {
+      var dt = last ? Math.min(32, t - last) / 1000 : 1 / 60;
+      last = t;
+      if (turn) {
+        turn.t = Math.min(1, turn.t + dt * 1000 / TURN);
+        var n = turn.t;
+        var e = n < .5 ? 2 * n * n : 1 - Math.pow(2 - 2 * n, 2) / 2;
+        var a = (1 - e) * (1 - e), b = 2 * e * (1 - e), c = e * e;
+        // the corner leads sideways first, then the rest of the sheet follows
+        draw(a * turn.x + b * 1.15 + c * 2.35, a * turn.y + b * .3 + c * 1.5,
+             1 - Math.max(0, (n - .72) / .28));
+        if (n === 1) {
+          turn = null;
+          swap();
+          pos.x = pos.y = 0; vel.x = vel.y = 0;    // the new top side starts flat
+          draw(0, 0);
+        }
+        raf = requestAnimationFrame(step);
+        return;
+      }
+      var busy = false;
+      ['x', 'y'].forEach(function (k) {
+        vel[k] += ((goal[k] - pos[k]) * 190 - vel[k] * 15) * dt;
+        pos[k] += vel[k] * dt;
+        if (Math.abs(goal[k] - pos[k]) > .0003 || Math.abs(vel[k]) > .002) busy = true;
+      });
+      if (!busy) { pos.x = goal.x; pos.y = goal.y; vel.x = vel.y = 0; }
+      draw(pos.x, pos.y);
+      raf = busy ? requestAnimationFrame(step) : 0;
+      if (!raf) last = 0;
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(step); }
+    function aim(to) { goal = to; if (!reduce) kick(); }
+
+    card.dataset.fold = '';
+    draw(pos.x, pos.y);
+    if (w.ResizeObserver) new ResizeObserver(function () { if (!raf) draw(pos.x, pos.y); }).observe(card);
+
+    card.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') aim(LIFT); });
+    card.addEventListener('pointerleave', function () { aim(REST); });
+    flip.addEventListener('focus', function () { if (flip.matches(':focus-visible')) aim(LIFT); });
+    flip.addEventListener('blur', function () { aim(REST); });
+
+    // on the card, so a click anywhere but a link turns it; the button's own
+    // clicks (keyboard, screen reader) bubble up to here too
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('a') || turn) return;
+      if (reduce) { swap(); draw(pos.x, pos.y); return; }
+      turn = { t: 0, x: pos.x, y: pos.y };
+      kick();
+    });
+  })();
+
+  /* ---- how much of the last screen the footer takes ---- */
+  (function () {
+    var foot = d.querySelector('.colophon');
+    if (!foot || !w.ResizeObserver) return;
+    new ResizeObserver(function () {
+      root.style.setProperty('--foot-h', foot.offsetHeight + 'px');
+    }).observe(foot);
   })();
 
   /* ---- share: copy the portfolio URL ---- */
@@ -728,9 +818,6 @@
   })();
 
   /* ---- year ---- */
-  d.querySelectorAll('[data-year]').forEach(function (el) {
-    el.textContent = new Date().getFullYear();
-  });
   /* ---- label band: the menu and the footer run one clock ----
      Both are the same clip cut in two (see assets/img/footer). The first
      video leads; the rest are pulled back to it whenever they drift. */
