@@ -400,6 +400,7 @@
     var w = wins[id];
     if (w) {
       w.el.removeAttribute('data-min');
+      (w.paused || []).forEach(v => v.play().catch(() => {})); w.paused = null;
       clampWin(w);
       focusWin(id);
       w.el.focus({ preventScroll: true });
@@ -498,7 +499,10 @@
       const slide = ghost.animate([{transform:'none'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scaleX('+(to.width/from.width)+')'}],{duration:190,easing:'ease-out'});
       slide.onfinish = slide.oncancel = () => ghost.remove();
     }
-    if(id!=='air-mouse') w.el.querySelectorAll('video').forEach(v => v.pause());
+    if(id!=='air-mouse' && !w.paused) {      // what was playing carries on when the window comes back
+      w.paused = [...w.el.querySelectorAll('video')].filter(v => !v.paused);
+      w.paused.forEach(v => v.pause());
+    }
     w.el.setAttribute('data-min', '');
     w.el.removeAttribute('data-focus');
     focusWin(topWin()); fire('minimize', id);
@@ -594,6 +598,7 @@
       phoneId = id;
       phoneApp.innerHTML = '<iframe class="phone__proto" src="' + esc(a.proto) + '" title="' + esc(bare(a.name)) + ' demo"></iframe>';
       const fresh = phoneApp.querySelector('.phone__proto');
+      window.tourPhone?.(phone, fresh);
       fresh.onload = () => fresh.contentDocument?.addEventListener('keydown', event => {
         if (event.key === 'Escape' && root.querySelector('.xp-air.armed')) {
           event.stopImmediatePropagation(); root.querySelector('.xp-air').click();

@@ -31,6 +31,7 @@ function racing(root){
   <select aria-label="Playback speed"><option value=".5">½×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select>${btn('voice','Coach voice',false)}</div>
   <div class="rt-note" aria-live="polite"></div></div>`;
   const q=s=>root.querySelector(s),v=q('video'),slider=q('input');
+  v.autoplay=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A static preview server may ignore byte ranges. A local Blob still supports seeking.
   const movie = 'assets/demo/original-wheel.mp4';
   if (['localhost','127.0.0.1'].includes(location.hostname)) {
@@ -116,7 +117,60 @@ function racing(root){
     }
   });
   update();
+  const aim=n=>{
+    root.querySelector('.sv-aim')?.classList.remove('sv-aim');
+    if(n){n.classList.add('sv-aim');n.scrollIntoView({block:'nearest'})}
+  };
+  const steps=[
+    ['Sean’s recorded drive','It’s already rolling. The yellow curve is the road ahead, and the wheel suggests when to turn. How far to steer is up to the driver.','.rt-video'],
+    ['The coach','This is the instruction for right now, with a countdown to the next bend. It changes as the car moves.','.rt-note'],
+    ['Your controls','Pause, jump 3 seconds, drag the slider or slow it to half speed.','.rt-controls'],
+    ['Let it talk','Turn on <b>Coach voice</b> and your browser reads each instruction out loud.','[data-do=voice]']
+  ].map(([title,text,s])=>({title,text,at:()=>q(s)}));
+  // the window isn't on the page yet
+  setTimeout(()=>window.clippyGuide?.('race-engineer',root.closest('.osw'),steps,i=>aim(steps[i]?.at())));
 }
+// Groo Money runs in the iPhone's frame. Clippy changes the app's own tabs and rings
+// the part he describes.
+window.tourPhone=(phone,frame)=>{
+  const wait=setInterval(()=>{
+    if(!frame.isConnected)return clearInterval(wait);
+    const D=frame.contentDocument,tab=i=>D.querySelectorAll('[aria-label="Tabs"] button')[i];
+    if(!D||!tab(4)||!D.querySelector('.gtile'))return;
+    clearInterval(wait);
+    const Q=s=>()=>D.querySelector(s);
+    const steps=[
+      ['Your money at a glance','Home shows how much of the budget is used, what’s left on the grocery list and which bills are paid. It’s all sample data, so poke around.',0,()=>D.querySelector('.gtile')?.parentElement],
+      ['Accounts','Every account sits in one wallet with the total balance. Press <b>Reveal</b> to pull a card out.',0,Q('[aria-label="Reveal card"],[aria-label="Hide card"]')],
+      ['Budgets','Money is split into envelopes such as Groceries and Transport. Spending without one yet gets flagged here.',1,()=>D.querySelector('.stat')?.parentElement.parentElement],
+      ['Groceries','Plan a shop by day, add items and check them off. Each one shows what you paid last time.',2,()=>D.querySelector('[aria-label="Add item"]')?.parentElement],
+      ['Activity','See where the money went. Tap a day on the chart for its total.',3,()=>D.querySelector('[aria-label^="Dec 1,"]')?.parentElement],
+      ['Nova','The other assistant around here. Tap it to watch a sample request, or pull it up to type your own.',3,Q('.nkey')]
+    ].map(([title,text,t,find])=>({title,text,find,
+      go(){tab(t).click();setTimeout(()=>D.querySelectorAll('.scr').forEach(n=>n.scrollTop=0),60)},
+      at(){       // where it is on the page, not in the frame
+        const r=find()?.getBoundingClientRect(),f=frame.getBoundingClientRect(),k=f.width/(frame.clientWidth||1);
+        return r&&new DOMRect(f.left+r.left*k,f.top+r.top*k,r.width*k,r.height*k);
+      }}));
+    let ring,find;
+    function follow(){
+      if(!ring?.isConnected)return;
+      const r=find()?.getBoundingClientRect(),on=r&&r.width>0;
+      ring.style.display=on?'block':'none';
+      if(on)Object.assign(ring.style,{left:Math.max(2,r.left-5)+'px',top:r.top-5+'px',width:Math.min(D.documentElement.clientWidth-4,r.width+4)+'px',height:r.height+4+'px'});
+      requestAnimationFrame(follow);
+    }
+    window.clippyGuide?.('tender',phone,steps,i=>{
+      if(i<0){ring?.remove();ring=null;return}
+      find=steps[i].find;
+      if(ring)return;
+      ring=D.createElement('div');
+      ring.style.cssText='position:fixed;z-index:99;pointer-events:none;border:3px solid #ff9a1f;border-radius:14px;box-shadow:0 0 0 2px #0006;display:none';
+      ring.innerHTML='<style>[class*=nktip]{visibility:hidden!important}</style>';   // Clippy covers this tip
+      D.body.append(ring);follow();
+    });
+  },150);
+};
 function bazaar(root){
   const items=['Graphing Calculator','Calculus Textbook','Backpack','Office Chair','Apple iPad Air','Desk Lamp'].map((name,i)=>({name,price:[45,28,16,35,280,12][i],image:i}));
   let tab=0,selected=0,query='',max=500,reply='',status='';

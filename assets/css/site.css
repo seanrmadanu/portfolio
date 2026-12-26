@@ -540,12 +540,16 @@ figure.fig{display:grid;gap:.6rem}
 
 /* ---------- next up ---------- */
 /* the whole band is the link: a::after stretches it edge to edge */
+/* The panel runs the full width of the window, so its hover fill reaches both
+   edges; the padding keeps the words on the page's own column. */
+.nextup-page{max-width:none;padding-inline:0}
 .nextup{
   position:relative;
   display:flex;align-items:center;justify-content:space-between;gap:1rem;
   padding-block:clamp(2.75rem,7vw,5rem);
+  padding-inline:max(var(--gut),calc((100% - var(--maxw)) / 2 + var(--gut)));
   border-block:1px solid var(--line-2);
-  transition:background-color .25s var(--ease),padding-inline .35s var(--ease);
+  transition:background-color .25s var(--ease);
 }
 .nextup a::after{content:"";position:absolute;inset:0}
 .nextup__k{font-size:.65625rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
@@ -556,10 +560,10 @@ figure.fig{display:grid;gap:.6rem}
 }
 .nextup svg{width:1.75rem;height:1.75rem;flex:none;color:var(--ink-2);pointer-events:none;transition:transform .35s var(--ease)}
 .nextup__k,.nextup__t{transition:color .25s var(--ease)}
-.nextup:has(a:focus-visible){background:var(--ink);padding-inline:clamp(1rem,2.5vw,2rem)}
+.nextup:has(a:focus-visible){background:var(--ink)}
 .nextup:has(a:focus-visible) :is(.nextup__k,.nextup__t,svg){color:var(--paper)}
 @media (hover:hover){
-  .nextup:hover{background:var(--ink);padding-inline:clamp(1rem,2.5vw,2rem)}
+  .nextup:hover{background:var(--ink)}
   .nextup:hover :is(.nextup__k,.nextup__t,svg){color:var(--paper)}
   .nextup:hover svg{transform:translate(.25rem,-.25rem)}
 }

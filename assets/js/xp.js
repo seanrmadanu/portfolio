@@ -344,6 +344,7 @@
         var b = e.target.closest('[data-c]');
         if (!b) return;
         var c = b.getAttribute('data-c');
+        if (app) return c === 'close' ? leave(true) : appStep(app.i + (c === 'back' ? -1 : 1));
         if (c === 'skipbuild') build.skip();
         else if (c === 'next') go(step + 1);
         else if (c === 'done') go(step+1);
@@ -353,7 +354,7 @@
         }
         else done(true);
       });
-      bal.addEventListener('keydown', function (e) { if (e.key === 'Escape') { done(false); } });
+      bal.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (app) leave(false); else done(false); } });
       img.addEventListener('click', function () {
         if(parked){
           const help={'race-engineer':'Play the replay and enable the coach for spoken cues. Use the slider to revisit a turn.','air-mouse':'Start the camera, calibrate your reach, then take control. Press Esc to stop.','art-remote':'Open a 3D file. Drag to rotate, use the wheel to zoom, or hold Shift to pan.',nova:'Try a sample command. Nova simulates actions in this window.'};
@@ -385,7 +386,7 @@
           return '<button type="button" class="' + (b[2] || 'xp-btn') + (i === 0 && !b[2] ? ' is-default' : '') + '" data-c="' + b[0] + '">' + b[1] + '</button>';
         }).join('') + '</div>' : '');
       bal.hidden = false;
-      place(where);
+      if (typeof where === 'function') where(); else place(where);
       var f = bal.querySelector('.is-default');
       if (f) f.focus({ preventScroll: true });
     }
@@ -467,7 +468,7 @@
     // Tour steps remain available in Start → Help and Tutorial.
     var introTimer, parked=false;
     function park(){
-      clear(); startMenu(false); OS.island.guide(null); busy=false; parked=true;node.classList.add('is-parked');
+      dropApp(); clear(); startMenu(false); OS.island.guide(null); busy=false; parked=true;node.classList.add('is-parked');
       bal.hidden=true; node.classList.remove("clip-small"); home();
       if(reduce) { img.src=DIR+'rest.png'; return; }
       play('congratulate',goof);
@@ -650,6 +651,7 @@
       STEPS[i]();
     }
     function done(bye) {
+      dropApp();
       if (build.on) build.instant();
       node?.classList.remove('is-parked');parked=false; OS.island.guide(null);
       clear();
@@ -668,24 +670,125 @@
       home();
       play('goodbye', remove);
     }
+    function still() {
+      clearTimeout(frameTimer);
+      if (node) { node.querySelector('canvas')?.remove(); img.hidden = false; node.classList.remove('is-mirror'); }
+    }
+
+    /* ---- an app's tour. steps: {title, text, at() → the element or rect it describes,
+       go() → get the app ready}. onstep(i) runs on each step, and with -1 at the end. ---- */
+    var app = null;
+    function guide(id, owner, steps, onstep) {
+      setTimeout(function () {                     // let the window finish opening
+        if (!owner.isConnected) return;
+        if (build.on) build.instant();
+        var back = app ? app.parked : parked;      // he was resting in the corner: he goes back there after
+        dropApp(); clear();
+        parked = busy = false;
+        if (!node) { make(); img.src = DIR + 'rest.png'; }
+        node.classList.remove('is-parked', 'clip-small');
+        bal.classList.remove('clip-guide');
+        node.style.transition = bal.style.transition = '';
+        app = { id: id, owner: owner, steps: steps, onstep: onstep, parked: back, i: 0 };
+        app.timer = setInterval(follow, 150);
+        appStep(0);
+      }, reduce ? 0 : 350);
+    }
+    function dropApp() {
+      if (!app) return;
+      var a = app;
+      app = null;
+      clearInterval(a.timer);
+      if (node) { node.hidden = false; still(); }
+      a.onstep(-1);
+    }
+    function leave(bye) {
+      var back = app.parked;
+      dropApp();
+      if (back) park(); else done(bye);
+    }
+    function appStep(i) {
+      if (i >= app.steps.length) return leave(true);
+      app.i = i;
+      var s = app.steps[i], n = app.steps.length;
+      still();
+      if (s.go) s.go();
+      app.onstep(i);
+      say('<small>' + (i + 1) + ' of ' + n + '</small><b>' + s.title + '</b><p>' + s.text + '</p>',
+        (i ? [['back', 'Back', 'xp-btn']] : []).concat([['next', i === n - 1 ? 'Finish' : 'Next', 'xp-btn is-default']]), beside);
+      gesture();
+    }
+    function aimRect() {
+      var o = app.owner.getBoundingClientRect(), n = app.steps[app.i].at(), r = n && (n.nodeType ? n.getBoundingClientRect() : n);
+      if (!r || !r.width) return o;
+      var l = Math.max(r.left, o.left), t = Math.max(r.top, o.top);
+      var w = Math.min(r.right, o.right) - l, h = Math.min(r.bottom, o.bottom) - t;
+      return w > 0 && h > 0 ? new DOMRect(l, t, w, h) : o;
+    }
+    // Stand where he and his balloon cover the least: never what he's describing if
+    // there's a choice, off the app if there's room, and close to what he points at.
+    function beside() {
+      var r = app.at = aimRect(), o = app.owner.getBoundingClientRect(), bw = bal.offsetWidth, bh = bal.offsetHeight, best;
+      var over = function (a, x, y, w, h) {
+        return Math.max(0, Math.min(a.right, x + w) - Math.max(a.left, x)) * Math.max(0, Math.min(a.bottom, y + h) - Math.max(a.top, y)) / 1000;
+      };
+      for (var y = 40; y <= innerHeight - 133; y += 16) for (var x = 8; x <= innerWidth - 132; x += 16) {
+        ['right', 'left', 'above'].forEach(function (side) {
+          var bx = side === 'right' ? x + 130 : side === 'left' ? x - bw - 10 : Math.max(8, Math.min(innerWidth - bw - 8, x + 32 - bw / 2));
+          var by = side === 'above' ? y - bh - 4 : Math.max(8, Math.min(innerHeight - bh - 40, y + 4));
+          if (bx < 8 || bx + bw > innerWidth - 8 || by < 8) return;
+          var gap = Math.hypot(Math.max(r.left - x - 124, 0, x - r.right), Math.max(r.top - y - 93, 0, y - r.bottom));
+          var cost = 10 * (over(r, x, y, 124, 93) + over(r, bx, by, bw, bh)) + over(o, x, y, 124, 93) + over(o, bx, by, bw, bh) + gap * .1;
+          if (!best || cost < best.cost) best = { cost: cost, x: x, y: y, bx: bx, by: by, side: side };
+        });
+      }
+      if (!best) return place('side');
+      moveTo(best.x, best.y);
+      bal.classList.remove('is-below');
+      bal.classList.toggle('is-side', best.side !== 'above');
+      bal.classList.toggle('is-flip', best.side === 'left');
+      bal.style.left = best.bx + 'px';
+      bal.style.top = best.by + 'px';
+      bal.style.setProperty('--tail', (best.side === 'above' ? Math.max(16, Math.min(bw - 30, best.x + 62 - best.bx))
+        : Math.max(10, Math.min(bh - 24, best.y + 30 - best.by))) + 'px');
+    }
+    function gesture() {
+      var dx = app.at.left + app.at.width / 2 - at.x - 62, dy = app.at.top + app.at.height / 2 - at.y - 46;
+      var side = Math.abs(dx) > Math.abs(dy);
+      node.classList.toggle('is-mirror', side && dx > 0);      // there's no pointing-right clip
+      play(side ? 'gestureleft' : dy < 0 ? 'gestureup' : 'gesturedown', function () { node.classList.remove('is-mirror'); idle(); });
+    }
+    // keep up with the app: hide while it's minimized or behind, move when it moves
+    function follow() {
+      if (!app.owner.isConnected) return leave(false);
+      var on = app.owner.checkVisibility() && (!app.owner.dataset.win || OS.front() === app.id);
+      if (node.hidden === on) { node.hidden = bal.hidden = !on; if (on) app.at = null; }
+      if (!on) return;
+      var r = aimRect(), a = app.at;
+      if (!a || Math.max(Math.abs(r.left - a.left), Math.abs(r.top - a.top), Math.abs(r.right - a.right), Math.abs(r.bottom - a.bottom)) > 24) beside();
+    }
+
     // How many times this visitor has asked for the tour, kept between visits.
     var asks = 0;
     try { asks = +localStorage.getItem('srm-xp-asks') || 0; } catch (e) {}
     function tour(asked) {
       if (asked === true) { asks++; try { localStorage.setItem('srm-xp-asks', String(asks)); } catch (e) {} }
-      clearTimeout(frameTimer);
-      if (node) { node.querySelector('canvas')?.remove(); img.hidden=false; }
+      dropApp();
+      still();
       if (build.on) build.instant();
       node?.classList.remove('is-parked');parked=false; OS.island.guide(null);
       busy = true;
       if (!node) { make(); img.src = DIR + 'rest.png'; }
       go(0);
     }
-    addEventListener('resize', function () { if(build.on) place("intro"); else if(parked) home(); else if (node && busy && !bal.hidden) { if (step === 0) place('intro'); else go(step); } });
-    return { boot: () => build.run(tour), instant: build.instant, tour: tour, end: function () { if(!parked) done(false); } };
+    addEventListener('resize', function () { if(app) return; if(build.on) place("intro"); else if(parked) home(); else if (node && busy && !bal.hidden) { if (step === 0) place('intro'); else go(step); } });
+    return { boot: () => build.run(tour), instant: build.instant, tour: tour, guide: guide, get app() { return app?.id; },
+      end: function () { if (app) leave(false); else if(!parked) done(false); } };
   })();
 
-  root.addEventListener('os:open',()=>{if(d.querySelector('.clippy')) clippy.end()});
+  root.addEventListener('os:open',e=>{if(d.querySelector('.clippy')&&clippy.app!==e.detail) clippy.end()});
+  root.addEventListener('os:close',e=>{if(clippy.app===e.detail) clippy.end()});
+  window.clippyGuide=clippy.guide;
   const tasks = el('div','xp-tasks');
   const projects=dock.querySelector('[data-dock-id="projects"]');
   projects.className='xp-projects';
