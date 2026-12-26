@@ -1059,15 +1059,21 @@ img,svg,video,canvas{max-width:100%}
   border-radius:5.3cqw;
   box-shadow:calc(var(--ry) * -1.3px) calc(var(--rx) * 1.3px + 1.375rem) 3.75rem -1rem rgba(0,0,0,.7);
   transform:rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg));
+  transform-style:preserve-3d;
   font-family:var(--disp);color:#FAFAF8;cursor:pointer;
 }
-/* Two sheets lying on each other.  site.js folds the top one back from its
-   bottom-right corner; a click carries the fold right across the card. */
-.mcard__turn{position:absolute;inset:0;border-radius:5.3cqw;pointer-events:none}
+/* the turn is its own layer, so it adds to the tilt instead of fighting it */
+.mcard__turn{
+  position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;
+  transition:transform .42s cubic-bezier(.3,.7,.2,1);
+}
+.mcard[data-side="back"] .mcard__turn{transform:rotateY(180deg)}
 .mcard__face{
   position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#111;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
 }
-.mcard:not([data-side="back"]) .mcard__front,.mcard[data-side="back"] .mcard__back{z-index:2}
+.mcard__turn,.mcard__face{border-radius:5.3cqw}
+.mcard__back{transform:rotateY(180deg)}
 /* the card is near black, so on the dark theme it needs an edge */
 .mcard__face::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -1107,33 +1113,26 @@ img,svg,video,canvas{max-width:100%}
 }
 .mcard__art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* midway between the owl's ear and Spider-Man's hand */
-.mcard__qr{position:absolute;left:50%;top:50%;width:28%;height:auto;transform:translate(-50%,-50%)}
+.mcard__qr{position:absolute;left:50%;top:50%;width:30%;height:auto;transform:translate(-50%,-50%)}
 
 /* A click anywhere but a link turns the card (site.js).  This button gives
    the keyboard the same thing, and lies behind the faces so links stay on top. */
 .mcard__flip{
   position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;
-  background:none;border-radius:5.3cqw;
+  background:none;border-radius:5.3cqw;transform:translateZ(-1px);
 }
 .mcard__front:not([inert]) .mcard__links a{pointer-events:auto}
 .mcard__flip:focus-visible{outline:2px solid currentColor;outline-offset:3px;color:var(--ink)}
 
-/* The fold.  Both layers are the size of the card and drawn by site.js:
-   the cast is clipped by the card's edge, the flap is free to leave it. */
-.mcard__cast{position:absolute;inset:0;z-index:1;border-radius:inherit}
-.mcard__flap{
-  position:absolute;inset:0;z-index:3;
-  filter:drop-shadow(0 .3cqw 1.1cqw rgba(0,0,0,.5));
+/* the caption under the card; out of the flow, so the card stays centred */
+.mcard__note{
+  position:absolute;top:100%;left:0;right:0;margin:1rem 0 0;
+  text-align:center;font-size:.8125rem;line-height:1.2;color:var(--ink-2);
 }
-.mcard__flap>span{
-  position:absolute;inset:0;border-radius:5.3cqw;overflow:hidden;
-  transform-origin:0 0;color:#1A1A1A;
+@media (hover:none){
+  .mcard__note span{font-size:0}
+  .mcard__note span::before{content:"Tap";font-size:.8125rem}
 }
-/* the mirrored sheet's box reaches past the card even where it is clipped
-   away; without this it would widen the page */
-main:has(.mcard){overflow-x:clip}
-.mcard:not([data-fold]) :is(.mcard__cast,.mcard__flap){display:none}
-.mcard__flap svg{position:absolute;right:1.7cqw;bottom:1.7cqw;width:2.7cqw;height:2.7cqw}
 
 /* light on the card: a glare that follows the pointer, and a falloff on
    the side turned away from it */
@@ -1142,6 +1141,8 @@ main:has(.mcard){overflow-x:clip}
   opacity:var(--lit);
 }
 .mcard__glare{background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.16),rgba(255,255,255,.04) 30%,rgba(255,255,255,0) 58%)}
+/* the back is mirrored by the turn, so its light is mirrored back */
+.mcard__back :is(.mcard__glare,.mcard__shade){transform:scaleX(-1)}
 .mcard__shade{background:radial-gradient(farthest-corner at var(--gx) var(--gy),rgba(0,0,0,0) 32%,rgba(0,0,0,.3))}
 
 /* on a phone the card is nearly full width, and the halo's side spill
@@ -1151,6 +1152,7 @@ main:has(.mcard){overflow-x:clip}
 }
 
 @media (prefers-reduced-motion:reduce){
+  .mcard__turn{transition:none}
   .mcard{transform:none}
   .mstage::before{transform:none}
 }
