@@ -26,19 +26,19 @@ export async function mount(root){
   const note=(text,i)=>log.unshift({text,i,at:new Date()});
 
   root.innerHTML=`<header><b>Sprite Vault</b><span class="sv-count"></span><span class="sv-head">${btn('tour','Tour')}${btn('profile','')}</span></header>
-    <nav></nav><section class="sv-page"></section><div class="sv-tour" role="dialog" aria-label="Sprite Vault tour" hidden></div>`;
-  const page=root.querySelector('.sv-page'),tourBox=root.querySelector('.sv-tour');
+    <nav></nav><section class="sv-page"></section>`;
+  const page=root.querySelector('.sv-page');
 
   /* ---------- the scanner: one node, kept while you look at other tabs ---------- */
   const scanner=document.createElement('div');
   scanner.className='sv-scan';
   scanner.innerHTML=`<div class="sv-stage"><video muted playsinline preload="metadata" poster="${DEMO}sprite-scan.webp" src="${DEMO}sprite-scan.mp4" aria-label="My recording of the Sprites collection screen"></video>
       <div class="sv-overlay" aria-hidden="true"><i class="sv-roi"><b>OCR region</b></i><i class="sv-box sv-box--card" hidden><b></b></i><i class="sv-box sv-box--name" hidden><b></b></i><i class="sv-box sv-box--lv" hidden><b></b></i><i class="sv-box sv-box--m" hidden><b></b></i></div></div>
-    <div class="sv-bar">${btn('scan-go','Start import',true)}<span class="sv-speed" role="group" aria-label="Playback speed">${[1,2,4].map(x=>btn('speed'+x,x+'×',x===1)).join('')}</span><progress max="1" value="0" aria-label="Scan progress"></progress><span class="sv-time"></span>${btn('scan-skip','Skip to results')}</div>
+    <div class="sv-bar">${btn('scan-go','Start import',true)}<span class="sv-speed" role="group" aria-label="Playback speed">${[1,2,4].map(x=>btn('speed'+x,x+'×',x===1)).join('')}</span><progress max="1" value="0" aria-label="Scan progress"></progress><span class="sv-time"></span></div>
     <div class="sv-out"><div class="sv-now" aria-live="off"></div><div class="sv-found"><h3></h3><div class="sv-list"></div></div></div>
     <p class="sv-how">The Mac app’s scanner read this recording ahead of time, and its readings replay in step with the video. It crops the panel on the right, reads the name and level with Apple’s Vision OCR, matches the name to the catalog, then finds the selected card on the left.</p>`;
   const $=s=>scanner.querySelector(s),video=$('video'),box=k=>$('.sv-box--'+k);
-  let cursor=0,found=[],seen={},done=false,raf=0,playing=false;
+  let cursor=0,found=[],seen={},done=false,raf=0,playing=false,held=false;
 
   function place(node,b,label){
     node.hidden=!b;if(!b)return;
@@ -92,20 +92,21 @@ export async function mount(root){
   video.onplay=()=>{playing=true;scanner.classList.add('is-on');label();cancelAnimationFrame(raf);loop()};
   video.onpause=()=>{playing=false;scanner.classList.remove('is-on');label()};
   video.onloadedmetadata=()=>{$('.sv-time').textContent=clock(video.currentTime)+' / '+clock(video.duration)};
-  video.onerror=()=>{$('.sv-now').innerHTML='<div><b>The recording didn’t load</b><span>Reopen this window to try again, or skip to the results.</span></div>'};
+  video.onerror=()=>{$('.sv-now').innerHTML='<div><b>The recording didn’t load</b><span>Reopen this window to try again.</span></div>'};
   function finish(){
     if(done)return;
     advance(Infinity);
     // a sprite on screen for a single sampled frame still counts at the end of the clip
     Object.keys(scan.final).map(Number).filter(i=>!found.includes(i)).forEach(commit);
-    done=true;video.pause();results();label();top();
-    $('progress').value=1;$('.sv-time').textContent='Done';$('[data-do=scan-skip]').hidden=true;
+    done=true;playing=false;video.pause();results();label();top();
+    $('progress').value=1;$('.sv-time').textContent='Done';
     note(`Test recording · scan finished · ${found.length} sprites read`);
     $('.sv-now').innerHTML=`<div><small>Scan complete</small><b>${found.length} sprites saved</b><span>The other ${catalog.length-found.length} aren’t selected in this clip.</span></div>`;
     scanner.querySelectorAll('.sv-box').forEach(b=>b.hidden=true);
   }
   video.onended=finish;
-  function start(){who=1;video.play().catch(()=>video.onerror())}
+  // a browser may refuse to autoplay, and leaving the tab interrupts a pending play: neither is a failure
+  function start(){who=1;video.play().catch(e=>{if(e.name==='NotSupportedError')video.onerror()})}
   overlay();results();$('.sv-time').textContent='0:00';
 
   /* ---------- pages ---------- */
@@ -144,11 +145,15 @@ export async function mount(root){
     }
   ];
   function draw(){
-    if(tab!==IMPORT&&!video.paused)video.pause();
+    // the import waits while another tab is open, and picks up on the way back
+    if(tab!==IMPORT&&!video.paused){held=true;video.pause()}
     top();
     root.querySelector('nav').innerHTML=TABS.map((x,i)=>btn('tab'+i,x,i===tab)).join('');
     page.innerHTML=pages[tab]();
-    if(tab===IMPORT)page.append(scanner);
+    if(tab===IMPORT){
+      page.append(scanner);
+      if(held){held=false;video.play().catch(()=>{})}
+    }
     if(tab===LIST){
       cards();
       page.querySelector('select').onchange=e=>{rarity=e.target.value;cards()};
@@ -159,10 +164,10 @@ export async function mount(root){
 
   /* ---------- the tour ---------- */
   const steps=[
-    ['My real collection','This is the data saved by the Mac app: all 117 sprites, with my levels and masteries. Search it, filter it or select a sprite for details.',()=>{tab=LIST;who=0;selected=-1},'.filters'],
+    ['Reading a recording','This is Sean’s test recording, and the import has already started. The dashed area is what gets read. Boxes mark the name, level, mastery badge and selected card.',()=>{tab=IMPORT},'.sv-stage'],
+    ['Saved as it reads','Each sprite joins the list once it’s confirmed. In a hurry? Use <b>2×</b> or <b>4×</b>.',()=>{tab=IMPORT},'.sv-bar'],
+    ['Sean’s real collection','This is the data saved by the Mac app: all 117 sprites, with Sean’s levels and masteries. Search it, filter it or select a sprite for details.',()=>{tab=LIST;who=0;selected=-1},'.filters'],
     ['Each sprite','A sprite’s page shows what it does and its level. Changes you make stay in this window.',()=>{tab=LIST;who=0;selected=1},'.sv-detail'],
-    ['Import a recording','This is my test recording. Press Next to start the import.',()=>{tab=IMPORT},'[data-do=scan-go]'],
-    ['Reading in real time','The dashed area is what gets read. Boxes mark the name, level, mastery badge and selected card. Each sprite joins the list as it’s confirmed.',()=>{tab=IMPORT;if(!done)start()},'.sv-stage'],
     ['Activity','Every sprite the scan saved is logged here, along with your edits.',()=>{tab=ACTIVITY},'.sv-page h2'],
     ['Compare','See which sprites the recording missed and what’s in both lists.',()=>{tab=COMPARE},'.sv-cols']
   ];
@@ -170,29 +175,25 @@ export async function mount(root){
     root.querySelectorAll('.sv-aim').forEach(n=>n.classList.remove('sv-aim'));
     if(tour>=0)root.querySelector(steps[tour][3])?.classList.add('sv-aim');
   }
-  function guide(i){
-    tour=i<steps.length?i:-1;
-    tourBox.hidden=tour<0;
-    if(tour<0){aim();return}
-    steps[tour][2]();draw();
-    tourBox.innerHTML=`<div><small>${tour+1} of ${steps.length}</small><b>${steps[tour][0]}</b><p>${steps[tour][1]}</p></div><div>${tour?btn('tour-back','Back'):''}${btn('tour-next',tour===steps.length-1?'Finish':'Next',true)}${btn('tour-end','Close')}</div>`;
-    root.querySelector('.sv-aim')?.scrollIntoView({block:'nearest'});
+  function guide(){
+    window.clippyGuide?.('sprite-vault',root.closest('.osw'),steps.map(([title,text,go,at])=>({title,text,go,at:()=>root.querySelector(at)})),i=>{
+      tour=i;
+      if(i<0)return aim();
+      draw();
+      root.querySelector('.sv-aim')?.scrollIntoView({block:'nearest'});
+    });
   }
 
   /* ---------- input ---------- */
   root.addEventListener('click',e=>{
     const b=e.target.closest('[data-do]');if(!b)return;
     const k=b.dataset.do;
-    if(k==='tour')return guide(0);
-    if(k==='tour-next')return guide(tour+1);
-    if(k==='tour-back')return guide(tour-1);
-    if(k==='tour-end')return guide(steps.length);
+    if(k==='tour')return guide();
     if(k==='scan-go'){
       if(done){tab=LIST;who=1;filter='Owned';selected=-1;return draw()}
       if(playing)video.pause();else start();
       return top();
     }
-    if(k==='scan-skip'){who=1;return finish()}
     if(k.startsWith('speed')){
       video.playbackRate=+k.slice(5);
       scanner.querySelectorAll('.sv-speed button').forEach(x=>x.classList.toggle('chosen',x===b));
@@ -221,7 +222,6 @@ export async function mount(root){
     e.preventDefault();tab=e.code==='KeyS'?IMPORT:LIST;draw();
   });
   draw();
-  let toured=true;
-  try{toured=localStorage.getItem('srm-vault-tour');localStorage.setItem('srm-vault-tour','1')}catch(e){}
-  if(!toured)guide(0);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)start();
+  setTimeout(guide);   // the window isn't on the page yet
 }

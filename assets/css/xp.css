@@ -282,6 +282,10 @@ body.os-page .osi.is-drag,body.os-page .osw__bar:active{cursor:url(../img/xp/cur
 .clippy__bal.is-below::after{bottom:auto;top:-11px;clip-path:polygon(0 100%,100% 100%,25% 0)}
 .clippy__bal.is-below::before{bottom:auto;top:-13px;clip-path:polygon(0 100%,100% 100%,26% 0)}
 .clippy__txt{padding-right:12px}
+.clippy__txt small,.clippy__txt small+b{display:block}
+.clippy__txt small{color:#555}
+.clippy__txt p{margin:2px 0 0}
+.clippy.is-mirror .clippy__img{transform:scaleX(-1)}
 .clippy__bal.is-side::after{left:-11px;bottom:auto;top:var(--tail,30px);width:12px;height:16px;clip-path:polygon(100% 0,100% 100%,0 25%);filter:drop-shadow(-1px 0 0 #000)}
 .clippy__bal.is-side::before{left:-13px;bottom:auto;top:calc(var(--tail,30px) - 1px);width:13px;height:18px;clip-path:polygon(100% 0,100% 100%,0 26%)}
 .clippy__bal.is-side.is-flip::after{left:auto;right:-11px;clip-path:polygon(0 0,0 100%,100% 25%);filter:drop-shadow(1px 0 0 #000)}
