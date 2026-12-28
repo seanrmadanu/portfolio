@@ -103,6 +103,13 @@ header,#sensitivity{z-index:2}
 #hint #skip{position:absolute;top:5px;right:5px;width:34px;height:34px;display:grid;place-items:center}#hint #skip:hover{background:#ffdb74}#hint #skip svg{width:11px;height:11px}
 @keyframes nudge{50%{transform:translateY(-7px)}}
 @media(max-width:480px){#hint{top:calc(100% + 38px)}#hint #try{padding:13px 34px 12px 13px;font-size:13px}#hint .pixel{--px:9px}}
+#welcome{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(420px,calc(100% - 380px));padding:15px 18px;background:#182b25ed;border:3px solid #262520;box-shadow:inset 0 0 0 2px #ffffff30,0 3px #211f19a6;color:#fffbe7;font-size:15px;line-height:1.45;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .4s}
+#welcome .pixel svg{margin:0 auto 10px;color:#ffdb74;height:clamp(12px,3.6vw,17px)}
+#welcome.gone{opacity:0}
+@media(max-width:680px),(pointer:coarse){#welcome{width:min(400px,92vw);bottom:22%;font-size:14px;padding:12px}}
+@media(max-height:500px){#welcome{bottom:4%;font-size:13px;padding:8px}}
+@media(max-height:500px) and (pointer:coarse){#welcome{bottom:70px}}
+@media(prefers-reduced-motion:reduce){#welcome{transition:none}}
 </style>
 </head>
 <body>
@@ -134,6 +141,7 @@ header,#sensitivity{z-index:2}
 <span><svg width="17" height="23" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="14" height="20" rx="7"/><path d="M8 1v8M1 9h14"/></svg>Drag to look</span>
 <span><kbd>1</kbd><kbd>2</kbd> Open chest</span><span><kbd>3</kbd> Website</span>
 </div>
+<div id="welcome"><strong class="pixel">Welcome to Grove</strong>I created Grove for my application to the AR/VR Software Engineer position on Apple’s Spatial System UI team.</div>
 <div id="strip">
 <div id="notice" role="status"></div>
 <div id="touch"><button class="pad" id="back" aria-label="Walk back">↓</button><span>Drag to look · Tap a chest</span><button class="pad" id="forward" aria-label="Walk forward">↑</button></div>
@@ -381,12 +389,48 @@ function free(x,z,fromY){
 }
 let chosen=-1,steps=0,velocity=0,drive=0,strafe=0,run=false,walkYaw=0
 let px=0,pz=start,footY=0,vx=0,vz=0,stepTravel=0,stepSide=1,leanX=0
-const end=-3.15
+// Search only when a distant chest is selected. Use the same terrain and
+// collision checks as walking, including the narrow bridge across the river.
+const reach=3.5
+const chestX=i=>i?1.03:-1.03
+const distanceToChest=(i,x,z)=>Math.hypot(chestX(i)-x,z)
+let route=[]
+function routeToChest(i){
+ if(distanceToChest(i,px,pz)<=reach)return []
+ const queue=[{x:px,z:pz}],seen=new Set([0])
+ const directions=[[0,.25],[0,-.25],[.25,0],[-.25,0]]
+ for(const point of queue){
+  const {x,z}=point
+  if(distanceToChest(i,x,z)<=reach){
+   const path=[]
+   for(let p=point;p.prev;p=p.prev)path.push(p)
+   return path
+  }
+  const y=land(x,z)
+  for(const [dx,dz] of directions){
+   // 128 quarter-metre cells span the full width of the clearing.
+   const nx=x+dx,nz=z+dz,key=Math.round((nx-px)*4)+128*Math.round((nz-pz)*4)
+   if(seen.has(key)||!free(nx,nz,y)||!free(x+dx/2,z+dz/2,y))continue
+   seen.add(key)
+   queue.push({x:nx,z:nz,prev:point})
+  }
+ }
+ return null
+}
 function walk(dt){
- const gain=(run?4.5:2.55)/max(1,Math.hypot(drive,strafe))
- const s=sin(walkYaw),c=cos(walkYaw),drag=1-Math.exp(-dt*13)
- vx+=((s*drive+c*strafe)*gain-vx)*drag
- vz+=((c*drive-s*strafe)*gain-vz)*drag
+ if(auto>=0&&route.length){
+  const next=route.at(-1),dx=next.x-px,dz=next.z-pz
+  const speed=distanceToChest(auto,px,pz)>5.75?4.5:2.55
+  const scale=min(1/dt,speed/Math.hypot(dx,dz))
+  vx=dx*scale;vz=dz*scale
+  walkYaw=Math.atan2(dx,dz)
+ }
+ const s=sin(walkYaw),c=cos(walkYaw)
+ if(auto<0){
+  const gain=(run?4.5:2.55)/max(1,Math.hypot(drive,strafe)),drag=1-Math.exp(-dt*13)
+  vx+=((s*drive+c*strafe)*gain-vx)*drag
+  vz+=((c*drive-s*strafe)*gain-vz)*drag
+ }
  if(abs(vx)<.0001)vx=0
  if(abs(vz)<.0001)vz=0
  const ox=px,oz=pz
@@ -394,6 +438,11 @@ function walk(dt){
  else vx=0
  if(free(px,pz+vz*dt,land(px,pz)))pz+=vz*dt
  else vz=0
+ if(auto>=0&&route.length){
+  const next=route.at(-1)
+  if(Math.hypot(next.x-px,next.z-pz)<.0001){route.pop();vx=vz=0}
+  else if(px===ox&&pz===oz){auto=-1;say('Move closer to the chest and try again.')}
+ }
  const dist=Math.hypot(px-ox,pz-oz)
  velocity=dist/dt;steps+=dist*4.35;stepTravel+=dist
  if(stepTravel>.73){
@@ -524,8 +573,7 @@ function sky(){
     }else col=rgb(r+near*70,g+near*82,b+near*100)
    }
    if(cover){
-    // Stepped bands keep an overcast sky as blocky as everything under it.
-    const band=1-.24*Math.round(v*9)/9+.022*sin(Math.round(a*22)*2.1+Math.round(k*26)*1.7)
+    const band=1-.24*v
     col=rgb(mix(col&255,wx.fr*band,cover),mix(col>>8&255,wx.fg*band,cover),mix(col>>16&255,wx.fb*band,cover))
    }
    const open=col
@@ -1156,8 +1204,9 @@ function home(z=start){
 function select(i){
  if(opened>=0||chosen>=0)return
  stopMove();reset();vx=vz=0
- // From anywhere on the path, walk there. From elsewhere, step back onto it nearby.
- if(abs(px)>.67||pz> -1.12)home(-5.65)
+ dismissWelcome();endHint()
+ route=routeToChest(i)
+ if(!route){auto=-1;say('Move closer to the chest and try again.');return}
  auto=i;say('')
 }
 function display(i){
@@ -1226,7 +1275,7 @@ canvas.onpointercancel=()=>drag=null
 function mark(){
  let xs=screenW/W,ys=screenH/H
  tags.forEach((t,i)=>{
-  let x=i?1.03:-1.03
+  let x=chestX(i)
   let p=project(x,1.16,0),q=project(x,.65,0)
   let outside=q[2]<.29||q[0]<0||q[0]>=W||q[1]<0||q[1]>=H
   const hidden=outside||depth[floor(q[0])+floor(q[1])*W]>1/max(.01,q[2]-.99)
@@ -1439,12 +1488,15 @@ function endHint(){
  hinting=false;hint.classList.add('gone')
  try{sessionStorage.setItem('grove-hint','seen')}catch{}
 }
+function dismissWelcome(){$('welcome').classList.add('gone')}
+setTimeout(dismissWelcome,6000)
+for(const event of ['pointerdown','keydown'])addEventListener(event,dismissWelcome,{once:true})
 let seenHint=false
 try{seenHint=!!sessionStorage.getItem('grove-hint')}catch{}
 if(navigator.mediaDevices?.getUserMedia&&!seenHint)setTimeout(()=>{
- if(tracking||opened>=0)return
+ if(tracking||opened>=0||auto>=0)return
  hinting=true;aimHint();hint.classList.remove('gone')
-},1400)
+},6500)
 addEventListener('resize',aimHint)
 $('try').onclick=()=>{head.focus({preventScroll:true});head.click()}
 $('skip').onclick=()=>{endHint();head.focus({preventScroll:true})}
@@ -1544,10 +1596,9 @@ function tick(now){
  last=now;carry+=dt
  headInput(now)
  if(auto>=0){
-  walkYaw=0;run=pz< -5.65;strafe=0
-  drive=chosen<0&&pz<end?1:0
-  if(slow&&pz<end)pz=end
-  if(pz>=end-.025&&chosen<0){
+  const angle=Math.atan2(chestX(auto)-px,-pz)
+  aimX=yaw+Math.atan2(sin(angle-yaw),cos(angle-yaw))
+  if(!route.length&&chosen<0){
    drive=vx=vz=0;chosen=auto
    pending=slow?.08:.78;game.classList.add('opening');sound.chest(chosen,true)
   }
@@ -1576,7 +1627,8 @@ function tick(now){
  yaw+=(targetYaw-yaw)*smooth
  const approach=clamp((5.3-Math.hypot(px,pz))/3.8,0,1)
  const natural=-.115-.34*approach*max(0,(-px*sin(yaw)-pz*cos(yaw))/max(1,Math.hypot(px,pz)))
- const targetPitch=clamp(natural+aimY+focusY,-1.25,1.12)
+ const elevation=auto>=0?-Math.atan2(camY-.75,distanceToChest(auto,px,pz)):natural
+ const targetPitch=clamp(elevation+aimY+focusY,-1.25,1.12)
  pitch+=(targetPitch-pitch)*smooth
  if(slow&&chosen>=0)lids[chosen].a=1.78
  if(abs(yaw-targetYaw)<.00001)yaw=targetYaw
