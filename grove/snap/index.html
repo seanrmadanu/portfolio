@@ -1,0 +1,1651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script defer src="/assets/js/portfolio-analytics.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="4cf953c4-ae7c-4302-9737-31d568eaaebf" data-domains="seanmadanu.com,www.seanmadanu.com" data-do-not-track="true" data-exclude-hash="true" data-fetch-credentials="omit" data-before-send="portfolioAnalyticsBeforeSend"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Grove · Snap AR | Sean Raj Madanu</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#28231c;--cream:#fff3cc;--safe:max(env(safe-area-inset-top),18px);color-scheme:light}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#273f29;font:15px/1.35 system-ui,sans-serif;color:#fff}
+button,a{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}button{border:0;padding:0;background:none}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:5px}
+button svg{width:21px;height:21px;display:block}
+#game{position:absolute;inset:0;user-select:none;-webkit-user-select:none;overflow:hidden}
+#scene{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,#09251e5c,transparent 21%,transparent 73%,#16281160),radial-gradient(ellipse,transparent 53%,#121a1022);pointer-events:none}
+header{position:absolute;top:var(--safe);left:clamp(13px,2.6vw,42px);right:clamp(13px,2.6vw,42px);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:12px;text-shadow:1px 2px 2px #132113}
+.brand>svg{width:45px;filter:drop-shadow(0 4px #18251155)}
+.brand b{display:block;color:#fff9d8;filter:drop-shadow(2px 3px 0 #252514)}
+.pixel{line-height:1;display:block}
+.pixel svg{width:auto;height:var(--px,14px);display:block;shape-rendering:crispEdges}
+.controls{display:flex;align-items:center;gap:10px}
+.pad,.plate,.keybar{border:3px solid #262520;background:#25352fe8;color:#fffbe7;box-shadow:inset 0 0 0 2px #ffffff30,0 3px 0 #211f19a6;display:flex;align-items:center;gap:9px}
+.pad{height:44px;min-width:44px;padding:0 11px;justify-content:center;font-size:14px;font-weight:650}
+.pad:hover,.pad[aria-pressed=true]{background:#435e44}
+.pad[aria-pressed=true]{color:#e0ff8d}
+.plate{position:absolute;flex-direction:column;left:0;top:0;transform-origin:0 0;visibility:hidden;background:#28291ef5;border:6px solid #262219;color:var(--accent);box-shadow:inset 0 0 0 4px #fff4c147,0 6px #1618099c;padding:22px 28px;gap:0;white-space:nowrap;--px:28px}
+.plate:after{content:"";position:absolute;top:calc(100% + 20px);height:20px;width:36px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 33%,77% 33%,77% 66%,61% 66%,61% 100%,39% 100%,39% 66%,23% 66%,23% 33%,0 33%);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+.plate:hover,.plate.focus{background:var(--accent);color:#27271d;box-shadow:inset 0 0 0 4px #fff9,0 6px #252010}
+.plate svg{shape-rendering:auto}
+#veil{position:fixed;inset:0;width:100%;height:100%;z-index:9;image-rendering:pixelated}
+#resume{--accent:#ffdb74}#letter{--accent:#a6f9e7}
+#site{--accent:#ffe9b8;text-decoration:none;padding:18px 22px;background:#5a3520f2}#site:before{content:"";position:absolute;inset:-24px}#site:after{content:none}#site:hover{background:var(--accent)}
+#game.opening .plate,#game.opening .keybar{opacity:0;pointer-events:none}
+#game.opening .controls{pointer-events:none}
+#strip{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-direction:column}
+.keybar{position:absolute;left:clamp(13px,2.6vw,42px);bottom:max(26px,env(safe-area-inset-bottom));flex-direction:column;align-items:flex-start;gap:7px;white-space:nowrap;font-size:13px;font-weight:550;padding:11px 13px;background:#1a2925e8;pointer-events:none}
+.keybar,#touch span{transition:opacity .7s}.moved .keybar,.moved #touch span{opacity:.36}
+.keybar>span{display:flex;align-items:center;gap:5px}
+kbd{display:inline-grid;place-items:center;background:#fffae6;border-bottom:3px solid #b9b69d;color:#272b24;min-width:24px;height:25px;font:700 15px monospace;padding:0 4px}
+#touch{display:none;align-items:center;gap:16px}
+#touch button{touch-action:none;height:52px;min-width:58px;font-size:26px}
+#touch span,#notice{background:#192f27dc;padding:9px 13px;font-size:14px;white-space:nowrap}
+#notice:empty{display:none}#notice{text-align:center;white-space:normal;width:max-content;max-width:90vw}
+#paper{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;z-index:3;background-color:#f7ebc9;background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAApQklEQVR4nHXdi24bS4yE4ZZ8j7Ovta+0Lx7fJWvhwXzGD0LHQJDElma62WSxWOTIh//73/+5W2ud11q3+5/XtdZhrfWw1vrI99/WWo9rra/99T+v+Xnv2r93XGt97+/7+ftzrfW01nrff/bz/Z+vy36tn5+t/Vo/r73Z//24//+4/zmtte73tbj/7f6z9/16P99f+5o+8r6H/bqv+2vc93O/xs2+1u/cw319/7L/edqv87Tf523/edd0ybVO+37u9nWu2ObnZ3/2+3nNZV/Xn/3az/vrDvs6f1679mtb/7fDedgX8ZY3XPaLMfjav+9i9/vPDvuf8/76buYti37f/+3vt/1aTzHW8/7z2xyIjd3H0U776293Y39lD8fdIIf9/z/vXTmczzjnxzjk434Pr3XI5/3Pw/7+877uc4xqvS9Zw02c1x7Xft2X/X13+3448Vv29LXvv0F0yve+GPrnYrfx0vP+fRs67Av+SOQxFgPxOofpcC3iTzyM4UT8/X5wP38gAiMd8v1TIvJt/x6UYFhG49kM1ojggD+v9XXI/hlWpEGOnz9rX9ePzX6+/u7rc9A3+/3O+z0dJkdc+f7ncJRj1uvgHSi7c4YNTY77ZvzguC/IRYXtn2zytN9MBNosI26esd/kMP62kPu85iEHbFOu/xb4WeP7D/v3eLb7fOU9P2td++t58deI7B8H+rcfXlMGqLvZ9/cZ5wT10gcY5XxQ7Lx//3W/1m2i1aEecw9/F+0g3GsO7tN7nbiQPe+bkSfc5BzI4hWM5/3n4PZ9ovZx//ll/xkD3+5/g6Gv/eeMIf/c7If7noh4jjc/xmNBi7V6v5z8vd/vPvd7CjxzNJAGST4Cma4hp4lO34cU531NHJ1jci7OctkPRwCc9mu8hkew6SXB8vP9r+NuHESCx4o63vq+/0w48/YVz/zaYUUOgfPylvdwGrmo0HiI4cCM+4io56zjFCc65/VgWk5iQBHgPSUbl0QRSLsLlH0FHusA8vvz/nrRyiE4nlT1sK8PZFrLS5ydI5dE3Q3i9iEHfoS0CG3fAwN+dpND/ZcFvw+ScT+ucbu/3mGADocqKpoTXMP9y5IfB3k65dAYl6M85z6Y43OQg7HsXfTdjzXe73v4s3/vKcZ1QB8xur0IBIfgYE+DF9QROTIIl3P/hOBtzJixPvdNyYMMVhr7EMZ4iMfZ3GUcNggFk3+yafAj8hyONVjgfQx/idPIAS+Bbzn2Y+QaUWINDh1DFUkv8W5r9LNzWLP08RLWDsEgwNN+L07psKSRS/a/QuAwXc5Vp7XvQvgGofKRU3cQb/tNeehHarrvbA7x4GFudBp5q7B5GBtGLry+JOB7J1Z3MQJIPu7X/U4eEVVYJehzaA6nNZu1i4AiB8jlxPjCfd77PcjNx75nJRVuUNbr3tg4W3yEK8jdUMX6oOHDMVH1bzAkN3vMwfl6HrkPBLU+e9yv9zw8V4RglIgDx3lNdNzthycawNV7IPocQ4DyzzDMGgvS3Ozrw66/8r3m47ew9JIm72kp8JRA+JP7fgzH5DzqZLaWS4tqJZn+3MXGb8dAw3O8iQFASr1EZPHSkgnsiWEPY4MlMFUUwGDpdPNWI/i8H+pN8rFNMooaDxFoLQkqXxOV8rjodDB3OVTkCZ0naEAC+z/twSB3KY/k6tak53099uFw2M76W09izlvpJCGWCR73N8LrSk2SNfaGXtsEL6UigJvnfVPu9xzW5T1qHptFsXm8iF/7tZ6Tf2ycA66Rq0sYFN5lo+77sv8cIQH3zbGNijVy9muUHa8lTXK4p3FtsChCQSUUmPtBOLfXg7IWusXix1EGgJLjFc8GE7cxaFUTEbIS9RZW5aR0XYQ87H9edgPc7P8+DELgUOQejJIz3o+SQY4TbTjBY7zffQpr9ib1yJ/sAUHU1MeRItTXDhV5+brCjhs41vkKMRXmYNOi3/cbO9jSYosr1PBEG2t+eEppUunLYYlYUY3QeH3LgufktZUItXb3rNDeg/sY0Q62V/ZhXQ5UDsY4IZLI4+CNIHYkeljbiiAAgjmq/ThYB1VVqJrzJnlWtRDuao0mWIYFCyDI90UgwzgEkcH7vq7opisFfeUjhyo/yMtg5DZQ9xzWJt86aJutHku+c6iX/aBElUOV7w7jEEhjot+h2ddlQJ1AkJsx+EKtFFBVqdArrSF4G2rJURZkgdonNXxbOFSPUnbQazEgWTF+n9qobKpFcI3WyOj1HwJ7l7DPKjEiScTai9e957BFOWKBvHGcp6DRS5Qdh4GM4AQEiM9x+K4NWRT1ygbsU8djBQ3b6rKXn9f+FfrnoQgwKqxuh0FU8WpGb8nRCKM6PGbzvBOkimTstO/TN/Q+Rrod7ZzXK3VaddbZuhGFov1wRUNVAqjlVgiIDo68y3EZWSpZ2Q8egROINAy3ipdDrdrDTtZ+ur2iehNb5ZHKU9otariVpM/rGjVylN6bGkkrZg2vojqIHK/lxdYqR93HGGBUvqRygF8HDardh8Fa2oC9vyMS2MhrCQgcY+W6dbCK2vYpx9qfNSBxdRKNY8qTNTy2EBVVDgZcuvjjzqpEYsOb5iefKWrlh4dAHOHXIhvBFqfuEtUavSVPH8NLXwdJkA6qqCiVMGeFtjKBo/zJfs6D6iuFRJz8bb8ijCOxpyiXZ62FukTFAcfsxL7twiBtnxQTIWqhmBhM5iUIgc2CHyRGjcPTEAve50tO7ZgAZ2rriGO5HkWo7PQz3iziwG7bWGWLCAnPbqcEorz9R9Q4BPtXWmG9bUgXCThbiUsRjPYpKA5JORwQOhLzv1ufmCEBq6LJ93n/cxZQNqjXxdMZGr7/iaEdHqKz4lkvoepKgNu0YDjXaw5FpDmAm0EsOAGmXVlQZNtjJw/kxCoybWi33nWwX4mq5lRdiaJbBQKR6vXyP6drR+a3iV1PEE08vZ1uDBTkdOZE36+9uRb6FBedZJ5JiWAYTPVvHEdutkmGmp2L90A9b7e2okzVf4zwMqBS3mnrh7jfPavlQHfRZLbVvK+OA6G0wRy4tSNmRHMEyBlt9nKAPAEzvI8n2hR8ttlqjX8HewJHX1fmOpAQhptzI15bsiE/88bT/v3L2NxLiI78y3sZSHS26crpRHpFBA7XmZWWKxwJlL4PpanrmczUgXXKYYU8/s06QSiys5VeoEyeQu9vBi33f9oiyLMponR7XzB/Ja+13VQi0nEFBztz6Z8rhOc9EhetFayJlJsrAjXh3lfHHDnK9xWn5JiYZtm0fYqutyFOkwORJoemBpbXoAolZgXlKppsEc6j1RU2a/PtkYkQ4xUmxiZstLcIKtVdbYzKN/ITKt7RxBKESl1y483+PYcHthnRuq0R4iBXaj1rU5OBV4eKXHTmpQ1nP7dWgdCyRNGOZ4iwNqVFZhvp1UWti1a9dSNKZStIixAeTg9loBKN1jWEZv9eWZCDUmeBUqRAbrFom8Q+1UjmeM4hQyKeV5Pzfg7XlwZvJS9GYzijC20wI0rqzo5AgEQkCcWHWjiE/XM475nNXrWzmtbatKe0qjYOMXPg7w9iNCHuoOSbbtxhC/u2mI4jB1TTfAzD8371Jehqf8z9lTLvgZ4SBFN1IP9hTHx39rW5S1pgC+jEkavsKL1AvLKG/UrSqoue0s+EVOo++bN5T66UA6Haxg2Og6EdQs9tzs1LcsqEKgm1A04cbk6guKi/vLe5pfBhhkVHo958Gg1cbaaOLdQAJSMYJlh2fXS++0PYWiKsse+WXVpQyFhzKGei5Ezds+2jSot/E2Qqgc0GIKsTw1ga5UWkWbgEqlU0oRHMdaaDOF54UzOukT+VMO9Xcp6cwin+xPnadiEIOOSWGAzgWqi+XEc0bn8OsRCFvi9HcWqRK3fWoaGT/bM7R37NVIBa8G+u+77/nxq27f32SqsCLYf7JsvKnjp7wvg8lVe211d5q/2uNinria7DEeQ/ZUtnWW+GbGZzaksGnkNULTU4gWsxWNdojx3/t1b5sAfTPMzwHAPrxLJ9tUNTxGstDZU2tgyORF8TM+j6yk1FIc/YWhqjg/F78TFJ1YEpDqC7If+VjIh2ke1nIumcA68h2qdEzP7m+4xemc+elEqd1NYWuoz82rmdjv+3lIFkvs/e7ciXsfbwMHF7B+kie3M+bE+uskllBQPRO+UB/+eJDooDFNYsllrjkHm1CPUeUYJy10glDeehL3pPD1nNV9Yn4k9XCJYc0z2d48jgt8I1OfFPxvzBsHwvlyoDiAYOwySeP9bEcRw6J4OK21ihzsDK5j6ubKKeqw0i34AdCdxNeU/rTI+XYa4Ol8dzknr995WRi0OgEgkCsYzFMQny96PMkaOJ4v1yqPJ621kOprOyTRk4QvPycfwfTN/uB2MPItz6K8GZSpfKjhWSGbi9M2/u+ALoaJJfow3UkmCNhzMLpfKPghZ8eT00aKcElB+GMRCdx/QSMdTWiFVAFPCK/BbsFaXdwz1FpMhfeT9jy8EcW4ooVEoPRvZdC0JwlvYNXXfL18eB7Z0KoyuCWKyTl6G9zRUSs4MTAaXvpfSVl5QEhGqGEJ1VVbz+Peuo+Hw7IBM9Z/A+RGKvkxQhSh5GMcrREgQzbo9U/btSCkGuiiBQTjniLNo45kgitYRtQ7nCGDHVvGXHK+6GZNXHjLtRBTEhvM8n/A7ixHgVAOZzCxUBwBS63+tYVwkUx3Fgr4k60aTeat1pGs7QEeKE3BxGqWD6++FKbWo/fYz6daCFGVKOT3KU4yk1eEjLmQ3a264XNTbawdk1WFxHEFvvMYzDUmaslCYWBK5LDKzHaEX7ZBUOqBKX0bk4XSkLOEq1xLUfQMmL6ENaHJr0ISfdR25T0lQAPw1Dc34/hyb+DSaVHfZqT99XmgjE+I2Fuhnvwa4wOnS/3YGOCTj4u7DJwoqnkkqFG5Gdr1n7zxmvQgD4KUO9xBs5Cbhr79B1ORDC0OjjDAQHE9pVVAjRfzPvybmr03Igs0AOrxIf1LIf9vRowmfurQZEkNhnGyvUIWgx3YLeiB3YtAkwK+94HJpnGSEsHKqXbLDqPo9z8DZns++ZWW034DubIiDL141I+6IKlXmCJ3KaGRxOgdiIQo7NkO/j+sgMiIRU1txorKZaJt0mOgeEFpzyTuL0JpCj/7RC+cHdv/FpCTyw4jSoUgoUjlwfLXdAvP0hHr5Gn6wi8ymHvqK9irCSpebpryua6u3Igf9yP6MgDth6idKcHwrIiw7fVxsBLZHomg4XKiB4rQPB6W+KEYGihBcwSPt8szD3vknbV67VghkR4QyFbddot94fni/CeekK8+NUDsT1oMa/wPG60rDGHluggyw57V9gv+WC3H17pUDncCBap0G66evPmQfyWtHMrhztt7wS5tSDOXTU8TuKA49mqBaoErtrOnxG5zDUFGzxPEYSm/zlKKoKpf92DMOqs0SYPiLIRH6kDKUK53VgRRQwjlXai8jW1pKzkBKEo6qQlHMZ6UZEYeKcEyHS/7OmEqAPiZwHrTEc60JwHGzRF+WblYchdewRlRasDmOys3biyV4iob1BJYoougzoKqwTJhgV7JG7Xq/UfRh0h69ay1bc/rhyD+JDD+xfuhBSj0Mjq1m/poH+ZUmZ9XzXdoy3hvjaUXleNpV2Kgdhuotv4V3ajfC0BdV+Wjv/6wpR4RiGfe5CJgrDzavui7i0jJjQ5LlDsptD4/WiCpq0ses19iTaIUNfB7ohhrJtPo3UZw85YB+U3XKgC4EuBXgbj5qlIJYnICNYJSo9k7UcWB2RcWinWGF1RZ5dkVxJc5ukL3Ikfiig+G+XRZ7DlEl/dViHqnNfNlh9tN37+5HHIIZD6v4FQR1DNLIZB2SHconfITJ5wXBPT50ROw1t0Q78fKXV8T00RsNBGCARgOKBePD4NXJxm7mefziNTV76wEei1np9X/RPBUo0tr0ENh2StRgXUecR8Nt556RFij4r2INB3ASDfRAe3EeNXUJ0KxGDHjDZToRD4CnNjTyobSLvB11EAeSCtLUiSfHS5kcHK1p98gNt8hLEoP5XAWIQ7LM6KYMRzeXWzsG0rfYdBimf9dMW1YI+9alMmjP6m6ODWaTH4U/ZkONCRpG4OegxikPbIveD+VRGw0wZTHsIBDkYi+QYjDFpeLVCEPWV8UMH3kPlwYexaRGD2CBd4E03Q2pYo9whWvj+Syi/utEfBAi6KNoRt/ZaqyLpd76OOlmkrTFqoURy+H346LcbwaAUFxdoUgUNz4EuE9mMR4R9C/2ldaoZ26S1IXmN9/NWhyA3VZu95D0MyhFBpmhULh0GqoiSNRyxdWHVl8OV2o8Tv4+HUSoAsIlDgR5SV5GBw7sOG4FwjrOlCUlR3lK/uACDtIts+IZH+BiNSmOH/XArllP1wZuo6OAQQzByRyusTX13iiH6AAyvNv7RiK0gLHLAsHICk8b2lFSUI7OhbMRufRSMgztUtuNsDyNA2MMnRUobXgsJfUGaJxct+2K80380YZUFhSrNT3mys5QOQK1lAYQDdRSIAXNlrK7T/HYTj+0TSQzQiJbrb8eaCMzKl5U6EamBBJhy606R2lqzbadGDq7Q7kYPpI8MOHzIaE8EdbbbPujHBZ9GyHeoxuLQ6j4/zxB9QldeuR0Kywr281R56l8K+vOomapmeP0akLeGBAdGG1FgSonz9B+TZW/j8+DkKDmeY3cwGfnyGkZXcrCz1DJbYI9jQKytrH4yh2ckNnbrAOUPxEQdR6jleRhlqbJQF8kiiDJTGu+AKtEhLNo0qHxJSQkPWDvl0ORWQoQoQUD6aU9mgKrJfuX6iEtRAXKQvBAshrWfChL9VEWI4f1sDJU4cx/75vzz39a9XbezFp5Fmyq/TVyuGIjmiXbzVNSXgRGBjtRzGvmllN0ib6L4uHebvu+JYvsQIbOBaz1yOJjD8AgW9io6oI7/f4f2g1BRCpHUbYjS8cqnY7A18iQPQhRB0/IIpDqbDULBiOfijKwRYi9XDtOgqfpQPVXFQu5UyGp2OtQaCubPhyUxMETA6yj8K2REDhahakYkAxroZpP/QOvrKMgRvIrYXQP4dD8kByJ1quzmio3+DYHDazg5lk0LJQMibcvjZWg3D9fcbMPRhnl0P10eg8XIyEY+VGfFWx2IPAFGwZvpNAxUvig0dzDqLvBXtaMKR/MpWHM4haY+LifXWo/3qDnJjN4PlRwse3ZkYwXljkMjhnqzDm/64aSrKpMkKTx1AhSkoGsFr0FFmVu1x+Y2qgSvrypv4eQpHseAm4elzpLrMMqbrGvl0HTieS8jOQAkRvQ7VGy2czddA5QyrIRRloRwLEYu25T7/V9e/PiPQt+e2IdjtpzY6kAfTM4LlQdqjwq1Dvf2P34mN4EsTM/ksYGmLq4aq0MoMtis4rvPZRyTy1qOWIMoKawW4tx35XqMLbo4pm4BxPiOQ3b8v2WQ/C067wbjbwA1ym6u5Gm1tRp3I0SVdfo4b5WBhrYEShd8T9RidyJJ2VDH0LmvmMvAEj7YdpiM6D089RJonHlrBT6Rh+YOudD9+35Mu2oSaHZdBiykqRPbXWhpQTTgGO072p9fgdBGMFaO/a6c1daNcKOq6TWEpEopKavqJoi53lejvIwuBEdAqUFyR9+bxNV9iIQoPO3fV7K0UF6JDod8GJqnwzLCiBlz5IeRe7FkeW2mEo7q3iD2NQ6KuVZX9X7OgqlX64VMnGfbE8jgITzHPIno8+Roo7KUvgTGtTxOBd60n0hDZCSbBacKaEb0N5Jls8fxmtLy5tLCMsIlkmp4ZK1CdInKGnKZNXR6Ta70ICcuQCLrs5VrfKpvCZqypGMXSFulyK0O7CE48WJwk24fZJHwzxmv6GRzYbEH5XqikbLTNYCIQ9pd5Ca54CPjH17roJAS9WC73CCOfsopKCGuxXnbS4QeIK965WlEuei0r8J354PWbhMTbtKVaPwbhqztx9m3J3R5Cfxv8m5dczdUhD4l8zE24/9V4UUcSHNvm8R85cSORHCkdiPu9tdimZyMYM7w6rw+FXUatZn6kQH7+s9RIiBqyFuby+C0TW0pgeNBJntrICh92j3BPjmWANgcg9EZU5TwLpAomjA3nXU1n01UQnJDD/QjOJcrPTy56muUMGg/Bked8P/XPD/+lt+MUsXENURaxWnRMQVpz1r0Tzvx4NCepZRT1u/DzEE2x0ESkTwpx+usDYs/DDtVNdpyIG+SgOfFSmLalmknoQWnDjeHALccAlNjlMpWFZnbeRbB1tGhqc+slaNQSUyBQRlpoDOZ1lmBWb5ul302mBEoNScnrCj+ECfrRDvxvA/d2KuyDvlZGTeEkr8IY0PCH0TBfB4DVtVDSAIjyz19QlYUMpzXYpplil8jwkSNSbL2DNWTb4Hi36SegV0FuetwRgcLopAQGu7KsxFr1G+dDNDFb9vrOK7TkUu9U+UMhBAAZnMOmY5r+hGFK033u3Z8O8P5+4IUq6XiiAePQzCMtyMrDowRqyMiBWi1QwLN8kVbPZyKHPcSiGv+8B6e3dKgB8uQcp2DFIHdNwT6DGvkgO5ZJt2PeuYw1qkGFAyQQHlknWrmlmTt1m8QKhxFTSt/cCkSCdfeh3xI+MV4+aw1loPnkXLEnAaggxYaHZQ66D0M82sMWXU+lAeDOk4lakQZgiAyGXSlXpTv1G7E8PIHzJqDQi6QCwbb8pJDIc5Kvq2Qj7T9slH6plwmChnSYkBou9ezl/c9VPga2XU/Ri6rusCIIgSFdj8OgqKvkdQhxgp7K4UH5fRIMAuBGLHdFKMPjO+hl5VcRAIjK4r+hytzttUxOaR69DQCCdnrBxiVmJ0mM3JRUILKV1jWSC30Ml4NCiKVGmBSrrwfmqWDYQTroCnO+qrr+vgP/RRMWrv3M4SDFE0IQ52qbR3FeEfgrRXiELaVQmXj7ieCVtbbT6mQb0W9MuNy5Wnh7fdGiLRiOAM6NEnWa/u7JUTMrAltzqx/pSP5kvc56IrNIEOkm8cpfD8O4lU1qEoLBwK5nA3TrDCAA5AY5SL1n3V1eLhqifqyfVZOLF1weGIBB4YKHFXerHwJcrd60pvR9j62pYiXOM+DgvfxJxjd3psowHRLRozUd7SvNaCIQkpEmn/TTVdouVSAYEAAMNcPG/D7H+xxhZC9XBnI7dOxIvnrylgJdGj/D5Q3V2KqUEbObXoR2TOtfSUHbiy0NQ4Y4EVzhrOf7+ln6iwG6MzlS8bhEZ3mOB0DjJBj9J6FtnYx7sbjABWuQdr3lb4dGk+cmE7jPfRchKN9SB0M7Lr5qXKj2pKTWJOf24/rlAc46CIQJ/4V93UK+mw7D6jaULiSa+iebXtUoafIFCabL1DmbgKE9tEtxIlBwMlx6KAi3XVR+yr+okC7CEKIIBGy4hCt825HTtOpIDxXLnRIHRRTzDu8zrhg6GWdlefUvxx+u7fC3KiaRSvkKTTVFxXKvFCbyAFK8IwqWlF5i8PYDrmvX5ghhzK09TTRn8fAa4eaVq4PeqyBgO2QtKKgCIfRwqmi1JYSkuJ77CW1KMxvh9GrySIn32MUhT3WmINlt9+SSQQWb3kaqJQ/mss6JdVHz1rbiMJz5lx4ro2h5Y0SBOCQEYbWjBDgPYm+spg1OOz5eS7WD4ohDkiEOlPeUh/3oRYw5/VaQnJZa1fcoS0xpIqjcZSP4SBTHEGGNgh1EdgqksrgNrzNyWNSPGpFrWgtpPAtVPVBGazWzyABsbze3t+7YM23odYdC6lALX/VWK1/dQTaQUGosMP2OdmnnyYFatWq1S5FpZTjmhQneVUQfV+JWhCr9sRRjnNI1sKJz5WX/NszDyASfGF7Iplx5UmH4mBBCWgk4/k/pip/6nogAvfDMfwcEVhjTxyQUcCpFAAhsNr25TBLxqdXIlzyIkbvYOy3ObgNcd0azuPAOZoD5UDKvN9ZUpsyLOONKHo/MVbnWEK1GYZUA6qndCTaMWBslNyX9+qxlTih14hGB3bPY5YF5JTF2jD26+vuymEVDTghMtW6kIOUGLXX6T1gbxLEihRmYJR0La1Aa6sBuXGDbIQC7vJIBSjmBFJL0eWxFrG8ygcG9Lk6sNluNaJgY2XA1f/8YSiRd0iE0G+pFy142wFnSDnO68E+1tw1mDllUKWW/3vdfL6wKlS77/3/7fhcOpB7Hk2DRr6S4wmFFcJyiTwEl0ERL3FB7A5EdpSixb8acg1Pq5KxBhsEq2BzpfMut96OyTIzJ1CBQarpVrtFjKQDOVGktnxqimi+a9fCpHUFi/6KO1GnVWVNnMThIT3tn3aIjJa7PaFrxJzHwW6sCpnhYW3PqH28vrQanaaadLKqkhYYbIkgwjpKDobLEr9HfYjIgN3WURy0ish5EB+dEqxZ3u4TsmzR4WLrqGIDtfq5a70GRo7YsD2I/MrwswBTc/6WGaLBxSufWShIpJK3O3GX2X03E7m3g/q2xVKIcugitUSD04Byio0y4js5GaRWM+W9jDLZNWe0TnIiBgpqMW9fp0QWrZQwT7yQLprHe3/7rlbaKYfbYZPJ5jdUKgsFU7wD7FU8RmVbtCslqmKAvpKEjkm4V4ekvLYeCS6xRo6gd3YOhN+NKTZRdRrUX5qowqHU+Bj5B7z2Y8Ruh5GtrSjCMdnOPV1P0HBog8PYqwMvpJf1/0Z+icAaU2HHEU1t6hZ+Gpk8TGSDt6rtU39UF/Jwfb3JiikmGPLreNqpv8q0qkuJGJmN0zpkwjaH9UF/VKQ1Jtrkdo7DPpguoiSiOOpxOBYn1fnB6qGX1wkSbF9O/iPhN7l2AkyZgbhI+pWDiM08aj7n11YPLxY9ING/QRvo0sZq/7By3veYQbGOrh1qdFzha6zT+xyMddtDn9gttQdvyhjIhUxZW3lEa0l5DqMlk7W2FASYp2tt3fmG5Bxpr/fJEfJPVRD5xRd4AR/yQ58W0qlnZBFWSa36n+thv7r5//LElA3LHYVfMyltUXFUufkpFB26rBjZ4fZLZNxd6Uy0tVbRvTUhG0IHSMZJOK+gOY7vP1ZdB08dbvI8W2EV7P5LfuA1ZVBVJZQbdFA5o4M6YLODSX5m0ZxJOfA0Rhrkjqoq/YR7Bwnm5LnvTILVDlCAsV8y5tFJM01hXXdsGAuGEOeR60WvTsMKr8DWW2ohSPa2KTEVY128iggarS3iwPuRHaQ2JYWCG90VIe0F8npQRVut2uLZdrUbVqex/J37cJyZf31fPTvbRl7ftXC0m6H3+iUiLV/K2islkr+UQlVXTuNeUK8jHsoHORvclzVvj1hLsitwpv5ZScQ2g7GBlhURG94zrojA1lpsY3yIRqOGt4FqhfvKhxC8jFzVSW+HXTkPM2wdecno4nl4/vt4vmIlujlCdV/7ZB/cAix29KTdkD5mvSJZsheEYTOOtDnvcUSejaKvFZYtWk4RfQ7g5sqIvC/QuLJZhinxUb/xsJlPSsXvxoSaCPNzUDvXLNrbErNm9zpn2Mr/ER8jDSJWGrAPiCZ1+DcnE1Vl4BACirH5adgVpCo9fh9uoQDYpNbNn0F/TSbLV4iKhXjtL0YH5jo2gSSBDElZHTUlLuzM/UDROdcUWS3GGaa0XKHvPkgSeOyjZs3FclGNLhKKIPYP7jgTRQn56oR7e6K/8y65Vkf2pYttX7yPdlkMb21lAagseBBRDCenmH0p7T1c0VLl2hb86Diogf2HMYh0ioERGvn3czybL4eBtBIIh1/RGGzZk8js00nGKSDNZMwcy97bSNaRsC+1L/RhW2turW092z15Fqx143YkeCSjtmPRQrj014eeWmwFgLaTyjo9xcq4LXGMVRh5KFx+BOI4mxzaEkKdy9APYbG6/MgPgtZuir8/r8hrpD1pACcQtRy9PKLoAF7xgzbGHR4lSrRv7FhiNAfpMFv/lViASxDEcM2DOtIdV297ag29EByDPFHpoBGIRrt1XGJIeayFrkOvwXi9nqVoZpTfgaHYocpRmbsJAqUGGzat9H4QA4vvgzOcriyTQxDqQf2v5AayHJRn7ZAT1L6JvdiM2dEWXa8fsuPwOhTl4Prwhg1WtQDVnQuhrBxH7w3jBOFEic/hpA6EIbHKCs6uacrNwYnc9gF/R/xSd/p1cvLtSt4sRyDbyc323voXMnAcTrM1EZpzvMHzAERVtBrc8VwGoOAUXhSqFjY/1+X2SifEtTiO+3e0T06xsUM8Fgq0zyfHtRfXksi10faWAa1VkbyyUtAm6kWJeo4T6FyAP4jUoawVCY59K/i7t8byb+tKAgct9b62Wo7jdyHQIM1DrlFurCtqhkUoHcBcm7UMqL4kAleFQa0PMSKI8h71o8MqyRIFHd3otaQVDlHnArNqN/ur7uqPtUONitvzMTLEBXHSo3U/Yypg2rlsEGrzHSkAof1QN+ysLAykNBGDNobjFBaNkFyuPCMhh4A50AEpRBGjvw8YLd2mHjlU6cEB9WM8PJrtiyNVkJDvL8Nxy64vA459EGwby9U+RdQK6s3phnY9mjs3tGIcOM3zeEnpLZgVHZqXDhT5ceN+xBViAkIrd/0bdR4DOCSkqRNyJTf3KfIV01VWJHzCN3itoRiRFOgLUnCMQiZS1tYXJMEVaMbyqdcrWeipXtvPmSFBYsKCBopt/3ZTVFrYgzaw19GGNja/r8AQo87xAofUFomFeB1m6t6MSzSWi9pu+cgeOAg2y7n8rHLefaYIRBiig+0WQhXZYHDO7Ng/tGqefM9zfVJWa1/3V0awRycVRGGZ7zbUZGNvo28neQvvfpyjzkK9tQsBoRbMAert6kowqVB2P/VYcyzjgKhj4KkNZqSh4/vtQYLI93zPvEnX5364QuG17BOj9r42f6GDa8mJDgEh+ci6pYsetNTGQbcItUmRuNKs5T03Vz54lYd20gzlLvnRI1v5Xmc8RRLlxEg6p2oHvmULJ7ofdVyfSV/JKRQk77OOSnGPebrIZ4disBwDIoF4iNJInJHky2BS68ayZA7OQaQGtmuzALHZcqA6CZviyfVwFBkUCWuRUYYGghnqc/zaVSTCaJyoA00VcEG0zciZ8sHL6IR45rAzraIApCIA/U1hlJg2X41X2GPt41ryWNtL87F0MO7nTSEO/ilSoIOUuhx+NVcOtc3EzMarfNhORD1BnhCl/bA7XqXherii7c1r9lFljqI7TaPsxyJXO33IfdVJCE/VE47gMEVo60552+BT94z99udVacBp4bxRWHGaaCJavUbuJYI0/7f04owbMoiUX0wdH8MIjqoQzP5Y82LzFGiphmqRML60u90GosC6EkF1ipsYrvKfQ67WKjdVYDiPnCXy5Sxs9nGMhLhvG8fEDAcld7bF1MfuZienUM0eRb4GgY7ONlJRRd5Ju5hapQadgzUOn7gt0fJo5KYNVXqpD7KxcIZYabdglB1UQnC+RlTyUAd0cwW6UH5kTbHd8oNBm5tKUipMiyqIINfphECrkpdCvwg1P9Teo6a0yF5jcuH3lyBXRemTp2iuepCnF/IwJJsDk7yRFIe+c5g+i8Fook+9pRcol4JnOesyil3XAj1IjC4Hx7EW0Oa9IlxUg7kqORQYKeL+ysyq2pBg4Fl5KMfWotQhux8kKZp1pETHY5PSSuMtVKiLHMVkVZCbsSka3t1/MDG51uL9jGciIiClRfh5RExHO96GcvIxSJKDcr06m4juiGHrLgfQQh/dF80OT1p42+8JUj3C7qvIgOD4YAbfR9ogg/s7RHNI26/esWhFowKakVp8gwweWqZGEuNN6hsRUoGcoSkPWjMMy7id1eEs3ntJ/jKNPSfOWh7ZB4cFs+Q444lVQhAir5dydO4LvxXmlRvQROS0bGrKAekKfnbyXmmArZGYrQ604KmmgIGJ877AkDYOiFIgi1zG9PH9vKjT0jVOuw83A7blS5v6Gp2IjmKAdvmavGU98k8nCtyTFMhRRG51VPeVBkpeREnlwRW0aMensPmY/NhGQ8UEqWmzMZbkIw5thEDdeqzGal3WXAMiDQAzns1hg+crMpdr9nB9TIlom8X9MbDTJ4c5VdUU++i+RKhDJXdxWmnFQcl5fXzO637uaYKh0a4kAb3SAnvZdwfKRDWH6O+TcpAb/P8/Ol1xhvV+f5kAAAAASUVORK5CYII='),radial-gradient(ellipse at center,#fff9e6 15%,#f9edcf 67%,#e9cd92);color:#32291c;box-shadow:inset 0 0 0 6px #715234,inset 0 0 0 11px #bb9156,inset 0 0 0 14px #e8c386;scrollbar-color:#987046 #efdbac}
+#paper:before{content:'';pointer-events:none;position:fixed;inset:0;box-shadow:inset 0 0 0 5px #755031,inset 0 0 0 9px #c79e5b,inset 0 0 65px 7px #8d501629}
+[hidden]{display:none!important}
+#paper article{max-width:790px;margin:auto;padding:clamp(45px,8vh,110px) 42px 96px;line-height:1.66;font-size:17px;overflow-wrap:anywhere}
+#paper article#note{font:clamp(18px,2vw,21px)/1.69 Georgia,serif}
+#paper h1{font:600 clamp(36px,5vw,54px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:.45em 0 .24em}
+#paper h2{font:600 26px Georgia,serif;border-bottom:1px solid #9f805d;margin:1.4em 0 .5em;padding-bottom:8px}
+#paper h3{font-size:19px;margin:1.5em 0 .3em}
+#paper .info{font:600 15px/1.55 system-ui;color:#715131}
+#paper .kicker{color:#845730;--px:14px}
+#paper .rule{height:1px;background:#ae9065;margin:24px 0}
+#paper a{color:#70421c;text-underline-offset:3px}
+#paper a:focus-visible,#paper button:focus-visible{outline-color:#633616}
+#paper ul{margin:.3em 0;padding-left:1.2em}
+#paper li{margin:.38em 0}
+#paper #cv p{margin:.55em 0}
+#close{position:fixed;top:max(var(--safe),26px);right:clamp(24px,4vw,68px);background:#834427;color:#fff4cc;z-index:4;border-color:#4e321c}
+#close:hover{background:#653218}
+#paper footer{margin-top:32px;padding-top:22px;border-top:1px solid #b49060;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#paper footer a,#paper footer button{background:#58432d;padding:11px 16px;color:white;text-decoration:none;font:600 15px system-ui}
+#paper footer button{background:#d9bc87;color:#33230d}
+@media(max-width:930px){#paper article{padding-top:80px}}
+@media(max-width:680px),(pointer:coarse){.keybar{display:none}#touch{display:flex}}
+@media(max-width:680px){.brand{gap:7px}.brand>svg{width:30px}.brand b{--px:10px}.controls{gap:6px}.pad{height:38px;min-width:38px;padding:0 7px}.controls span{display:none}#paper article{padding:83px 27px 70px}#paper .kicker{--px:11px}}
+@media(max-width:390px){.brand>svg{display:none}.brand b{--px:9px}}
+@media(max-height:490px){#strip{bottom:12px}.keybar{bottom:12px;gap:4px;padding:8px 10px}header{top:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#audio[aria-pressed=true] .off,#audio[aria-pressed=false] .on{display:none}
+#audio[aria-pressed=true]{background:#25352fe8;color:#fffbe7}
+#sensitivity{position:absolute;top:calc(var(--safe) + 55px);right:clamp(13px,2.6vw,42px);background:#182b25ec;border:2px solid #25241a;box-shadow:inset 0 0 0 2px #ffffff24;display:flex;align-items:center;gap:10px;padding:9px 13px;font-weight:600;font-size:14px}
+#gain{accent-color:#c6e873;width:112px;cursor:pointer;touch-action:pan-y}#level{min-width:3em;color:#ddf7a0;font-variant-numeric:tabular-nums}
+header,#sensitivity{z-index:2}
+#game.opening .plate{visibility:hidden!important}
+@media(max-width:810px){.controls span{display:none}.controls{gap:5px}.controls button{min-width:38px;padding:0 7px}}
+@media(max-width:480px){.brand>svg{display:none}.brand b{--px:9px}.controls{gap:4px}.controls button{min-width:34px;padding:0 4px;height:36px}header{gap:4px;left:9px;right:9px}#sensitivity{top:calc(var(--safe) + 42px);right:9px;font-size:13px;padding:7px 10px}#gain{width:94px}}
+@media(max-width:335px){#expand{display:none}}
+@media(max-height:490px){#sensitivity{top:58px}}
+#weather{position:absolute;z-index:2;top:calc(var(--safe) + 60px);left:clamp(13px,2.6vw,42px);display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#sky{display:flex;align-items:center;gap:8px;padding:7px 11px;background:#182b25ec;border:2px solid #25241a;box-shadow:inset 0 0 0 2px #ffffff24;font-weight:600;font-size:14px;color:#fffbe7;text-align:left}
+#sky:hover,#sky[aria-expanded=true]{background:#435e44}#sky svg{width:20px;height:20px;flex:none}#sky #chevron{width:12px;height:8px;margin-left:2px}#sky[aria-expanded=true] #chevron{transform:scaleY(-1)}
+#picker{width:min(292px,calc(100vw - 18px));max-height:calc(100vh - 130px);overflow:auto;background:#182b25f5;border:2px solid #25241a;box-shadow:inset 0 0 0 2px #ffffff24,0 4px 0 #211f1966;padding:12px 13px 14px}
+#picker b{display:block;font-size:12px;font-weight:650;color:#d6e2c4;margin:0 0 7px}#picker .chips+b{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:32px;padding:5px 10px;background:#2b4138;border:2px solid #14231e;font-size:13px;font-weight:600;color:#fffbe7}
+.chips button:hover{background:#435e44}.chips button[aria-pressed=true]{background:#c6e873;color:#1c2a18;border-color:#eaffb0}
+#credit{font-size:11px;color:#fffbe7;text-shadow:0 1px 2px #000,0 0 3px #000}
+@media(max-width:680px){#weather{top:calc(var(--safe) + 46px)}#sky{font-size:13px;padding:6px 9px}#sensitivity:not([hidden])~#weather{top:calc(var(--safe) + 92px)}}
+@media(max-width:480px){#weather{left:9px}}
+@media(max-height:490px){#weather{top:58px}}
+/* A one-time note under the head tracking button. --tip lines its arrow up with the button. */
+#hint{position:absolute;top:calc(100% + 40px);right:0;width:min(286px,calc(100vw - 150px));background:#fff3cc;color:#28231c;border:3px solid #262520;box-shadow:inset 0 0 0 3px #ffdb74,0 4px 0 #211f19a6;transition:opacity .4s,visibility .4s}
+#hint:before{content:"";position:absolute;bottom:calc(100% + 1px);left:calc(var(--tip,50%) - 16px);width:32px;height:28px;background:#ffdb74;clip-path:polygon(37.5% 0,62.5% 0,62.5% 14%,75% 14%,75% 28%,87.5% 28%,87.5% 43%,100% 43%,100% 57%,62.5% 57%,62.5% 100%,37.5% 100%,37.5% 57%,0 57%,0 43%,12.5% 43%,12.5% 28%,25% 28%,25% 14%,37.5% 14%);animation:nudge 1.1s ease-in-out infinite}
+#hint.gone{opacity:0;visibility:hidden}#game.opening #hint{opacity:0;visibility:hidden}
+#hint button:focus-visible{outline-color:#28231c;outline-offset:-6px}
+#hint #try{display:block;width:100%;text-align:left;padding:15px 40px 14px 16px;font-size:14px;line-height:1.42}#hint #try:hover .pixel{color:#3f7022}
+#hint .pixel{--px:11px;color:#28231c;margin-bottom:8px}
+#hint #skip{position:absolute;top:5px;right:5px;width:34px;height:34px;display:grid;place-items:center}#hint #skip:hover{background:#ffdb74}#hint #skip svg{width:11px;height:11px}
+@keyframes nudge{50%{transform:translateY(-7px)}}
+@media(max-width:480px){#hint{top:calc(100% + 38px)}#hint #try{padding:13px 34px 12px 13px;font-size:13px}#hint .pixel{--px:9px}}
+#welcome{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(420px,calc(100% - 380px));padding:15px 18px;background:#182b25ed;border:3px solid #262520;box-shadow:inset 0 0 0 2px #ffffff30,0 3px #211f19a6;color:#fffbe7;font-size:15px;line-height:1.45;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .4s}
+#welcome .pixel svg{margin:0 auto 10px;color:#ffdb74;height:clamp(12px,3.6vw,17px)}
+#welcome.gone{opacity:0}
+@media(max-width:680px),(pointer:coarse){#welcome{width:min(400px,92vw);bottom:22%;font-size:14px;padding:12px}}
+@media(max-height:500px){#welcome{bottom:4%;font-size:13px;padding:8px}}
+@media(max-height:500px) and (pointer:coarse){#welcome{bottom:70px}}
+@media(prefers-reduced-motion:reduce){#welcome{transition:none}}
+</style>
+</head>
+<body>
+<main id="game" aria-label="Grove. Use the up and down arrow keys to walk and left and right to turn. Hold Shift to run. H returns to the path. M toggles sound. Drag to look. Choose a chest or press 1 for resume and 2 for cover letter. Press 3 to visit my website.">
+<canvas id="scene" aria-label="Two treasure chests in a woodland clearing"></canvas>
+<div id="shade"></div>
+<header>
+<div class="brand">
+<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#25261b" d="M10 1h4v2h6v3h2v4h2v5h-4v2h-5v4h3v2H6v-2h3v-4H4v-2H0V9h2V6h4V3h4z"/><path fill="#589236" d="M10 3h4v2h4v3h2v4h2v1h-4v2H5v-2H2v-3h2V8h4V5h2z"/><path fill="#bad845" d="M10 3h4v2h4v3h-5V6h-3V5H8v3H4v3h5V9h2V7h-1z"/><path fill="#e7ac5c" d="M11 14h2v7h-2zM9 21h6v1H9z"/><path fill="#ffcf67" d="M6 11h2v2H6zm10-2h2v2h-2z"/></svg>
+<div><b class="pixel">Sean Raj Madanu</b></div>
+</div>
+<div class="controls">
+<button class="pad" id="head" aria-pressed="false" title="Use your webcam to look around. Face tracking runs on this device." aria-label="Head tracking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6M8 9v3m8-3v3M8 15q4 4 8 0"/></svg><span>Head tracking</span></button>
+<button class="pad" id="center" title="Center view (R)" aria-label="Center view"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
+<button class="pad" id="expand" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/></svg></button>
+<button class="pad" id="audio" title="Enable spatial audio (M)" aria-label="Spatial audio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6h4l5 4V5L7 9Z"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+</div>
+<div id="hint" class="gone" role="note"><button id="try"><span class="pixel">Head tracking</span>Turn it on for the full interactive experience. Move your head and the view moves with you.</button><button id="skip" aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M2 2l14 14M2 16L16 2"/></svg></button></div>
+</header>
+<div id="sensitivity" hidden><label for="gain">Head sensitivity</label><input id="gain" type="range" min="1" max="4" step="0.1" value="2"><output id="level" for="gain">2.0×</output></div>
+<div id="weather"><button id="sky" title="Weather and time of day near you. Click to try others." aria-expanded="false" aria-controls="picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path id="skyicon"/></svg><span id="skytext">Sunny</span><svg id="chevron" viewBox="0 0 10 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
+<div id="picker" hidden><b id="wlabel">Weather</b><div class="chips" id="wpick" role="group" aria-labelledby="wlabel"></div><b id="tlabel">Time of day</b><div class="chips" id="tpick" role="group" aria-labelledby="tlabel"></div></div>
+<a id="credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>Weather by Open-Meteo</a></div>
+<button class="plate" id="resume" aria-label="Open resume" aria-keyshortcuts="1"><span class="pixel">Resume</span></button>
+<button class="plate" id="letter" aria-label="Open cover letter" aria-keyshortcuts="2"><span class="pixel">Cover Letter</span></button>
+<a class="plate" id="site" href="https://seanmadanu.com/projects.html" aria-label="Website – view my projects" aria-keyshortcuts="3"><span class="pixel">Website</span></a>
+<div class="keybar">
+<span><kbd>↑</kbd><kbd>↓</kbd> Walk</span><span><kbd>←</kbd><kbd>→</kbd> Turn</span><span><kbd>Shift</kbd> Run</span>
+<span><svg width="17" height="23" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="14" height="20" rx="7"/><path d="M8 1v8M1 9h14"/></svg>Drag to look</span>
+<span><kbd>1</kbd><kbd>2</kbd> Open chest</span><span><kbd>3</kbd> Website</span>
+</div>
+<div id="welcome"><strong class="pixel">Welcome to Grove</strong>I made this edition for Snap’s Lenses Platform team and the Software Engineer, Augmented Reality, Level 3 role.</div>
+<div id="strip">
+<div id="notice" role="status"></div>
+<div id="touch"><button class="pad" id="back" aria-label="Walk back">↓</button><span>Drag to look · Tap a chest</span><button class="pad" id="forward" aria-label="Walk forward">↑</button></div>
+</div>
+</main>
+<section id="paper" role="dialog" aria-modal="true" aria-label="Document" hidden>
+<button class="pad" id="close" aria-label="Close document" title="Close (Esc)"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="3"><path d="M2 2l14 14M2 16L16 2"/></svg></button>
+<article id="cv" hidden><div class="pixel kicker">Resume</div><h1>Sean Raj Madanu</h1><div class="info">Software Engineer | Hand Tracking, Real-Time 3D &amp; Spatial Interaction<br>Los Angeles, CA | <a href="mailto:seanrmadanu@gmail.com" target="_blank" rel="noopener noreferrer"><u>seanrmadanu@gmail.com</u></a> | (818) 984-8246<br><a href="https://seanmadanu.com" target="_blank" rel="noopener noreferrer"><u>seanmadanu.com</u></a> | <a href="https://github.com/seanrmadanu" target="_blank" rel="noopener noreferrer"><u>github.com/seanrmadanu</u></a> | <a href="https://linkedin.com/in/seanrajmadanu" target="_blank" rel="noopener noreferrer"><u>linkedin.com/in/seanrajmadanu</u></a></div><div class="rule"></div><h2>Skills</h2><p><b>Hand, voice &amp; camera input</b> | MediaPipe hand tracking, Apple Vision, OpenCV, AVFoundation, Speech</p><p><b>3D &amp; graphics</b> | WebGL 2, GLSL, Metal shaders, Core Animation, Canvas</p><p><b>Languages</b> | JavaScript, TypeScript, Swift, Python, SQL</p><p><b>Apple platforms</b> | SwiftUI, AppKit, App Intents, Foundation Models, async/await, XCTest</p><p><b>Tools &amp; AI-assisted development</b> | Git, Claude Code, Codex, MCP</p><h2>Projects</h2><h3><b><a href="https://github.com/seanrmadanu/AirMouse" target="_blank" rel="noopener noreferrer"><u>AirMouse</u></a></b> | Hand-gesture control for Mac · Python, MediaPipe, OpenCV</h3><ul><li>Built a Mac app that lets people point, click, drag and scroll using a webcam, with nothing to wear or hold.</li><li>Tracked 21 hand landmarks at 30 fps on a MacBook Air, with about 11 ms of tracking time per frame.</li><li>Normalized hand rotation, scale and distance in 3D so the app could recognize gestures across different positions.</li><li>Cut accidental clicks from 21 to 1 on the same recording by requiring a pointing pose after each scroll.</li><li>Designed a recorder that lets users teach the app gestures and assign them to shortcuts, apps or commands.</li></ul><h3><b><a href="https://seanmadanu.com/computer.html#art-remote" target="_blank" rel="noopener noreferrer"><u>ART Remote</u></a></b> | Interactive 3D product viewer · JavaScript, WebGL 2, GLSL</h3><ul><li>Built a browser viewer that lets users rotate, zoom and pull apart a 16-part model of a remote-control hub.</li><li>Wrote custom GLSL shaders for metal, plastic and transparent materials directly in WebGL 2 without a 3D engine.</li><li>Anchored labels to individual components so they follow each part as the model moves.</li><li>Rendered frames only when the scene changed to avoid unnecessary GPU work while idle.</li></ul><h3><b><a href="https://github.com/seanrmadanu/Island" target="_blank" rel="noopener noreferrer"><u>Island</u></a></b> | macOS automation hub · SwiftUI, AppKit, Core Animation, Metal</h3><ul><li>Built a MacBook notch interface combining 10 automation tools, live activities, alerts and a command bar.</li><li>Wrote a Metal shader that renders a sky based on local sunrise, sunset and weather.</li><li>Cut closed-panel CPU use during music playback from about 11% to 8%, partly by moving redraws to Core Animation.</li></ul><h3><b><a href="https://github.com/seanrmadanu/Groo-Money" target="_blank" rel="noopener noreferrer"><u>Groo Money</u></a></b> | iPhone budgeting app · SwiftUI, App Intents, Foundation Models</h3><ul><li>Built a voice and text assistant using Apple’s on-device model that lets users review changes before saving.</li><li>Integrated Siri commands, Back Tap shortcuts, on-device receipt scanning and VoiceOver support.</li></ul><h3><b><a href="https://github.com/seanrmadanu/virtual-race-engineer" target="_blank" rel="noopener noreferrer"><u>Racing Trainer</u></a></b> | Real-time driving coach · Swift, Apple Vision, Python</h3><ul><li>Built a Mac app that reads speed and route geometry from live gameplay video to deliver cues without game telemetry.</li><li>Investigated dropped cues and used AI coding agents to cut road detection from 216 ms to about 30 ms per frame in debug builds.</li><li>Built Python replay and evaluation tools. Detected the route in all 39 held-out frames with 97.9% pixel precision.</li></ul><h2>Team projects</h2><h3><b>HabbitDoc</b> | Front-End Developer · SS12 Code for a Cause Hackathon · 2025</h3><ul><li>Led front-end development and coordinated UI work with teammates, earning second place.</li></ul><h3><b>Student Bazaar</b> | Backend Developer, Rotating Team Lead · 2024–2025</h3><ul><li>Built email verification and CSUN-only Google sign-in. Led the team one week in four.</li></ul><h2>Experience</h2><h3><b>Membership Student Assistant</b> | CSUN Student Recreation Center · Sep 2025 – May 2026</h3><ul><li>Resolved member account and access issues using Fusion. Named Employee of the Month in May 2026.</li></ul><h3><b>Volunteer Technical Support</b> | SR International Institute of Technology · Aug 2021 – May 2024</h3><ul><li>Maintained lab computers, diagnosed hardware and software faults and checked for malware.</li></ul><h2>Education</h2><h3><b>B.S. in Computer Science</b> | California State University, Northridge · 2026</h3><p><b>Coursework</b> | Linear Algebra, Data Structures and Algorithms, Human-Computer Interaction, Machine Learning</p><footer><a href="data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQSA8PAovUyAvVVJJIC9UeXBlIC9BY3Rpb24gL1VSSSAobWFpbHRvOnNlYW5ybWFkYW51QGdtYWlsLmNvbSkKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3QgWyAxMTYuNjQgNzAyIDIzMy40OSA3MTQgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vc2Vhbm1hZGFudS5jb20pCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMzQgNjg5IDExMy40OCA3MDEgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vZ2l0aHViLmNvbS9zZWFucm1hZGFudSkKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3QgWyAxMjEuNjQgNjg5IDIzNC40NyA3MDEgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vbGlua2VkaW4uY29tL2luL3NlYW5yYWptYWRhbnUpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMjQyLjYzIDY4OSAzODAuNDYgNzAxIF0gL1N1YnR5cGUgL0xpbmsgL1R5cGUgL0Fubm90Cj4+CmVuZG9iago4IDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlvbiAvVVJJIChodHRwczovL2dpdGh1Yi5jb20vc2VhbnJtYWRhbnUvQWlyTW91c2UpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMzQgNTY4LjUyIDgxLjM4MjQgNTgxIF0gL1N1YnR5cGUgL0xpbmsgL1R5cGUgL0Fubm90Cj4+CmVuZG9iago5IDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlvbiAvVVJJIChodHRwczovL3NlYW5tYWRhbnUuY29tL2NvbXB1dGVyLmh0bWwjYXJ0LXJlbW90ZSkKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3QgWyAzNCA0ODcuMDIgOTYuNCA0OTkuNSBdIC9TdWJ0eXBlIC9MaW5rIC9UeXBlIC9Bbm5vdAo+PgplbmRvYmoKMTAgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vZ2l0aHViLmNvbS9zZWFucm1hZGFudS9Jc2xhbmQpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMzQgNDE4LjUyIDY0LjA1NiA0MzEgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjExIDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlvbiAvVVJJIChodHRwczovL2dpdGh1Yi5jb20vc2VhbnJtYWRhbnUvR3Jvby1Nb25leSkKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3QgWyAzNCAzNjMuMDIgOTQuNjczNiAzNzUuNSBdIC9TdWJ0eXBlIC9MaW5rIC9UeXBlIC9Bbm5vdAo+PgplbmRvYmoKMTIgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vZ2l0aHViLmNvbS9zZWFucm1hZGFudS92aXJ0dWFsLXJhY2UtZW5naW5lZXIpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMzQgMzIwLjUyIDEwNi44MjA4IDMzMyBdIC9TdWJ0eXBlIC9MaW5rIC9UeXBlIC9Bbm5vdAo+PgplbmRvYmoKMTMgMCBvYmoKPDwKL0Fubm90cyBbIDQgMCBSIDUgMCBSIDYgMCBSIDcgMCBSIDggMCBSIDkgMCBSIDEwIDAgUiAxMSAwIFIgMTIgMCBSIF0gL0NvbnRlbnRzIDE3IDAgUiAvTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdIC9QYXJlbnQgMTYgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIAogIC9UcmFucyA8PAoKPj4gL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjE0IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgMTYgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iagoxNSAwIG9iago8PAovQXV0aG9yIChTZWFuIFJhaiBNYWRhbnUpIC9DcmVhdGlvbkRhdGUgKEQ6MjAyNjEyMjgxMzEyNTAtMDgnMDAnKSAvQ3JlYXRvciAoYW5vbnltb3VzKSAvS2V5d29yZHMgKCkgL01vZERhdGUgKEQ6MjAyNjEyMjgxMzEyNTAtMDgnMDAnKSAvUHJvZHVjZXIgKFJlcG9ydExhYiBQREYgTGlicmFyeSAtIFwob3BlbnNvdXJjZVwpKSAKICAvU3ViamVjdCAodW5zcGVjaWZpZWQpIC9UaXRsZSAoU2VhbiBSYWogTWFkYW51IHwgU25hcCBBUiB8IFJlc3VtZSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iagoxNiAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDEzIDAgUiBdIC9UeXBlIC9QYWdlcwo+PgplbmRvYmoKMTcgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMzM1NQo+PgpzdHJlYW0KR2F1YFY/JEchbiZxLyowVzBjbEBsaUA5SG4kZEdEaioxYmkqZVE5P09JJkZPVE9VUXE7N0duUjFJJD4sWy9iXGpMbHMnI0VmTGFZJnEwKitldWIqX0M+bHFycmU6YSxnRjlnXWtFQCI3RkFAOypsZDBgSVZwZV5zXiUwYypnRSNSZyIiX0gpPz5KM2ByO2gxbTJvJCMzTE9uQE07bmRMMSRpL09tW3FWO2hcY0R0T14yRDxYV3ViITI4RWo8KlZAKnVtWy5vP1BUNSIuP3JqQ1lSczYyMzVeJSl1Mz5kaFA6b3QsVCteOjxZJ2BQIzpfczgoZmFiSXIvZkRLIW07QG8pa2c0aCgvMFFaU1pLPCU7SFNKKCZiLDdQckBZR2NUN11LPEQmLFJvPlNDQzdpa2ZCVGBcJjZxbGRDUHVxT106M1otNGptVFklcCI/QzEjKGJDbE9STWtTS2ApRjo/PiFCU01lUSd0MzU4YENLTmhWK19MSmpQKktASiNqKWNHU0JjOGZoIyFUTlAsNk0wNU02bGYnKDVZa20oW0BnbyQ+VmdHJUsrJj8/WURGXzFePz1FW2dRWWAwVzUjV1s9UXA3XSJuS1toMC8kSVo6aVBaSChCRS8xUD04b0s5K1deW1E/WFVlKF4zXGZsWChQVCVMLCw9PUNkNEIpS1c7N2pgXG4tcyNUN04pXSkuV08sblo0dCM0cnFkKzNOWjFVPGJvaSNnXGZBMzZraHI8XGwpWD5gMlwrQi03WkxjLEo8QjFnU0VzOjs8cWtnbmBULE1nTDxARXRvVGgoOChVc2M/S21gLURjY00iZiE9aT9USixWOyJjbTU+RTdaUmhGNzsmTFdhSzBFZyQqSVlsKCs1YzwsTkopR0g6LDQ5OWpcQUA7cC0nVFotPFQ9UT5INiVMVF9MbiJjR2dQVGtcTkAhMlpWIVAxIUVOYDE/VTQ8K0lxSWstMG9FLzchXjYpYz5DJHBxcTFVRVVsLlBqQUNadXEnbUYrImpzbVxIUl1cRVYzTSwkLDNGOGpoRzNNXXVxZnE5bnJWZXU9PXVuYSdLcTdObFdTNE4wZiQxYWBNcjBiQVlFImZGJE9dMCUiXlU9X2BxVylsPD5yUmBwT1g0XTNMV1FNRzYySyRwJlNeKEZfaFU+YTYtMCpOJiJGJydaaUVTbFJda1EudEYyXHJeTy5ALClKUkFBQWVCRUpma3Q7bUZsTidkK29Lbz5bO2pTb2xOJUhhVVBiV2Y8JUw9aD5kXTZsJEk5cyZVcz4nSWZuIk1jMEBHK21NPixJRG9ASVMwNkNYYCw5KXByKk5hKyUnN2skL1Vmc11xUypRRlE5MkhCSUkwc0FSOWdFVidCMSIuMTswVFZrZTtrXlxiSUQzcW5TVDdeai5mP3VxO2g7SWxlOmpoal9eXSM5PllPSStMOkI0PUdpcTRQWSg3XzZgVW9QJyNsRTZELD9JVCJZakFRJjNzX1Qkb2VvdWhvY280W1InWDk4c0YpJmpIJEZfazk7OVVBI1xNMGdBa1B1XkNrYDwzIjBbUF05IjdnP2gvXSo1RGRJIiUwOFthRTFScTY7RU1lL2ViWVJDImAmP2xWQDFTMTA+V2hJW1c3SUBsJz1XZ2MjXSxAPiVpUUlARi8+NGdkSjZYIWpHJV1DVikyKi01OkRTSWhtU2w3I0tFbDtBUG9wLDhSKTVNLDUhQ2NCNGYsVXBwVzJfXT5VQCYvXiRVa0IhJkRBSXBDXm5UQFBYb1I/Nl9rWFRUWSNYXT44TV5YVz1QUlk6JCc2WlU3ZTdWaT09cClmKlRSIkhzU1pWRERZPHE+Xk9MbktNNmJuQGRrMFczODdDWlNNNlM2TmFwMGZZSTg+P3FMciU2S0VZaCtaYyMrT18vWFA8Wm1iN0BvSjBRN0ooMzFEMTArTEJTLiUxQj1gPURCZ2orWGUjKlhRQV1sVE80Pi1IXCZZNXFTJlBxWzdbZy4tTGJsIUZtJlYoL0QhYDI+LlJaJypbWXE6cmBIRWYmUjtwYl1bTUA1ZjcrdW9jWjRGRVZmKTUsZ3NuJTk7MGZsaiI/ZWgrLyY6IWMnMDJdT3BSOkx1QDBzaUFgXi5LWENNa1U/RzhiVERoPUQtWHFAQ0EtWzRSPUApS3MlZ28iKXU1WVIjLU5XJiVKLlpyWnEjIUNaJnVMZ2NeSFoiRGlaQz1tZE1ONDhNXUBzRmtwXzguNyJZP2hUXUI1ZS43YShePydQWyhBJyY9XTJZLlpNcktNQChbZ1NSYWNtQENnKD4oJGxPUXFTJEw+ZGIyVmRJLUtsYGhvVTBOZ2NjIVg/LTxwZyI/XWFPXEgnTi1wSWklRGs+OCZGM1hYTEA5KXI3amVWZ0BzO10vMjs3KSNEJVd1SlklcSg1Pz4tdTE7aWxacGhWL3JlUCVHcUYtPkhmVixIX3RwLWtUK1ZgYlIjaV4tbD1IVD08JU1iSjc7KTIoaC9oRTE6NicnMD89Yy9QImJoYl88KHN1SCZbSEBOQWgpb2pNVmlaM2VUK2E/VFU8alNFQVovS08tY01CRWtBSlJSbj8oKU9rNFMyXHM6MGAvbTFlL0MhJyhYYzxack1zKCQiS2ZYRi4vIilZLCw/PEYjNjE+bG1lKGhrIV1hQ28qTDRhP28tQmhERStAMTRGclRtM0FAUDdgcmdlVjlnOGwobk5yNi0oVWlSUiYnX0ViY25qP1paJlI/OGlpTytpYmI1XmRXVmRaOUswIk5uTCJZRiJRYWxwMzVfWlFJa0gzcFI5KjdcXmtqJyQ9NmAwWkZXQEktdHVeTSRnRGFZYkg7WVxdT1NJVS8hbyNIUV1tbzJSKiJIU2MuLGtqYERTXjsmMUZfbjgqSyhiVDdTMW4mb1U4MU5gVlE5a0NrYVRYQkYsZURKMUJbbHVzWzYqLDdMSXJHaVBDJzdkRGooOmlBNmFvaTBpPHJZKUEvVmooIkE8MGFdIikoNDYkMEI2ZjxwQ05eRD4nKm9wWWNVMEAjP01RPWdgYmFYbWA1ZXJQMD9UWGhkM11xY1xaMyE1MTEhOy1rLiNtTyFcU0tWTWVfTiIuXydPLCNFPTUlLSYrLDxKOSllYy5pRDZaT1YiI2NeUj0xWmByR19LJDBnVGVkaVAqM1ptU1s9RGp0XHE6M0pVaDBmdVwxO2BDPTxPaCxiKiYpN0JrJD5QWU4sQ2M6Z0xAKGNNaUc5SyReTk8kaEdkdT1iXiJlSFVfPVxTTjhyaTdwVTxpKC9BVEctWG4tLyZOayc/ZGJVblZGT3JZc1AtQG8sYDg+SiZnWzBlIiFvT3NtVUlgWjtvXEsjU1VYJDBuLUc5TUhcTT5NUytAUmhAI0k/L0dTVlcxby5gSi5yI0cuYkBgK2cvOUJJajtfWFMuYUExNi5mPks9LygvUEdEWEUpbnIxQ0kvdHAzKzo9R0lbM0RAQkxeTy41Lkk/XiFwayVkaUBZOGpjVzs9UUVqTHByKlBXZEUmLSZvUlxkPElRRkBIV2hwTHFXJmwtUEpKKSNNJCEtJy9VPVEzU29DP0wlQ0MxJ1hXSls6KkBBPWc9M0NuQS9MK3JUMW45TiEvOS0kUjlaY0pTP0xaX05YQDoqX0cpTiZMX1JEIykrTD40TycjKTBbMlBMLGVaJFdNKzg0NycoLUZaR1Y+RGAxMj1HU3VQYE9ZTlRQSEpzakVeaGwxXjhxV14haE5oa15DV0lybTNsP01HKFpCOXFaOFo9KC5OTG0mJjFray1GNGlkNS5tQFcqO0EkQ1Q+bVpuTiw0Uj9jOWhMP0hRSklxNy8rbThUaGNpbG49OG1zMUNEKzUhUV8jU2FOayFvcHNZVSRdPkNcYmIzbVsuXGZeayosZnEsQVdYLEpbbkVvOUxza1NUNEhlSitYcVAmUC9xOF5GIkk0NU5tcmdsMWkpZV1LckAsVmpVWjRIMjRFN1ROVSd1SFZqdF9zbjByMGNlPiQ0SlVHRDBPSlxjZ3AucyUrIWxRJ0NdcyFKMU1dSyZtSmVNbS02dCJCPy0sKzg0U14qPFE6K01fXlJWMTAqK1g6LmRaUWwrWTheM0Ehc3JmQSosTSYuPWQzKkRqOl5rWkJLPVYnRCR1YThzTTdpbEtEPzgsPEgvTmFHJmQ+MVRvcU9RUFw7ITVXbScsOisqU3BVJTpBSC9wJSFFSGYjUTpbY0xyJlspRU1pRFI2Szg4ZEs6QGZFcyEldTZdPWs1PD9Ha11oRlFpSCIrNjVxYVVMNTkpQ3JdbnNjcTQnR2pJLUQ/VDo9P1RlL00tLlNSVz1tOXRlMitbLT1VYzxdPHQyYC9PPWJPLTozXXRXRyFHayYpPkUkOFFbQXBKMk5nXk1gPTs+bCFeYnNpKiYkQSgoQ2BEO1E/U286aVBVJ1VJJlYwJGtsZTleXi1EZVFnbVs2TUYnOSVAK0k5TVc9JDlYJFQwXTVScnJyOGolZTl+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDE4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTAyIDAwMDAwIG4gCjAwMDAwMDAyMDkgMDAwMDAgbiAKMDAwMDAwMDMyMSAwMDAwMCBuIAowMDAwMDAwNDg3IDAwMDAwIG4gCjAwMDAwMDA2NDMgMDAwMDAgbiAKMDAwMDAwMDgxMSAwMDAwMCBuIAowMDAwMDAwOTg2IDAwMDAwIG4gCjAwMDAwMDExNjMgMDAwMDAgbiAKMDAwMDAwMTM0NyAwMDAwMCBuIAowMDAwMDAxNTIyIDAwMDAwIG4gCjAwMDAwMDE3MDQgMDAwMDAgbiAKMDAwMDAwMTg5NiAwMDAwMCBuIAowMDAwMDAyMTYxIDAwMDAwIG4gCjAwMDAwMDIyMzEgMDAwMDAgbiAKMDAwMDAwMjUyNSAwMDAwMCBuIAowMDAwMDAyNTg2IDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPGQ1OWMzMmZmYjcyODNlMmIxYTQ0MjkxMDEyMzRjZWY2PjxkNTljMzJmZmI3MjgzZTJiMWE0NDI5MTAxMjM0Y2VmNj5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gMTUgMCBSCi9Sb290IDE0IDAgUgovU2l6ZSAxOAo+PgpzdGFydHhyZWYKNjAzMwolJUVPRgo=" download="Sean Raj Madanu - Snap - Resume.pdf">Download resume ↓</a><button data-doc="1">Read cover letter →</button></footer></article>
+<article id="note" hidden><div class="pixel kicker">Cover Letter</div><h1>Sean Raj Madanu</h1><div class="info">Snap · Software Engineer, Augmented Reality, Level 3 · R0047766<br>Los Angeles, CA | <a href="mailto:seanrmadanu@gmail.com" target="_blank" rel="noopener noreferrer"><u>seanrmadanu@gmail.com</u></a> | (818) 984-8246<br><a href="https://seanmadanu.com" target="_blank" rel="noopener noreferrer"><u>seanmadanu.com</u></a> | <a href="https://github.com/seanrmadanu" target="_blank" rel="noopener noreferrer"><u>github.com/seanrmadanu</u></a> | <a href="https://linkedin.com/in/seanrajmadanu" target="_blank" rel="noopener noreferrer"><u>linkedin.com/in/seanrajmadanu</u></a></div><div class="rule"></div><p>December 28, 2026</p><p>Dear Snap Lenses Platform team,</p><p>When I tested <a href="https://github.com/seanrmadanu/AirMouse" target="_blank" rel="noopener noreferrer"><u>AirMouse</u></a>, my webcam-based Mac controller, I could scroll through a page and accidentally click something as I moved my hand back. On one recording, that happened 21 times. I changed the interaction so the app waited for me to point again after scrolling. When I replayed the same recording, I got one accidental click.</p><p>That small pause between gestures is the kind of problem I want to work on at Snap. On Spectacles, someone might reach for a virtual control, change their mind or turn to talk to a friend. I’m interested in how Snap OS can make it clear what a gesture will do and give people room to move without triggering an action.</p><p>I explored the visual side of that problem in <a href="https://seanmadanu.com/computer.html#art-remote" target="_blank" rel="noopener noreferrer"><u>ART Remote</u></a>. I built a 16-part model of a remote-control hub in WebGL 2 and wrote the GLSL shaders myself. As people rotate the model and pull it apart, each label follows its component. I wanted someone unfamiliar with the hardware to be able to take it apart on screen and still know which piece they were looking at.</p><p>I also built <a href="https://seanmadanu.com/grove/snap/" target="_blank" rel="noopener noreferrer"><u>Grove</u></a>, the interactive setting for this application. You can explore it with a keyboard or try camera-based head tracking. I wanted you to be able to try one of my interaction experiments while reading about the others.</p><p>I’m a computer science graduate from Cal State Northridge based in Los Angeles. I’d love to show you AirMouse and hear how your team tests the transitions between gestures on Spectacles.</p><p>Thank you for your time,</p><p>Sean Raj Madanu</p><footer><a href="data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQSA8PAovUyAvVVJJIC9UeXBlIC9BY3Rpb24gL1VSSSAobWFpbHRvOnNlYW5ybWFkYW51QGdtYWlsLmNvbSkKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3QgWyAxMzEuNjQgNjg3IDI0OC40OSA2OTkgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vc2Vhbm1hZGFudS5jb20pCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgNDkgNjc0IDEyOC40OCA2ODYgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vZ2l0aHViLmNvbS9zZWFucm1hZGFudSkKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3QgWyAxMzYuNjQgNjc0IDI0OS40NyA2ODYgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vbGlua2VkaW4uY29tL2luL3NlYW5yYWptYWRhbnUpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMjU3LjYzIDY3NCAzOTUuNDYgNjg2IF0gL1N1YnR5cGUgL0xpbmsgL1R5cGUgL0Fubm90Cj4+CmVuZG9iago4IDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlvbiAvVVJJIChodHRwczovL2dpdGh1Yi5jb20vc2VhbnJtYWRhbnUvQWlyTW91c2UpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMTIzLjE1MiA1NzUuNyAxNzEuNzE2NSA1ODkuNSBdIC9TdWJ0eXBlIC9MaW5rIC9UeXBlIC9Bbm5vdAo+PgplbmRvYmoKOSAwIG9iago8PAovQSA8PAovUyAvVVJJIC9UeXBlIC9BY3Rpb24gL1VSSSAoaHR0cHM6Ly9zZWFubWFkYW51LmNvbS9jb21wdXRlci5odG1sI2FydC1yZW1vdGUpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMjcwLjgwMDUgNDE3LjcgMzM3LjI1OSA0MzEuNSBdIC9TdWJ0eXBlIC9MaW5rIC9UeXBlIC9Bbm5vdAo+PgplbmRvYmoKMTAgMCBvYmoKPDwKL0EgPDwKL1MgL1VSSSAvVHlwZSAvQWN0aW9uIC9VUkkgKGh0dHBzOi8vc2Vhbm1hZGFudS5jb20vZ3JvdmUvc25hcC8pCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgMTAzLjk3IDMzOC43IDEzNS4yODQ1IDM1Mi41IF0gL1N1YnR5cGUgL0xpbmsgL1R5cGUgL0Fubm90Cj4+CmVuZG9iagoxMSAwIG9iago8PAovQW5ub3RzIFsgNCAwIFIgNSAwIFIgNiAwIFIgNyAwIFIgOCAwIFIgOSAwIFIgMTAgMCBSIF0gL0NvbnRlbnRzIDE1IDAgUiAvTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdIC9QYXJlbnQgMTQgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIAogIC9UcmFucyA8PAoKPj4gL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjEyIDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgMTQgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iagoxMyAwIG9iago8PAovQXV0aG9yIChTZWFuIFJhaiBNYWRhbnUpIC9DcmVhdGlvbkRhdGUgKEQ6MjAyNjEyMjgxMzEyNTAtMDgnMDAnKSAvQ3JlYXRvciAoYW5vbnltb3VzKSAvS2V5d29yZHMgKCkgL01vZERhdGUgKEQ6MjAyNjEyMjgxMzEyNTAtMDgnMDAnKSAvUHJvZHVjZXIgKFJlcG9ydExhYiBQREYgTGlicmFyeSAtIFwob3BlbnNvdXJjZVwpKSAKICAvU3ViamVjdCAodW5zcGVjaWZpZWQpIC9UaXRsZSAoU2VhbiBSYWogTWFkYW51IHwgU25hcCBBUiB8IENvdmVyIExldHRlcikgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iagoxNCAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDExIDAgUiBdIC9UeXBlIC9QYWdlcwo+PgplbmRvYmoKMTUgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMTc0OQo+PgpzdHJlYW0KR2F0bTs/I1NJVSdSZTwyXDwjbjRXInBzZm8lVUlRJE5kLWkoKW5ZK2pGcm41TTciVUQsU2VZQElmJ1spcScvVjNWRj1yOlovblg4SGQ9X0hPOW9XWT02UC1IMjo0Jy1ITV5vOytmIVNCX0MxNFJGW3RuJShPb2VGNlkqUXMsWVNjLkI+SlslS2pkUz4oYy9oQmhaWERKS1FNM2JOUGFgNDFLcj5dUVAjXnRJRypFQ0hGWGEmVG1RZCw1NEcoJGgmQk9HVlVcSHBnUmleUmJyPy5DKTxeY2QuJSdbcUpsdDMza0hlZT1VSTMkVG9VV3BLYGVMdHBecCY5ZTJLbS1LVF9ELygpXjRqLFkuTERETj40SjAkWFFFOlQ/cy1SJ0dbWUI5Q0FfLC1xV1JtWXJZYiozJjo0ZShDZDJsUXElaHA4UEQhcU1hYC9dcl9sOC9ZNWZCYT5rK0RPV0dDWXI7NV9UIUFhJF1TNm1eJzFoSGVVRmpORzRuXmZvPjJrRltbJGI6OlM0aDEoLUdMV19NSis1WT9nTk5RLnBOT1A7IT9JN14oY3NEPWxkU2tBTVwwUF5zWWoiISNPcig5M2RrbFJeTDhENGkqXm9WT0slKio8LFBNPklyXzRQUWZyYSdIRHBLUiosLGdbTDxvZ1JWQEMjLEJxPC5VRFpDZklxcEMxPF1iPEEmMF4pc15oNzQuPC1kKT0/PVRPUXNaOjBBLy5FKW5PX0glVUBfYlZmM3FdK14vOUxBbi1daCdjUW0ndGcsc2VJZi5AXCpFSjQtXXJhTG5JNCFhcicydFAsaUxqTDUnZVEsMyF0JlRMR0kxSysmZyVTO0RgS1JkWiY9KVQlZSVbNUgpa2BybVFQYzRtZzBLajdVcmspYW8sNCkuZmhRPiNnaS9SOVAoKFdnbGNGU3JiUDNsQUNgYVtDZCdoUyxAZlktLW4/N19pVCtDbTQjKUhbTyVcYEA4IzhmYCFwbWllS1pnbEB1NT84azFNWWNOdCYnWE87PTg0T0JhTSskPnBJJ1tcPyZFJGQkT3BSIjAoOFI1MWlzbj07LTc4TjxDKlI/YWQ8M3JdSVlCdWQoOSk6Vk04YT06cD4sKUkrQDJULk9WMU5cOzchPV87LmQ4a1lQRGdZNWpHbD1HTj46UG0xMjRrZlRnQzswYCZPaylrYkIwRVVYJUhZWFBZO09qXyQnUC9bQk1gRDJAP1xFQmgyO0RPMmIzJUNVS2o6WCojXydlQSgkLyFnKWM1aFAoViE3U2BOR01lK0NvYjszZU8tTnE1WmxhTjBLQmBTQ2A4ZTNKTjgjXkBnZ0AjMiRUcTMtZzxzIVc9PVZKcWw+V3IucUZhbERnWmtRNEU4Zm5tW0ZqSGB0a3FPUGYuYjFbRGBLKls3RTpWUy0kYkBwb0chaWleclVXQ2NbJChKNj0mK2lWYUBBT3U6aS1CcVBjQSJhLVRxVWM7S19dI2AraUVoNkA0K14idHVdSiZuZ2gyNzVONGsobzVWcEhvQyg7OWBsLmE/QFUlNzhjNyU8OGU6T18uI2hgVDVhZFhUNT4yPUkhVT0lb3BGQkplQzFSVmghIylhLUFFPUAzaz5zN2UoNVYoXjk0Lyw7YiRGNV1fIiYoJCokZkZGOkxcYG44J0Y/OGRnNVNnZ3RYTE1hSFNlJ2cwaiEkVyY9Wl5SaElIQCYhOzhhXCU6cmwrcktJRko8VHVGaSR1SDFlLTZTZUcwbVpUJjcrKllRQWw9WDlgb3MhPDRjYltDS1g0VidUaGJTUFsqRE4kM2BHazB0aSs1PS9EODZhaThgJmM6cChday9lP01YSFY4RUpLZjw3Nm9EKmImYG4xWW1ZTk1HVjcnXSJHJEk4XFFlWSQmS0xHc0UiYFoyZEY8N1lDTU46USk/UDFeLicrVjUoUXAnb08lVzQsQ2pEWms6RUU+aHAmXz1ON2g8O2MrTlVwPCoqcXJUI0ojVV5oa29gR2NVSVVwKTxwXEVGZlIjLXFxaWNyVT0+XzFcU1BqRmooVEZrIk9INShfWjBgP1RsK006Si1rZHVNXGMhYTFMPXRDPk5NRUk2R3JSbzpwW2tPQXJrOitAP2VVSSVgVCRAYVlDVkJQSVFeZFJwVGoyX28qNlRKJ2MhMiNTSyE8Q0wwKSgrbjFPWlVyMnFrTz5GRUIpSF0wWG9CQGw3XTRgYjwqZDAhbGRSKWI0LURNUCJEOT1UKUBrcSFTLEJSY05BcE9gQychOll1MSVSZnBkKilZbXNfRGwhVUgrZzZxJV8tLTpxMC5HVldzNiwwRzsnZWVZRWFTN1QwOWRcJiU9ZSFlY34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA0ODcgMDAwMDAgbiAKMDAwMDAwMDY0MyAwMDAwMCBuIAowMDAwMDAwODExIDAwMDAwIG4gCjAwMDAwMDA5ODYgMDAwMDAgbiAKMDAwMDAwMTE3MCAwMDAwMCBuIAowMDAwMDAxMzYyIDAwMDAwIG4gCjAwMDAwMDE1NDEgMDAwMDAgbiAKMDAwMDAwMTc5MiAwMDAwMCBuIAowMDAwMDAxODYyIDAwMDAwIG4gCjAwMDAwMDIxNjIgMDAwMDAgbiAKMDAwMDAwMjIyMyAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzwyMmEzNDc0ZGU1ZjViZjc4OWI2YjQ5YWVhYWQ0M2EyNT48MjJhMzQ3NGRlNWY1YmY3ODliNmI0OWFlYWFkNDNhMjU+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDEzIDAgUgovUm9vdCAxMiAwIFIKL1NpemUgMTYKPj4Kc3RhcnR4cmVmCjQwNjQKJSVFT0YK" download="Sean Raj Madanu - Snap - Cover Letter.pdf">Download letter ↓</a><button data-doc="0">Read resume →</button></footer></article>
+
+</section>
+<video id="webcam" playsinline muted hidden></video>
+<script>
+// Glen. World axes are right, up, forward. All distances in metres.
+const {sin,cos,abs,min,max,floor,ceil,sqrt,PI}=Math,clamp=(v,a,b)=>max(a,min(b,v))
+let seed=55330
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const pick=a=>a[floor(rand()*a.length)]
+const rgb=(r,g,b)=>0xff000000|clamp(r,0,255)|clamp(g,0,255)<<8|clamp(b,0,255)<<16
+// Weather, eased toward the goal in tick(). Every field is a plain number.
+// a* tints the light and f* is the colour that distance fades into.
+const fair={cover:0,rain:0,snow:0,storm:0,wind:1,haze:.026,near:5,ar:1,ag:1,ab:1,fr:194,fg:220,fb:207}
+const skies={
+ clear:{},
+ cloudy:{cover:.9,wind:1.15,haze:.03,ar:.86,ag:.9,ab:.95,fr:178,fg:192,fb:197},
+ fog:{cover:1,wind:.45,haze:.085,near:1.5,ar:.87,ag:.91,ab:.92,fr:203,fg:211,fb:211},
+ rain:{cover:1,rain:.75,wind:1.3,haze:.036,near:4,ar:.72,ag:.79,ab:.86,fr:150,fg:167,fb:176},
+ snow:{cover:1,snow:.8,wind:.75,haze:.042,near:4,ar:.92,ag:.96,ab:1.02,fr:211,fg:221,fb:230},
+ storm:{cover:1,rain:1,storm:1,wind:1.9,haze:.044,near:3,ar:.52,ag:.6,ab:.7,fr:96,fg:111,fb:122}
+}
+// base is the weather alone; wx is what gets drawn, after the time of day tints it.
+const base={...fair},wx={...fair},goalWx={...fair}
+// Times of day. l* tints the light, f* scales the colour of the distance, h* and
+// t* are the sky at the horizon and overhead, sun and moon are their heights.
+const hours={
+ morning:{lr:1.02,lg:.99,lb:.94,fr:1.02,fg:1,fb:.98,hr:224,hg:234,hb:211,tr:82,tg:170,tb:232,gr:152,gg:80,gb:-44,sun:.284,sg:255,sb:228,moon:-.5,star:0,lamp:0,glare:1,dark:0},
+ afternoon:{lr:1.07,lg:1.07,lb:1.05,fr:.96,fg:1.02,fb:1.12,hr:186,hg:225,hb:241,tr:50,tg:134,tb:226,gr:80,gg:60,gb:12,sun:.43,sg:255,sb:238,moon:-.5,star:0,lamp:0,glare:.4,dark:0},
+ evening:{lr:1,lg:.77,lb:.68,fr:1.13,fg:.72,fb:.64,hr:255,hg:156,hb:88,tr:76,tg:62,tb:128,gr:120,gg:62,gb:-20,sun:.205,sg:224,sb:142,moon:-.5,star:.12,lamp:.5,glare:1.1,dark:.3},
+ night:{lr:.28,lg:.36,lb:.6,fr:.12,fg:.18,fb:.34,hr:36,hg:58,hb:104,tr:9,tg:15,tb:42,gr:0,gg:0,gb:0,sun:-.35,sg:200,sb:110,moon:.36,star:1,lamp:1,glare:0,dark:1}
+}
+const day={...hours.morning},goalDay={...hours.morning}
+function air(){
+ Object.assign(wx,base)
+ // Bad weather darkens the night less than the day, and cloud washes out a sunset.
+ const k=1-.55*day.dark,gray=(day.fr+day.fg+day.fb)/3,wash=.55*base.cover
+ for(const c of ['r','g','b']){
+  wx['a'+c]=(1+(base['a'+c]-1)*k)*day['l'+c]
+  wx['f'+c]=max(10,base['f'+c]*(day['f'+c]+(gray-day['f'+c])*wash))
+ }
+}
+let warm=0,unlit=false
+let flash=0
+const mix=(a,b,t)=>a+(b-a)*t
+const blend=(c,d,t)=>mix(c>>16,d>>16,t)<<16|mix(c>>8&255,d>>8&255,t)<<8|mix(c&255,d&255,t)
+function shade(c,l=1,f=0){return rgb((c>>16)*l*(wx.ar+warm)*(1-f)+f*wx.fr,(c>>8&255)*l*(wx.ag+warm*.7)*(1-f)+f*wx.fg,(c&255)*l*(wx.ab+warm*.34)*(1-f)+f*wx.fb)}
+const noise=new Float32Array(65536)
+for(let i=0;i<65536;i++)noise[i]=rand()-.5
+let W,H,F,frame,buf,depth,centerX,centerY
+function resize(w,h){
+ W=w;H=h;centerX=W/2;centerY=H/2;F=min(H*.90,W*.69)
+ buf=new Uint32Array(W*H);frame=new Uint8ClampedArray(buf.buffer);depth=new Float32Array(W*H)
+}
+// Visitors arrive at the far end of the path.
+const start=-11.6
+let reduced=false,time=0,camX=0,camY=1.62,camZ=start,yaw=0,pitch=-.115,cy,sy,cp,sp
+function camera(){
+ cy=cos(yaw);sy=sin(yaw);cp=cos(pitch);sp=sin(pitch)
+}
+function view(x,y,z){
+ x-=camX;y-=camY;z-=camZ
+ let d=x*sy+z*cy
+ return [x*cy-z*sy,y*cp-d*sp,d*cp+y*sp]
+}
+function project(x,y,z){let [a,b,c]=view(x,y,z);return [centerX+F*a/c,centerY-F*b/c,c]}
+const scene=[],trees=[],grass=[],floral=[],embers=[],leaflets=[],clouds=[],motes=[]
+let store=scene
+// Lit voxel solids. Material 1 meadow, 2 gravel, 3 foliage, 4 bark, 5 sawn wood, 6 water.
+function box(x,y,z,w,h,d,c,mat=0,lit=1,wind=0,tilt=0){
+ store.push({x,y,z,w:w/2,h:h/2,d:d/2,c,mat,lit,wind,tilt})
+}
+const map=new Map()
+function ground(x,z){return map.get(floor(x+.5)+floor(z+.5)*1000)??0}
+for(let z=-14;z<=36;z++)for(let x=-37;x<=37;x++){
+ let a=abs(x),v=0
+ if(a>3||z>6)v=max(0,Math.round((.72*sin(x*.55+z*.39)+.66*sin(z*.91-x*.31)+.13*a+.07*z-.85)*1.45))*.52
+ if(a<3.5&&z>=-9&&z<=4)v=0
+ if(z>4&&z<10&&a<12)v=-.38
+ if(z>=10&&a<10)v= floor((z-10)/4)*.52
+ map.set(x+z*1000,v)
+}
+const greens=[0x92bc46,0x9dc74d,0x8aba47,0x9ac049,0x98bf4c]
+for(let z=-14;z<=36;z++)for(let x=-37;x<=37;x++){
+ const y=ground(x,z),path=z<2&&abs(x)<(z>=-1?2.1:rand()<.14?1.1:.8),water=y<0
+ let drop=max(0,y-min(ground(x-1,z),ground(x+1,z),ground(x,z-1),ground(x,z+1)))
+ let c=water?0x58afbd:path?pick([0xc99a5a,0xd9ab68,0xe0b271,0xe8bd75]):pick(greens)
+ if(drop>.16)box(x,y-.16-(drop-.16)/2,z,1,drop-.16,1,0x967452,4)
+ box(x,y-.08,z,1,.16,1,c,water?6:path?2:1)
+ if(abs(x)>12||z>15||z< -10||water)continue
+ if(path){
+  for(let i=0;i<6;i++)box(x+rand()-.5,.008,z+rand()-.5,.035+rand()*.14,.015,.075,pick([0xf5d396,0xb48652,0xecc281]))
+  continue
+ }
+ if(z< -8||abs(x)>10)continue
+ let n=rand()*5
+ for(let i=0;i<n;i++)grass.push([x+rand()-.5,y,z+rand()-.5,.12+rand()*.28,pick([0x88aa36,0xbed74c,0x638e35,0x9abd36])])
+ if(rand()<.45)floral.push([x+.6*rand()-.3,y,z+rand()-.5,pick([0xfffaf0,0xffc728,0xff6546,0xfff8da,0xf85047])])
+}
+function tree(x,z,h,r,tint){
+ let y=ground(x,z)
+ if(y<0)return
+ if(abs(x)<13&&z<18)h=max(h,2.13+r*.61+.18)
+ let palettes=[[0x3c772f,0x5d9736,0x7bb540,0x9dc83c],[0x336447,0x417e3c,0x549c45,0x86b945],[0x598333,0x81a934,0xb1c640,0xcdd344],[0xb76324,0xd88821,0xf5ad27,0xffcf45]]
+ let colors=palettes[tint],s=r*.35
+ box(x,y+h/2,z,s,h,s,0x85542d,4)
+ if(z<12&&abs(x)<10)for(let i=-1;i<=1;i+=2){
+  box(x+i*s*.54,y+.26,z,s*.42,.52,s*.58,0x77502f,4)
+  box(x+i*s*.65,y+h*.72,z,s*.84,s*.54,s*.58,0x765130,4)
+ }
+ for(let j=0;j<4;j++){
+  let b=r*[.82,1,.8,.52][j],yy=y+h-r*.37+j*r*.42
+  box(x,yy,z,1.7*b,r*.54,1.7*b,colors[j],3,1,1)
+  for(let k=0;k<(z>15?2:7);k++){
+   let a=k*PI/3.5+.3*j
+   box(x+Math.round(cos(a)*b*2)*.5,yy+floor(rand()*3-1)*.18,z+Math.round(sin(a)*b*2)*.5,r*.57,r*.48,r*.57,colors[clamp(j+floor(rand()*3)-1,0,3)],3,.92+rand()*.18,1)
+  }
+ }
+ trees.push({x,y:y+h,z,r})
+}
+for(let z=11;z<=30;z+=4)for(let x=-28;x<29;x+=4){
+ if(abs(x)<5&&z<27||rand()<.25)continue
+ tree(x+floor(rand()*2),z+floor(rand()*2),2+rand()*2,1.4+rand()*.8,pick([0,0,1,1,2]))
+}
+for(let side of [-1,1])for(let z=-10;z<11;z+=4)for(let x=8;x<=17;x+=4)tree(side*x,z+floor(rand()*3),3+rand()*2,2,pick([0,1,2]))
+;[[-4.05,-2,3.86,2.12,0],[4.45,-1.6,3.92,2.24,1],[-5,3.5,3.25,2,1],[5,4,3,2,2],[-3.65,4,2.8,1.62,2],[3.75,3.6,3.14,1.67,0],[-3.2,-7,3,2,2],[3.2,-7.5,3,2,0],[-6,0,4,2,0],[6,.5,4,1.9,0]].forEach(q=>tree(...q))
+for(let i=0;i<38;i++){
+ let x=(i%2?1:-1)*(2.3+rand()*4),z=rand()*9-5,y=ground(x,z)
+ if(y<0)continue
+ let s=.26+rand()*.64
+ box(x,y+s*.34,z,s,.68*s,s,pick([0x5b9137,0x84ae35,0x689e43,0x698d3e]),3,1,1)
+}
+for(let i=0;i<20;i++){
+ let x=rand()*70-35,z=16+rand()*20
+ clouds.push([x,6+rand()*6,z,3+rand()*6])
+}
+// Fence rails and brass-capped posts along the bank.
+for(let k of [-1,1]){
+ for(let n=0;n<4;n++){
+  let x=k*(1.85+1.42*n),z=2.48
+  box(x,.53,z,.19,1.06,.19,0x975c30,4)
+  box(x,1.05,z,.225,.09,.225,0xd69a4b,5)
+  if(n<3)for(let yy of [.38,.78])box(x+k*.71,yy,z,1.4,.12,.11,0xc28446,5)
+ }
+}
+for(let j=0;j<28;j++){
+ let x=pick([-1,1])*(1.44+rand()*1.98),z=-2-rand()*4
+ floral.push([x,ground(x,z),z,pick([0xff624a,0xfffaf0,0xfffaf0,0xffc52e])])
+}
+for(let i=0;i<120;i++){
+ let a=rand()*2*PI
+ motes.push([sin(a)*6,rand()*3+.1,cos(a)*6-1,rand()*6])
+}
+const windAt=(x,z,t)=>(.51+.29*sin(t*1.6-x*.52-z*.38)+.21*sin(t*.75+z*.83)+.07*sin(t*3+x))*wx.wind
+const branchSources=trees.filter(b=>b.z<6&&abs(b.x)<6)
+function newLeaf(l,init){
+ const b=pick(branchSources)
+ const a=rand()*6.28
+ Object.assign(l,{x:b.x+cos(a)*b.r,y:b.y-rand()*.46,z:b.z+sin(a)*b.r,vx:rand()*.4,vy:-.14,vz:rand()*.4-.2,phase:a,age:0,c:pick([0xfee05a,0xd6dc47,0xa4c62c,0xf1ad35,0xc2d441])})
+ if(init){l.y=rand()*l.y;l.x+=rand()*2-.7}
+}
+for(let i=0;i<79;i++){let l={};newLeaf(l,true);leaflets.push(l)}
+const lids=[{a:0,v:0},{a:0,v:0}]
+// A small timber footbridge connects the banks. Leave the shoreline open to explore.
+const bridge=(x,z)=>abs(x)<1.15&&z>=4.5&&z<=9.5
+for(let i=0;i<20;i++){
+ const z=4.625+i*.25
+ box(0,.012,z,2.4,.12,.237,[0xb77442,0xca8e50,0xd19959,0xc5884c][i%4],5)
+ for(let x of [-.95,.95])box(x,.078,z,.044,.015,.046,0x64402d)
+}
+for(let k of [-1,1]){
+ box(k*.94,-.094,7,.22,.23,5.1,0x744021,4)
+ box(k*1.13,.73,7,.09,.12,4.95,0xad6733,5)
+ for(let z of [4.59,7,9.41]){
+  box(k*1.13,.28,z,.18,1.38,.18,0x834527,4)
+  box(k*1.13,1,z,.217,.075,.217,0xf0be68,5)
+ }
+}
+// Keep the view enclosed when facing away from the clearing.
+for(let z=-34;z<=-15;z++)for(let x=-31;x<=31;x++){
+ const h=floor((-z-15)/4)*.52
+ box(x,h-.28,z,1,.56,1,pick(greens),1)
+}
+for(let z=-14;z>=-30;z-=4)for(let x=-24;x<=24;x+=4){
+ let rx=x+rand()*2-1
+ if(abs(rx)<2&&z===-14)continue
+ let zz=z+rand()-.5
+ map.set(floor(rx+.5)+1000*floor(zz+.5),max(0,floor((-z-15)/4)*.52))
+ tree(rx,zz,3.6+rand()*1.8,1.85+rand()*.65,pick([0,1,1,2,3]))
+}
+for(let z=-14;z<18;z++)for(let x=-13;x<=13;x++){
+ if(abs(x)<=10&&z>=-8&&z<=15||ground(x,z)<0||abs(x)<1.2&&z<0)continue
+ grass.push([x+rand()-.5,ground(x,z),z+rand()-.5,.14+.24*rand(),pick(greens)])
+ if(rand()<.26)floral.push([x,ground(x,z),z,pick([0xffcf35,0xf8f3d0,0xff6943])])
+}
+for(let x=-26;x<=26;x+=6)clouds.push([x,7+rand()*4,-18-rand()*11,4+rand()*4])
+// A signpost by the path points to the rest of the website.
+box(2.42,.56,-1.15,.13,1.12,.13,0x7d4a29,4)
+box(2.42,1.16,-1.15,.17,.09,.17,0xd69a4b,5)
+box(2.42,.84,-1.235,1.12,.36,.07,0xb77442,5)
+box(2.42,.84,-1.205,1.2,.44,.05,0x5f3821,4)
+for(let i of [-1,1])box(2.42+i*.49,.84,-1.28,.05,.05,.03,0xe3b372)
+// Lanterns: one on its own post, one on the signpost, two on the fence.
+box(-2.42,.6,-1.15,.13,1.2,.13,0x7d4a29,4)
+const lamps=[[-2.42,1.2,-1.15],[2.42,1.2,-1.15],[-3.27,1.095,2.48],[3.27,1.095,2.48]]
+for(const [x,y,z] of lamps){
+ box(x,y+.02,z,.2,.04,.2,0x46342b)
+ box(x,y+.25,z,.2,.04,.2,0x46342b)
+ box(x,y+.3,z,.1,.06,.1,0x5f3821)
+}
+const obstacles=[]
+function solid(x,z,w,d){obstacles.push({x,z,w:w+.225,d:d+.225})}
+for(let t of trees)if(abs(t.x)<13&&t.z>-14&&t.z<18)solid(t.x,t.z,t.r*.19,t.r*.19)
+for(let k of [-1,1]){
+ solid(k*1.03,0,.77,.60)
+ solid(k*3.98,2.48,2.23,.1)
+ solid(k*1.13,7,.09,2.5)
+}
+solid(2.42,-1.18,.6,.1)
+solid(-2.42,-1.15,.1,.1)
+const land=(x,z)=>bridge(x,z)?.072:ground(x,z)
+function free(x,z,fromY){
+ if(abs(x)>11.18||z< -11.9||z>15.6)return false
+ const y=land(x,z)
+ if(y<0||abs(y-fromY)>.54)return false
+ for(const b of obstacles)if(abs(x-b.x)<b.w&&abs(z-b.z)<b.d)return false
+ return true
+}
+let chosen=-1,steps=0,velocity=0,drive=0,strafe=0,run=false,walkYaw=0
+let px=0,pz=start,footY=0,vx=0,vz=0,stepTravel=0,stepSide=1,leanX=0
+// Search only when a distant chest is selected. Use the same terrain and
+// collision checks as walking, including the narrow bridge across the river.
+const reach=3.5
+const chestX=i=>i?1.03:-1.03
+const distanceToChest=(i,x,z)=>Math.hypot(chestX(i)-x,z)
+let route=[]
+function routeToChest(i){
+ if(distanceToChest(i,px,pz)<=reach)return []
+ const queue=[{x:px,z:pz}],seen=new Set([0])
+ const directions=[[0,.25],[0,-.25],[.25,0],[-.25,0]]
+ for(const point of queue){
+  const {x,z}=point
+  if(distanceToChest(i,x,z)<=reach){
+   const path=[]
+   for(let p=point;p.prev;p=p.prev)path.push(p)
+   return path
+  }
+  const y=land(x,z)
+  for(const [dx,dz] of directions){
+   // 128 quarter-metre cells span the full width of the clearing.
+   const nx=x+dx,nz=z+dz,key=Math.round((nx-px)*4)+128*Math.round((nz-pz)*4)
+   if(seen.has(key)||!free(nx,nz,y)||!free(x+dx/2,z+dz/2,y))continue
+   seen.add(key)
+   queue.push({x:nx,z:nz,prev:point})
+  }
+ }
+ return null
+}
+function walk(dt){
+ if(auto>=0&&route.length){
+  const next=route.at(-1),dx=next.x-px,dz=next.z-pz
+  const speed=distanceToChest(auto,px,pz)>5.75?4.5:2.55
+  const scale=min(1/dt,speed/Math.hypot(dx,dz))
+  vx=dx*scale;vz=dz*scale
+  walkYaw=Math.atan2(dx,dz)
+ }
+ const s=sin(walkYaw),c=cos(walkYaw)
+ if(auto<0){
+  const gain=(run?4.5:2.55)/max(1,Math.hypot(drive,strafe)),drag=1-Math.exp(-dt*13)
+  vx+=((s*drive+c*strafe)*gain-vx)*drag
+  vz+=((c*drive-s*strafe)*gain-vz)*drag
+ }
+ if(abs(vx)<.0001)vx=0
+ if(abs(vz)<.0001)vz=0
+ const ox=px,oz=pz
+ if(free(px+vx*dt,pz,land(px,pz)))px+=vx*dt
+ else vx=0
+ if(free(px,pz+vz*dt,land(px,pz)))pz+=vz*dt
+ else vz=0
+ if(auto>=0&&route.length){
+  const next=route.at(-1)
+  if(Math.hypot(next.x-px,next.z-pz)<.0001){route.pop();vx=vz=0}
+  else if(px===ox&&pz===oz){auto=-1;say('Move closer to the chest and try again.')}
+ }
+ const dist=Math.hypot(px-ox,pz-oz)
+ velocity=dist/dt;steps+=dist*4.35;stepTravel+=dist
+ if(stepTravel>.73){
+  stepTravel-=.73;stepSide*=-1
+  sound.step(px+.14*c*stepSide,land(px,pz),pz-.14*s*stepSide)
+ }
+ const y=land(px,pz)
+ footY+=(y-footY)*(1-Math.exp(-dt*14))
+ if(abs(footY-y)<.0001)footY=y
+ camY=footY+1.62+(reduced?0:.014*sin(steps)*min(1,velocity/2.3))
+ const lx=px+leanX*c,lz=pz-leanX*s
+ if(free(lx,lz,y)){camX=lx;camZ=lz}else{camX=px;camZ=pz}
+}
+function physics(dt){
+ if(!reduced)time+=dt
+ walk(dt)
+ for(let i=0;i<2;i++){
+  let lid=lids[i],goal=i===chosen?1.78:0
+  lid.v+=((goal-lid.a)*123-15.4*lid.v-2.5*cos(lid.a))*dt
+  lid.a+=lid.v*dt
+  if(lid.a<0){lid.a=0;lid.v*=-.16}
+  if(lid.a>1.87){lid.a=1.87;lid.v*=-.35}
+ }
+ if(reduced)return
+ for(let l of leaflets){
+  if(l.age){l.age+=dt;if(l.age>2.3)newLeaf(l,false);continue}
+  let t=l.phase+time*3.5
+  l.vx+=(windAt(l.x,l.z,time)*2+sin(t)*.65-l.vx)*dt*2
+  l.vz+=(.34*cos(t*.7)+.08-l.vz)*dt*2.7
+  l.vy+=(-9.81-l.vy*abs(l.vy)*(15+6*sin(t*1.35)))*dt
+  l.x+=dt*l.vx;l.y+=dt*l.vy;l.z+=dt*l.vz
+  let floorY=land(l.x,l.z)+.024
+  if(abs(abs(l.x)-1.03)<.74&&abs(l.z)<.54&&l.y<1.16&&chosen<0){newLeaf(l,false);continue}
+  if(l.y<floorY){l.y=floorY;l.age=dt}
+ }
+}
+// Directional light projects the canopy onto a 12-sample/metre ground grid.
+const shadow=new Float32Array(512*512)
+function cast(x,z,w,d,amount){
+ for(let i=max(0,floor((x-w)*12+256));i<min(512,(x+w)*12+256);i++)
+ for(let j=max(0,floor((z-d)*12+256));j<min(512,(z+d)*12+256);j++){
+  let index=i+j*512
+  shadow[index]=max(shadow[index],amount)
+ }
+}
+for(let t of trees){
+ let {x,y,z,r}=t
+ cast(x,z,r*.44,r*.42,.33)
+ for(let j=0;j<8;j++)cast(x-j*.045*y,z-j*.092*y,r*.15,r*.16,.34)
+ for(let j=0;j<36;j++){
+  let angle=rand()*6.28,rad=sqrt(rand())*r
+  cast(x-y*.53+cos(angle)*rad,z-y*.68+sin(angle)*rad,.13+rand()*.51,.18+rand()*.43,.16+rand()*.19)
+ }
+}
+for(let i of [-1,1]){
+ let x=1.03*i
+ cast(x,0,.81,.55,.56);cast(x-.16,-.4,.77,.58,.43);cast(x-.34,-.77,.73,.39,.32)
+}
+function chest(x,id){
+ let gold=id?0x54dfd6:0xffc344,base=id?0x22666e:0xb5591c,wood=id?0x43afa1:0xdf8732,trim=0x42271e,iron=0x46342b
+ // local lid-space rotates around the rear hinge
+ const a=lids[id].a,ca=cos(a),sa=sin(a)
+ function b(dx,y,z,w,h,d,col,mat=0,top=false){
+  if(top){let dy=y-.78,dz=z-.485; y=.78+ca*dy-sa*dz;z=.485+sa*dy+ca*dz}
+  box(x+dx,y,z,w,h,d,col,mat,1,0,top?a:0)
+ }
+ function lid(...args){b(...args,true)}
+ b(0,.102,0,1.46,.155,1.04,trim,5)
+ for(let i of [-1,1]){
+  b(i*.64,.43,0,.125,.61,.94,trim)
+  b(0,.44,i*.46,1.4,.62,.084,trim)
+  for(let j=0;j<3;j++)b(0,.259+j*.178,i*.509,1.3,.161,.025,j==1?base:wood,5)
+  b(i*.704,.43,0,.044,.51,.84,base,5)
+  for(let k of [-1,1]){
+   b(.644*i,.43,.476*k,.158,.65,.127,iron)
+   b(.644*i,.164,.483*k,.173,.092,.143,gold)
+   for(let y of [.29,.58])b(.647*i,y,.548*k,.054,.054,.032,0xe3b372)
+  }
+  b(i*.735,.475,0,.05,.178,.283,iron)
+  b(i*.76,.475,0,.05,.08,.2,gold)
+ }
+ b(0,.705,0,1.48,.079,1.09,trim)
+ b(0,.738,0,1.226,.045,.78,gold)
+ lid(0,.913,0,1.48,.345,1.07,trim,5)
+ lid(0,.913,0,1.505,.215,1.09,wood,5)
+ lid(0,1.094,0,1.298,.064,.9,wood,5)
+ for(let i of [-1,1]){
+  lid(i*.561,.932,0,.118,.384,1.107,iron,0)
+  lid(i*.561,1.129,0,.095,.015,.95,gold,0)
+  lid(i*.562,.93,-.556,.057,.059,.027,gold,0)
+  b(i*.557,.42,-.532,.062,.50,.029,iron)
+ }
+ b(0,.576,-.553,.316,.216,.077,iron)
+ lid(0,.737,-.582,.237,.342,.078,gold,0)
+ lid(0,.767,-.627,.092,.09,.024,trim,0)
+ lid(0,.712,-.628,.047,.11,.024,trim,0)
+}
+function sky(){
+ // A far-field sky, with a square sun and stepped mountain silhouettes
+ const cover=wx.cover,veil=cover*clamp(.36+(wx.haze-.03)*20,.36,.94)
+ for(let i=0;i<W;i++){
+  let u=(i-centerX)/F,dir=u*cy+sy,far=cy-u*sy
+  let a=Math.atan2(dir,far),t=Math.round(a*140)/140
+  let m=.109+.045*sin(t*13)+.03*cos(t*23)+.012*cos(t*87)+.064*sin(t*6+2)
+  let lighter=.10+.044*sin(t*14+.3)+.009*cos(t*224)
+  let sx=(.085*cy-sy)/max(.01,.085*sy+cy),sunY=day.sun/max(.01,.085*sy+cy)
+  let dx=(u-sx)*F/H
+  const mx=(u-(-.1*cy-sy)/max(.01,cy-.1*sy))*F/H,moonY=day.moon/max(.01,cy-.1*sy),cellA=floor(a*170)
+  for(let j=0;j<H;j++){
+   let k=(centerY-j)/F+pitch
+   if(k<-.08){buf[j*W+i]=rgb(mix(179*day.fr,wx.fr,cover),mix(211*day.fg,wx.fg,cover),mix(189*day.fb,wx.fb,cover));continue}
+   let v=clamp(k*1.72,0,1)
+   let dy=(k-sunY)*F/H,dist=dx*dx+dy*dy,gl=.011/(dist+.011)
+   let r=mix(day.hr,day.tr,v)+gl*day.gr,g=mix(day.hg,day.tg,v)+gl*day.gg,b=mix(day.hb,day.tb,v)+gl*day.gb
+   if(day.star&&k>.1){
+    // One sky cell in ninety holds a star.
+    const s=noise[(cellA*53+floor(k*170)*719)&65535]
+    if(s>.489){const a=day.star*(.45+(s-.489)*50);r=mix(r,236,a);g=mix(g,241,a);b=mix(b,255,a)}
+   }
+   let col=rgb(r,g,b)
+   if(abs(dx)<.037&&abs(dy)<.037)col=rgb(255,day.sg,day.sb)
+   if(day.moon>-.2){
+    const my=(k-moonY)*F/H,near=.006/(mx*mx+my*my+.006)
+    if(abs(mx)<.04&&abs(my)<.04){
+     // A square moon on a 6 by 6 grid, with a few darker cells.
+     const dull='010000001100001000000010010000000100'[floor((mx+.04)*75)+6*floor((my+.04)*75)]==='1'
+     col=dull?rgb(196,207,224):rgb(238,243,252)
+    }else col=rgb(r+near*70,g+near*82,b+near*100)
+   }
+   if(cover){
+    const band=1-.24*v
+    col=rgb(mix(col&255,wx.fr*band,cover),mix(col>>8&255,wx.fg*band,cover),mix(col>>16&255,wx.fb*band,cover))
+   }
+   const open=col
+   if(k<m)col=k>.185+.014*cos(t*40)?rgb(233*day.lr,239*day.lg,224*day.lb):rgb(156*day.fr,181*day.fg,201*day.fb)
+   if(k<lighter)col=rgb(120*day.fr,180*day.fg,184*day.fb)
+   if(cover&&col!==open)col=rgb(mix(col&255,wx.fr*.93,veil),mix(col>>8&255,wx.fg*.93,veil),mix(col>>16&255,wx.fb*.93,veil))
+   buf[j*W+i]=col
+  }
+ }
+}
+let mat,col,light,fog
+// Perspective-correct triangle rasterizer with reciprocal depth buffer.
+function tri(a,b,c){
+ let x0=a[0],y0=a[1],x1=b[0],y1=b[1],x2=c[0],y2=c[1]
+ let left=max(0,ceil(min(x0,x1,x2))),right=min(W-1,floor(max(x0,x1,x2))),top=max(0,ceil(min(y0,y1,y2))),bottom=min(H-1,floor(max(y0,y1,y2)))
+ if(left>right||top>bottom)return
+ let det=(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0)
+ if(abs(det)<.001)return
+ let ux=(y2-y0)/det,uy=(x0-x2)/det,vx=(y0-y1)/det,vy=(x1-x0)/det
+ let iz=a[2],dz=b[2]-iz,ez=c[2]-iz,tu=a[3],du=b[3]-tu,eu=c[3]-tu,tv=a[4],dv=b[4]-tv,ev=c[4]-tv
+ let r=(col>>16)*light*(wx.ar+warm),g=(col>>8&255)*light*(wx.ag+warm*.7),b1=(col&255)*light*(wx.ab+warm*.34),damp=1-.17*wx.rain,sun=(1-.8*wx.cover)*(1-.5*day.dark),dim=min(1,wx.ar)
+ let lit=unlit?rgb(mix(col>>16,wx.fr,fog),mix(col>>8&255,wx.fg,fog),mix(col&255,wx.fb,fog)):shade(col,light,fog)
+ for(let j=top;j<=bottom;j++){
+  let u=(left-x0)*ux+(j-y0)*uy,v=(left-x0)*vx+(j-y0)*vy,idx=j*W+left
+  for(let i=left;i<=right;i++,u+=ux,v+=vx,idx++){
+   if(u<-.00001||v<-.00001||u+v>1.00001)continue
+   let z=iz+dz*u+ez*v
+   if(z<=depth[idx])continue
+   depth[idx]=z
+   if(!mat){buf[idx]=lit;continue}
+   let s=floor((tu+du*u+eu*v)/z),t=floor((tv+dv*u+ev*v)/z)
+   let n=noise[(s*53+t*719)&65535],v1=noise[((s>>1)*107+(t>>1)*337)&65535],n2=noise[((s>>2)*113+(t>>2)*361)&65535]
+   let k=1+n*.11+v1*.10+n2*.065,sh=0
+   if(mat===1||mat===2){
+    sh=shadow[((s+256)&511)+(((t+256)&511)<<9)]
+    sh*=sun
+    if(sh)k-=sh*(.88+v1*.25)
+    k*=damp
+    if(mat===1&&n>.448)k+=.1
+   }
+   if(mat===3)k+=v1*.28+n*.23+(n<-.43?-.24:0)
+   if(mat===4)k+=noise[(s*89+(t>>3)*671)&65535]*.33
+   if(mat===5)k+=noise[(t*31+(s>>3)*113)&65535]*.19
+   if(mat===6)k+=noise[((s>>3)*13+t*157+floor(time*1.4))&65535]*.37
+   k*=1-fog
+   buf[idx]=rgb(r*k+wx.fr*fog-sh*18*dim,g*k+wx.fg*fog,b1*k+wx.fb*fog+sh*31*dim)
+  }
+ }
+}
+function quad(a,b,c,d,u,v,du,dv){
+ if(max(a[2],b[2],c[2],d[2])<.085)return
+ a[3]=d[3]=u;b[3]=c[3]=u+du;a[4]=b[4]=v;c[4]=d[4]=v+dv
+ let p=[a,b,c,d]
+ if(min(a[2],b[2],c[2],d[2])<.085){
+  let q=[]
+  for(let i=0;i<4;i++){
+   let m=p[i],n=p[(i+1)%4]
+   if(m[2]>=.085)q.push(m)
+   if((n[2]<.085)!=(m[2]<.085)){
+    let t=(.085-m[2])/(n[2]-m[2])
+    q.push(m.map((v,j)=>v+t*(n[j]-v)))
+   }
+  }
+  p=q
+ }
+ for(let a of p){
+  let z=1/a[2];a[0]=centerX+a[0]*F*z;a[1]=centerY-a[1]*F*z;a[2]=z;a[3]*=z;a[4]*=z
+ }
+ for(let i=2;i<p.length;i++)tri(p[0],p[i-1],p[i])
+}
+function draw(b){
+ let {x,y,z,w,h,d,tilt,wind}=b
+ let X=x-camX,Y=y-camY,Z=z-camZ,L=sy*X+cy*Z,A=cy*X-sy*Z,B=Y*cp-L*sp,C=L*cp+Y*sp,rad=w+h+d
+ if(C+rad<.085||abs(A)>C*centerX/F+rad*1.45+.14||abs(B)>C*centerY/F+rad*max(1.45,centerY/F+.14)+.14||C>44)return
+ if(wind){let dx=.09*windAt(x*.54,z*.54,time)*wind;A+=dx*cy;C+=dx*sy*cp;B-=dx*sy*sp}
+ let co=cos(tilt),si=sin(tilt)
+ let bY=co*Y+si*Z,bZ=co*Z-si*Y
+ let x1=cy*w,x2=-sy*sp*w,x3=sy*cp*w
+ let y1=-sy*si*h,y2=(cp*co-sp*cy*si)*h,y3=(cp*cy*si+sp*co)*h
+ let z1=-sy*co*d,z2=(-si*cp-sp*cy*co)*d,z3=(cp*cy*co-sp*si)*d
+ function pt(i,j,k){return [A+i*x1+j*y1+k*z1,B+i*x2+j*y2+k*z2,C+i*x3+j*y3+k*z3]}
+ let m=b.mat
+ col=m===3&&wx.snow?blend(b.c,0xeaf2fa,.42*wx.snow):b.c;fog=b.mat===9?0:clamp((C-wx.near)*wx.haze,0,.88+.1*wx.cover)
+ mat=C>19||m>=9?0:m;unlit=m===10;warm=0
+ if(day.lamp>.01&&m<9&&C<16){
+  // Lantern light falls off in steps, one block at a time.
+  for(const [lx,ly,lz] of lamps){
+   const near=1-Math.hypot(x-lx,y-ly-.14,z-lz)/5.2
+   if(near>warm)warm=near
+  }
+  warm=Math.round(warm*9)/9;warm*=warm*1.25*day.lamp
+ }
+ let scale=m===5?26:m===3?7:12
+ if(abs(bZ)>d){
+  let k=bZ>0?-1:1
+  light=b.lit*(m===9?.955:k===1?1.04:.82)
+  quad(pt(-1,-1,k),pt(1,-1,k),pt(1,1,k),pt(-1,1,k),(x-w)*scale,(y-h)*scale,w*2*scale,h*2*scale)
+ }
+ if(abs(X)>w){
+  let i=X>0?-1:1
+  light=b.lit*(m===9?.96:i===1?1.07:.64)
+  quad(pt(i,-1,-1),pt(i,-1,1),pt(i,1,1),pt(i,1,-1),(z-d)*scale,(y-h)*scale,d*2*scale,h*2*scale)
+ }
+ if(abs(bY)>h){
+  let j=bY>0?-1:1
+  light=b.lit*(m===9?1:j===1?1.095:.55)
+  // Snow settles on whatever faces the sky, except water and an open lid.
+  if(j===1&&wx.snow&&m!==9&&m!==6&&tilt<.3)col=blend(col,0xf3f8ff,min(.93,wx.snow*(m===2?.85:1.13)))
+  quad(pt(-1,j,-1),pt(1,j,-1),pt(1,j,1),pt(-1,j,1),(x-w)*scale,(z-d)*scale,2*w*scale,2*d*scale)
+ }
+}
+const still=scene.filter(b=>!b.wind&&b.mat!==6)
+const moving=scene.filter(b=>b.wind||b.mat===6)
+let cacheKey='',cachePixels,cacheZ
+function render(){
+ camera()
+ let key=[W,H,camX,camY,camZ,yaw,pitch,wx.cover.toFixed(2),wx.snow.toFixed(2),wx.rain.toFixed(2),wx.ar.toFixed(2),wx.fr.toFixed(0),wx.fb.toFixed(0),wx.haze.toFixed(3),day.tb.toFixed(0),day.hg.toFixed(0),day.sun.toFixed(3),day.moon.toFixed(3),day.star.toFixed(2),day.lamp.toFixed(2)].join()
+ if(key!==cacheKey){
+  depth.fill(0);sky()
+  for(let b of still)draw(b)
+  if(cachePixels?.length!==buf.length){cachePixels=buf.slice();cacheZ=depth.slice()}else{cachePixels.set(buf);cacheZ.set(depth)}cacheKey=key
+ }else{buf.set(cachePixels);depth.set(cacheZ)}
+ const dynamic=[]
+ store=dynamic
+ const gray=(wx.fr*.93/wx.ar)<<16&0xff0000|min(255,wx.fg*.93/wx.ag)<<8|min(255,wx.fb*.93/wx.ab)
+ const puff=blend(0xfffef5,gray,wx.cover*.9),puffLow=blend(0xfffdec,gray,wx.cover)
+ for(let [x,y,z,w] of clouds){
+  // Fewer clouds on a clear night, so the moon and stars show.
+  if(day.dark>.5&&wx.cover<.3&&z<34)continue
+  x=(x+time*.105+50)%100-50; if(y/abs(z)<.385) y+=z*.17
+  box(x,y,z,w,.61,2.1,puffLow,9)
+  box(x-w*.08,y+.6,z,w*.55,.93,1.5,puff,9)
+  box(x+w*.39,y+.28,z,w*.35,.38,1.73,puff,9)
+ }
+ chest(-1.03,0);chest(1.03,1)
+ for(let [x,y,z,h,c] of grass){
+  if(abs(x-camX)>12||abs(z-camZ)>12)continue
+  let dx=.15*h*windAt(x,z,time)
+  if(wx.snow)c=blend(c,0xeaf2fa,.4*wx.snow)
+  box(x,y+h*.25,z,.055,h*.5,.04,c)
+  box(x+dx,y+h*.75,z,.045,h*.5,.038,c)
+  box(x-.064,y+h*.38,z,.054,h*.5,.045,c)
+ }
+ for(let [x,y,z,c] of floral){
+  if(abs(x-camX)>15||abs(z-camZ)>15)continue
+  box(x,y+.2,z,.04,.4,.04,0x58802e)
+  box(x+.05,y+.19,z,.115,.07,.06,0x659735)
+  let dx=windAt(x,z,time)*.045
+  box(x+dx,y+.405,z,.225,.08,.094,c)
+  box(x+dx,y+.405,z,.085,.222,.093,c)
+  box(x+dx,y+.405,z-.04,.088,.087,.074,0xffb328)
+ }
+ for(let l of leaflets){
+  let sz=min(1,max(.12,Math.hypot(l.x-camX,l.z-camZ)/1.25))*min(1,(2.31-l.age)*2)
+  box(l.x,l.y,l.z,.079*sz,.013*sz,.124*sz,l.c,0,1,0,l.age?0:time*3.2+l.phase)
+ }
+ lamps.forEach(([x,y,z],i)=>{
+  const glow=day.lamp*(.93+.07*sin(time*7+i*2)*sin(time*3.1+i))
+  box(x,y+.135,z,.15,.19,.15,blend(0x8f7f5c,0xffcf6e,glow),day.lamp>.05?10:0)
+ })
+ // Dust in the sunlight by day, fireflies after dark.
+ if(day.dark>.5)for(let [x,y,z,a] of motes){
+  const s=.024*max(0,sin(1.1*time+a*4))*(day.dark*2-1)*(1-wx.rain)*(1-wx.snow)
+  if(s>.004)box(x+.6*sin(a+time*.5),y*.75+.25+.25*sin(a*2+time*.4),z+.4*cos(a+time*.37),s,s,s,0xdcff72,10)
+ }
+ else for(let [x,y,z,a] of motes){
+  let s=.014*(1+.53*sin(2*time+a))*(1-wx.cover)*(1-2*day.dark)
+  if(s<.002)break
+  box(x+.25*sin(a+time),y+.17*sin(a+time*.64),z,s,s,s,0xffffaa,0,1.5)
+ }
+ for(let b of dynamic)draw(b)
+ for(let b of moving)draw(b)
+ store=scene
+ // Soft glare around the sun, attenuated when it is behind the canopy.
+ let sx=centerX+F*(.085*cy-sy)/max(.01,.085*sy+cy),sunY=centerY-F*(day.sun/max(.01,.085*sy+cy)-pitch)
+ const glare=(1-wx.cover)*day.glare
+ if(glare>.03&&sx>0&&sx<W&&sunY>0&&sunY<H&&depth[floor(sunY)*W+floor(sx)]<.09){
+  for(let y=0;y<H*.77;y++)for(let x=max(0,floor(sx-H*.78));x<min(W,sx+H*.48);x++){
+    let i=y*W+x,dx=(x-sx)/H,dy=(y-sunY)/H
+    let a=dx+.43*dy,streak=dy>0&&abs(a)<.3?max(0,1-abs(a)*3.33)*min(1,dy*9)*(.7+.58*cos(vel(a,dy))+.28*sin(vel(a,dy)*.53))*.09:0
+    let g=(.235/(1+22*(dx*dx+dy*dy))+streak)*clamp((.77-y/H)*2,0,1)*glare
+    let c=buf[i]
+    buf[i]=rgb((c&255)+g*155,(c>>8&255)+g*96,(c>>16&255)+g*37)
+  }
+ }
+ // A soft halo around each lantern that is in sight.
+ if(day.lamp>.05)for(const [x,y,z] of lamps){
+  const [u,v,d]=project(x,y+.135,z);if(d<.4||u<0||v<0||u>=W||v>=H||depth[floor(u)+floor(v)*W]>1/max(.01,d-.3))continue
+  const reach=min(H*.6,F*1.05/d)
+  for(let j=max(0,floor(v-reach));j<min(H,v+reach);j++)for(let i=max(0,floor(u-reach));i<min(W,u+reach);i++){
+   const far=1-Math.hypot(i-u,j-v)/reach;if(far<=0)continue
+   const n=i+j*W,c=buf[n],g=far*far*.42*day.lamp
+   buf[n]=rgb((c&255)+g*225,(c>>8&255)+g*140,(c>>16&255)+g*48)
+  }
+ }
+}
+// Rain and snow live in a box that wraps around the viewer. They are drawn
+// straight into the frame and tested against the depth buffer.
+const drops=Array.from({length:1150},()=>[Math.random()*18,Math.random()*9,Math.random()*18,Math.random()])
+const wrap=(v,n)=>((v%n)+n)%n
+function dot(x,y,w,h,z,r,g,b,a){
+ for(let j=max(0,y);j<min(H,y+h);j++)for(let i=max(0,x);i<min(W,x+w);i++){
+  const n=j*W+i
+  if(z<=depth[n])continue
+  const c=buf[n]
+  buf[n]=rgb(mix(c&255,r,a),mix(c>>8&255,g,a),mix(c>>16&255,b,a))
+ }
+}
+function falling(){
+ if(reduced)return
+ const drop=1-.42*day.dark,lean=.09*wx.wind,px1=max(1,Math.round(H/430))
+ for(const [amount,snowy] of [[wx.rain,false],[wx.snow,true]]){
+  const n=floor(drops.length*min(1,snowy?amount*1.25:amount))
+  for(let i=0;i<n;i++){
+   const [a,b,c,q]=drops[i],fall=snowy?.75+q*.6:9.5+q*3
+   const x=camX-9+wrap(a+(snowy?time*.35*wx.wind+.35*sin(time*(.7+q)+q*40):time*fall*lean)-camX,18)
+   const y=camY-3.4+wrap(b-time*fall-camY,9),z=camZ-9+wrap(c+(snowy?.3*cos(time*.8+q*30):0)-camZ,18)
+   if(y<land(x,z))continue
+   const p=project(x,y,z)
+   if(p[2]<.45||p[0]<-9||p[0]>W+9||p[1]<-60||p[1]>H+60)continue
+   const near=1/p[2]
+   if(snowy){
+    const size=clamp(Math.round(F*(.026+q*.018)*near),1,8)
+    dot(floor(p[0]),floor(p[1]),size,size,near,250*drop,253*drop,255*drop,clamp(1.1-p[2]*.055,.35,.95))
+   }else{
+    const top=project(x-lean*.42,y+.42,z)
+    if(top[2]<.3)continue
+    const h=clamp(ceil(p[1]-top[1]),2,floor(H*.16)),alpha=clamp(.44-p[2]*.018,.16,.4)
+    for(let j=0;j<h;j++)dot(floor(top[0]+(p[0]-top[0])*j/h),floor(top[1])+j,p[2]<1.7?px1+1:px1,1,near,214*drop,232*drop,242*drop,alpha)
+   }
+  }
+ }
+ // Short-lived splashes where the rain lands.
+ for(let i=0;i<wx.rain*170;i++){
+  const [a,,c,q]=drops[i],beat=time*2.6+q*9,turn=floor(beat),age=beat-turn
+  if(age>.55)continue
+  const x=camX-7+wrap(a*3.7+turn*5.31-camX,14),z=camZ-7+wrap(c*2.9+turn*3.77-camZ,14)
+  const p=project(x,land(x,z)+.03,z)
+  if(p[2]<.6)continue
+  const w=clamp(Math.round(F*(.025+age*.09)/p[2]),1,11)
+  dot(floor(p[0]-w/2),floor(p[1]),w,1,1/p[2]+.02,225,239,246,.5*(1-age/.55))
+ }
+}
+// A flash is several strokes down one channel. Each appears at full brightness
+// at once, then dies away; the later ones are weaker and give it its flicker.
+const strokes=(ms,list,fade)=>{let v=0;for(const [at,power] of list)if(ms>=at)v=max(v,power*Math.exp((at-ms)/fade));return v}
+// A blocky bolt: straight beams of equal height, kinked where they join, with a
+// few shorter arms that break away and lean out. Each part lists its joints.
+function lightningTree(x0,y0,x1,y1,count){
+ const parts=8,rise=(y1-y0)/parts,wide=abs(rise),trunk=[[x0,y0]]
+ for(let i=1,off=0,turn=Math.random()<.5?1:-1;i<=parts;i++){
+  // Wander by uneven amounts, sometimes twice the same way, always kinking at a joint.
+  if(Math.random()<.72||abs(off)>wide)turn=off>0?-1:off<0?1:-turn
+  off+=turn*wide*(.12+Math.random()*Math.random()*1.05)
+  trunk.push([mix(x0,x1,i/parts)+off,y0+rise*i])
+ }
+ const tree=[{pts:trunk,from:0,level:0}],first=Math.random()<.5?1:-1
+ for(let n=0;n<count;n++){
+  const i=1+floor(n*(parts-3)/count+Math.random()*1.4),side=n%2?-first:first,arm=[trunk[i]]
+  const joints=2+floor(Math.random()*2)
+  for(let k=1;k<=joints;k++)arm.push([arm[k-1][0]+side*wide*(k%2?.75+Math.random()*.5:.2+Math.random()*.3),arm[k-1][1]+rise*.8])
+  tree.push({pts:arm,from:i,level:1})
+ }
+ return tree
+}
+// Nested see-through shells around a white core, widest first.
+const shells=[[6,'#5f6dff',.3],[4,'#8391ff',.42],[3,'#c3ccff',.8],[2,'#ffffff',1]]
+let nextBolt=0,struckAt=-9,far=[]
+function lightning(dt){
+ // One strike at a time, never a strobe, and none with Reduce Motion.
+ if(reduced||wx.storm<.7){flash=0;struckAt=-9;nextBolt=time+2.5;return}
+ if(time>nextBolt&&!leaving){
+  struckAt=time;nextBolt=time+6+Math.random()*8
+  // Somewhere ahead, a long way off, so its thunder comes later than its light.
+  const a=yaw+(Math.random()-.5)*.8,x=camX+sin(a)*24,z=camZ+cos(a)*24,side=[cos(a),-sin(a)]
+  far=lightningTree(0,19,(Math.random()-.5)*5,-1,3).map(b=>({level:b.level,pts:b.pts.map(([u,y])=>[x+side[0]*u,y,z+side[1]*u])}))
+  sound.thunder(1.1+Math.random()*1.8)
+ }
+ const ms=(time-struckAt)*1000
+ flash=ms>900?0:max(strokes(ms,[[0,1],[170,.6]],65),strokes(ms,[[0,.16]],260))
+}
+function distantBolt(){
+ const ms=(time-struckAt)*1000,trunk=strokes(ms,[[0,1],[90,.8],[170,.9]],70),twigs=strokes(ms,[[0,.8]],45)
+ if(trunk<.04)return
+ for(const {level,pts} of far){
+  const a=level?twigs:trunk;if(a<.04)continue
+  const seen=pts.map(p=>project(...p));if(seen.some(p=>p[2]<1))continue
+  const block=max(1,Math.round(H/200)),core=F*(level?.05:.085)/seen[0][2]
+  for(const [size,tone,alpha] of shells){
+   const c=parseInt(tone.slice(1),16),wide=max(block,Math.round(core*size/block)*block)
+   for(let i=1;i<seen.length;i++){
+    const [ax,ay]=seen[i-1],[bx,by]=seen[i],end=floor(by/block)*block
+    for(let y=floor(ay/block)*block;y<end;y+=block)
+     dot(Math.round((mix(ax,bx,(y-ay)/(by-ay))-wide/2)/block)*block,y,wide,block,1/seen[i][2],c>>16,c>>8&255,c&255,a*alpha)
+   }
+  }
+ }
+}
+function brighten(){
+ const a=flash*.5
+ for(let i=0;i<buf.length;i++){const c=buf[i];buf[i]=rgb(mix(c&255,222,a),mix(c>>8&255,232,a),mix(c>>16&255,250,a))}
+}
+function vel(a,dy){return a*25/(max(.01,dy)+.17)+.17*sin(time*.48)}
+
+// The world uses +Z forward. Mirror Z once at the Web Audio boundary.
+const sound=(()=>{
+ let ac,master,air,water,wet,enabled=true,nextBird=0,nextWave=0,last=0,white
+ const normalLevel=.265,readingLevel=.022
+ try{enabled=localStorage.getItem('grove-silent')!=='yes'}catch{}
+ const key=document.getElementById('audio'),woods=[[-4,3.4,-2],[5,3.8,4],[-6,4,-9],[8,4,-4],[-5,3,12],[7,3.6,14]]
+ function near(x,y,z,reach=2.6){
+  const p=ac.createPanner()
+  p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=reach;p.rolloffFactor=1.45;p.maxDistance=60
+  p.setPosition(x,y,-z);p.connect(master)
+  return p
+ }
+ function level(n,v,t=.065){n.setTargetAtTime(v,ac.currentTime,t)}
+ function listen(){
+  const l=ac.listener,c=cos(yaw),s=sin(yaw),v=sin(pitch),h=cos(pitch)
+  if(l.forwardX){
+   const values=[camX,camY,-camZ,s*h,v,-c*h,-s*v,h,c*v]
+   ;[l.positionX,l.positionY,l.positionZ,l.forwardX,l.forwardY,l.forwardZ,l.upX,l.upY,l.upZ].forEach((n,i)=>level(n,values[i],.018))
+  }else{l.setPosition(camX,camY,-camZ);l.setOrientation(s*h,v,-c*h,-s*v,h,c*v)}
+ }
+ // Keep upper frequencies out of the ambience, without changing
+ // the sound of footsteps, the chest latches or the birds.
+ function soften(out,cutoff){
+  const filter=ac.createBiquadFilter()
+  filter.type='lowpass';filter.frequency.value=cutoff;filter.Q.value=-3
+  filter.connect(out)
+  return filter
+ }
+ function rustle(out,hz,q,vol,at=0,duration=0){
+  const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain()
+  b.buffer=white;b.loop=true;f.type='bandpass';f.frequency.value=hz;f.Q.value=q
+  b.connect(f);f.connect(g);g.connect(out)
+  g.gain.value=vol
+  if(duration){
+   g.gain.setValueAtTime(.00001,at);g.gain.linearRampToValueAtTime(vol,at+min(.028,duration*.17))
+   g.gain.exponentialRampToValueAtTime(.00001,at+duration)
+  }
+  b.start(at,Math.random()*3)
+  if(duration)b.stop(at+duration+.02)
+  return {gain:g.gain,band:f.frequency}
+ }
+ function tone(out,f,end,volume,t,duration,wave='sine'){
+  let o=ac.createOscillator(),g=ac.createGain()
+  o.type=wave;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+duration*.83)
+  g.gain.setValueAtTime(.00001,t);g.gain.linearRampToValueAtTime(volume,t+min(.022,duration*.16));g.gain.exponentialRampToValueAtTime(.00001,t+duration)
+  o.connect(g);g.connect(out);o.start(t);o.stop(t+duration+.015)
+ }
+ function create(){
+  const Audio=window.AudioContext||window.webkitAudioContext
+  ac=new Audio();master=ac.createGain();master.gain.value=0
+  const guard=ac.createDynamicsCompressor()
+  master.connect(guard);guard.connect(ac.destination)
+  white=ac.createBuffer(1,ac.sampleRate*5,ac.sampleRate)
+  const data=white.getChannelData(0)
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+  listen()
+  air=[[-5,3,-4],[5,3,1],[1,3,13],[4,4,-10]].map(([x,y,z],i)=>{
+   const shade=soften(near(x,y,z,4),460)
+   const layer=rustle(shade,185+i*28,1.12,0)
+   return {...layer,x,z,cut:shade.frequency}
+  })
+  water=[-6,2.6,8].map(x=>{
+   const bus=ac.createGain()
+   bus.gain.value=0
+   bus.connect(soften(near(x,.04,7,2.8),1150))
+   rustle(bus,680,.85,.029)
+   return {x,gain:bus.gain}
+  })
+  wet=[[-4,4,-3],[4,4,-3],[0,4,5]].map(([x,y,z],i)=>{
+   const bus=ac.createGain()
+   bus.gain.value=0;bus.connect(soften(near(x,y,z,6),3600))
+   rustle(bus,1500+i*330,.42,.075)
+   return bus.gain
+  })
+  nextBird=ac.currentTime+4;nextWave=ac.currentTime+2.5
+ }
+ function unlock(){
+  if(!enabled||document.hidden)return
+  try{
+   if(!ac)create()
+   key.setAttribute('aria-pressed','true');key.title='Mute spatial audio (M)'
+   if(ac.state!=='running')ac.resume().catch(()=>{enabled=false;key.setAttribute('aria-pressed','false');say('Click the speaker to enable sound.')})
+   level(master.gain,opened>=0?readingLevel:normalLevel,.22)
+  }catch{enabled=false;key.hidden=true;say('Spatial audio unavailable in this browser.')}
+ }
+ function toggle(){
+  enabled=!ac||!enabled
+  try{localStorage.setItem('grove-silent',enabled?'no':'yes')}catch{}
+  key.setAttribute('aria-pressed',String(enabled))
+  key.title=enabled?'Mute spatial audio (M)':'Enable spatial audio (M)'
+  if(enabled)unlock();else if(master)level(master.gain,0,.016)
+  if(!key.hidden)say(enabled?'Spatial audio on · Try headphones':'Sound muted',1700)
+ }
+ key.onclick=toggle
+ addEventListener('pointerdown',e=>{if(!key.contains(e.target)&&(!ac||ac.state!=='running'))unlock()},{capture:true})
+ addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()!=='m'&&e.target!==key&&(!ac||ac.state!=='running'))unlock()})
+ document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else if(enabled)unlock()})
+ function bankLevel(x,z){
+  const a=clamp((6.5-Math.hypot(camX-x,camZ-z))/4.5,0,1)
+  return a*a*(3-2*a)
+ }
+ function update(){
+  if(!enabled||!ac||ac.state!=='running')return
+  listen()
+  const t=ac.currentTime
+  if(t-last>.075){
+   last=t
+   // A front passes through the canopy from left to right. The rising
+   // part of a gust is brighter; the troughs fall almost to silence.
+   air.forEach(({gain,band,cut,x,z},i)=>{
+    const phase=t-.15*x-.036*z
+    const swell=clamp(.45+.31*sin(phase*.82)+.24*sin(.37*phase+.85)+.12*sin(1.52*phase),0,1)
+    const local=clamp(windAt(x,z,t),0,1)
+    const gust=swell*swell*(.62+.38*local)
+    level(gain,.001+.083*gust,.30)
+    level(band,152+i*22+145*swell+32*local,.34)
+    level(cut,370+450*gust,.40)
+   })
+   wet.forEach(g=>level(g,wx.rain,.4))
+   water.forEach(({x,gain})=>level(gain,bankLevel(x,7),.38))
+  }
+  if(t>nextBird&&(wx.rain>.15||wx.snow>.3||day.dark>.6))nextBird=t+5
+  if(t>nextBird){
+   const src=woods[floor(Math.random()*woods.length)],p=near(...src,4)
+   const f=1250+Math.random()*720
+   for(let i=0;i<2;i++){
+    const u=t+.23*i,n=f*(i===1?1.21:1)
+    tone(p,n,n*1.32,.026,u,.12);tone(p,n*1.24,n*1.04,.014,u+.082,.097)
+   }
+   nextBird=t+8+Math.random()*9
+  }
+  if(t>nextWave){
+   const x=Math.random()*16-8,z=6+Math.random()*2
+   const volume=bankLevel(x,z)
+   if(volume>.02)rustle(soften(near(x,0,z),1000),650,.8,.033*volume,t,1.8)
+   nextWave=t+3.5+Math.random()*4
+  }
+ }
+ function step(x,y,z){
+  if(!enabled||!ac||ac.state!=='running')return
+  const p=near(x,y+.06,z,1.4),t=ac.currentTime,wood=bridge(x,z),path=abs(x)<1.35&&z<1.6
+  tone(p,wood?175:96,wood?101:44,wood?.13:.078,t,.135,'triangle')
+  rustle(p,wood?660:path?720:1270,.65,.16,t,.14)
+  rustle(p,wood?1090:path?2650:2900,1.1,.045,t+.034,.185)
+ }
+ function chestSound(id,opening){
+  if(!enabled||!ac||ac.state!=='running')return
+  let p=near(id?1.03:-1.03,.88,-.46,3),t=ac.currentTime
+  rustle(p,850,1,.28,t,.09);tone(p,260,85,.19,t,.15,'triangle')
+  if(!opening)return
+  tone(p,142,307,.063,t+.06,.32,'triangle')
+  const root=id?493.88:392
+  ;[1,1.5,2].forEach((ratio,i)=>tone(p,root*ratio,root*ratio,.075/(1+i*.4),t+.16+i*.105,.46))
+ }
+ function thunder(wait,close){
+  if(!enabled||!ac||ac.state!=='running')return
+  const t=ac.currentTime+wait,p=near(Math.random()*30-15,12,16,16)
+  rustle(soften(p,240),95,.5,1.25,t,3.6);rustle(soften(p,420),180,.6,.42,t+.12,1.5)
+  // Nearby, the sound starts with a sharp crack.
+  if(close){rustle(p,2600,.45,.8,t,.12);rustle(p,900,.5,.9,t+.05,.4)}
+ }
+ return {update,step,thunder,chest:chestSound,toggle,duck(reading){if(enabled&&master)level(master.gain,reading?readingLevel:normalLevel,.18)}}
+})()
+
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false}),panel=$('paper'),game=$('game'),tags=[$('resume'),$('letter')],docs=[$('cv'),$('note')]
+const font={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[15,16,16,19,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31]}
+for(const el of document.querySelectorAll('.pixel')){
+ const word=el.textContent;let path='',x=0
+ for(let ch of word.toUpperCase()){
+  if(ch===' '){x+=4;continue}
+  font[ch].forEach((bits,y)=>{for(let j=0;j<5;j++)if(bits&(16>>j))path+='M'+(x+j)+' '+y+'h1v1h-1z'})
+  x+=6
+ }
+ el.innerHTML='<svg role="img" aria-label="'+word+'" viewBox="0 0 '+(x-1)+' 7"><title>'+word+'</title><path fill="currentColor" d="'+path+'"/></svg>'
+}
+let slow=matchMedia('(prefers-reduced-motion: reduce)').matches
+reduced=slow;let imageData,screenW,screenH,focusX=0,focusY=0,aimX=0,aimY=0,parallax=0,auto=-1,opened=-1,pending=0,held=new Set(),touchDrive=0,drag=null,last=0,carry=0,tipTime=0,hot=-1,hit=[]
+let pixelBudget=301000,cost=0,framesMeasured=0
+function fit(){
+ screenW=innerWidth;screenH=innerHeight
+ let scale=min(1,Math.sqrt(pixelBudget/(screenW*screenH)))
+ resize(canvas.width=Math.round(screenW*scale),canvas.height=Math.round(screenH*scale))
+ imageData=new ImageData(frame,W,H)
+ last=0
+}
+// Resizing clears the canvas, so always draw again before the next paint.
+let refit=false
+fit();addEventListener('resize',()=>{fit();last=0})
+function say(s,ms=3200){clearTimeout(tipTime);$('notice').textContent=s;if(ms)tipTime=setTimeout(()=>{$('notice').textContent=''},ms)}
+function reset(){yaw=Math.atan2(sin(yaw),cos(yaw));aimX=aimY=focusX=focusY=parallax=0;anchor=null}
+$('center').onclick=()=>{reset();say('View centered',1000)}
+// Weather follows the visitor. A rough position comes from their internet
+// address, so there is no permission prompt; if that is blocked, the city in
+// their time zone stands in. If both fail, the grove simply stays sunny.
+const names={clear:'Sunny',cloudy:'Cloudy',fog:'Foggy',rain:'Rain',snow:'Snow',storm:'Thunderstorm'}
+const icons={clear:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2',cloudy:'M7 19a5 5 0 0 1 0-10a6 6 0 0 1 11 2a4 4 0 0 1 0 8z',fog:'M3 6h14M6 10h15M3 14h15M7 18h12',rain:'M7 14a4 4 0 0 1 0-9a6 6 0 0 1 11 1a4 4 0 0 1 0 8zM8 17l-1 4m6-4-1 4m6-4-1 4',snow:'M12 2v20M3.500 7l17 10M20.500 7l-17 10',storm:'M7 13a4 4 0 0 1 0-9a6 6 0 0 1 11 1a4 4 0 0 1 0 8M13 10l-4 6h5l-3 6'}
+const moonIcon='M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z'
+let live=null,shown='clear',trying=false
+// The time of day follows the visitor's own sunrise and sunset. Until those
+// arrive, or if they can't be looked up, the clock on their device stands in.
+const minute=6e4
+let sunrise=new Date().setHours(6,30,0,0),sunset=new Date().setHours(18,0,0,0),polar='',period='morning',tryHour=''
+function sunClock(){
+ if(polar)return [polar,polar,0]
+ const now=Date.now(),shift=floor((now-sunrise+4*60*minute)/864e5)*864e5,up=sunrise+shift,down=sunset+shift,noon=(up+down)/2
+ const marks=[[up-50*minute,'night'],[up+10*minute,'morning'],[noon-60*minute,'morning'],[noon+30*minute,'afternoon'],[down-100*minute,'afternoon'],[down-15*minute,'evening'],[down+8*minute,'evening'],[down+50*minute,'night']]
+ for(let i=1;i<marks.length;i++)if(now<marks[i][0])return [marks[i-1][1],marks[i][1],clamp((now-marks[i-1][0])/max(1,marks[i][0]-marks[i-1][0]),0,1)]
+ return ['night','night',0]
+}
+function setHour(){
+ const [from,to,part]=tryHour?[tryHour,tryHour,0]:sunClock()
+ for(const k in goalDay)goalDay[k]=mix(hours[from][k],hours[to][k],part)
+ const next=part<.5?from:to
+ if(next!==period){period=next;label()}
+}
+function setSky(kind,tune={}){
+ shown=kind;Object.assign(goalWx,fair,skies[kind],tune)
+}
+function label(){
+ // Nobody calls it sunny once the sun is going down.
+ const late=period==='evening'||period==='night',plain=n=>late&&n==='Sunny'?'Clear':n
+ const text=trying||!live?plain(names[shown]):[live.city,live.temp,plain(live.name)].filter(Boolean).join(' · ')
+ $('skytext').textContent=text;$('skyicon').setAttribute('d',period==='night'&&shown==='clear'?moonIcon:icons[shown])
+ for(const b of $('wpick').children)b.setAttribute('aria-pressed',b.value===(trying?shown:''))
+ for(const b of $('tpick').children)b.setAttribute('aria-pressed',b.value===tryHour)
+ $('sky').setAttribute('aria-label','Weather: '+text+'. Time of day: '+period+'. Choose others')
+ $('credit').hidden=trying||!live
+}
+function showLive(){trying=false;if(live)setSky(live.kind,live.tune);else setSky('clear');label()}
+function pickMenu(open){$('picker').hidden=!open;$('sky').setAttribute('aria-expanded',open)}
+$('sky').onclick=()=>pickMenu($('picker').hidden)
+// "Live" follows the visitor's own weather and sun.
+function chips(box,choices,choose){
+ for(const [value,text] of [['','Live'],...choices]){
+  const b=document.createElement('button');b.type='button';b.value=value;b.textContent=text
+  b.onclick=()=>{choose(value);label()};box.append(b)
+ }
+}
+chips($('wpick'),Object.keys(skies).map(k=>[k,names[k]]),kind=>{if(kind){trying=true;setSky(kind)}else showLive()})
+chips($('tpick'),Object.keys(hours).map(k=>[k,k[0].toUpperCase()+k.slice(1)]),hour=>{tryHour=hour;setHour()})
+addEventListener('pointerdown',e=>{if(!e.target.closest('#weather'))pickMenu(false)})
+function decode(code){
+ const heavy=[55,57,65,67,75,82,86].includes(code)?1:[53,63,73,81].includes(code)?.75:.5
+ if(code>=95)return ['storm']
+ if(code>=71&&code<=77||code===85||code===86)return ['snow',{snow:.55+.45*heavy},heavy===1?'Heavy snow':'Snow']
+ if(code>=51&&code<=57)return ['rain',{rain:.22+.16*heavy},'Drizzle']
+ if(code>=61&&code<=82)return ['rain',{rain:.3+.7*heavy},heavy===1?'Heavy rain':'Rain']
+ if(code===45||code===48)return ['fog']
+ if(code===3)return ['cloudy']
+ if(code===2)return ['clear',{cover:.32},'Partly cloudy']
+ return ['clear']
+}
+async function getJSON(url){
+ const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),6000)
+ try{
+  const r=await fetch(url,{signal:stop.signal,credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!r.ok)throw Error(r.status)
+  return await r.json()
+ }finally{clearTimeout(timer)}
+}
+async function locatePerson(){
+ try{
+  const g=await getJSON('https://get.geojs.io/v1/ip/geo.json'),lat=parseFloat(g.latitude),lon=parseFloat(g.longitude)
+  if(Number.isFinite(lat)&&Number.isFinite(lon))return {lat,lon,city:typeof g.city==='string'?g.city:''}
+ }catch{}
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'',city=zone.split('/').pop().replace(/_/g,' ')
+ if(!zone.includes('/')||zone.startsWith('Etc/'))throw Error('No location')
+ const hits=(await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=10&name='+encodeURIComponent(city))).results||[]
+ const hit=hits.find(h=>h.timezone===zone)
+ if(!hit)throw Error('No location')
+ return {lat:hit.latitude,lon:hit.longitude,city}
+}
+let place=null,checked=0
+async function refreshWeather(){
+ checked=Date.now()
+ try{
+  place??=await locatePerson()
+  // One decimal place is about 11 km: enough for weather, no closer.
+  const {current,daily}=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+place.lat.toFixed(1)+'&longitude='+place.lon.toFixed(1)+'&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&forecast_days=1&timeformat=unixtime&timezone=auto')
+  if(!Number.isFinite(current?.weather_code))throw Error('No weather')
+  const up=daily?.sunrise?.[0]*1000,down=daily?.sunset?.[0]*1000
+  // Near the poles the sun may not rise or set at all today.
+  if(up>0&&down-up>2*60*minute&&down-up<23*60*minute){sunrise=up;sunset=down;polar=''}
+  else polar=current.is_day===0?'night':current.is_day===1?'afternoon':polar
+  setHour()
+  const [kind,tune={},name=names[kind]]=decode(current.weather_code),us=/-(US|LR|MM)\b/i.test(navigator.language)
+  const c=current.temperature_2m,temp=Number.isFinite(c)?Math.round(us?c*1.8+32:c)+(us?'°F':'°C'):''
+  live={kind,tune,name,temp,city:place.city}
+  if(!trying)showLive()
+ }catch{}
+}
+const asked=new URLSearchParams(location.search).get('weather')
+label()
+if(Object.hasOwn(skies,asked??'')){trying=true;setSky(asked);label()}
+{const t=new URLSearchParams(location.search).get('time');if(Object.hasOwn(hours,t??''))tryHour=t}
+setHour();Object.assign(day,goalDay);label()
+refreshWeather()
+setInterval(setHour,3e4)
+setInterval(()=>{if(!document.hidden&&Date.now()-checked>9e5)refreshWeather()},6e4)
+// Lets the website offer a way back, in this tab only.
+try{if(location.pathname.startsWith('/grove'))sessionStorage.setItem('grove-return','/grove/snap/')}catch{}
+let sensitivity=2
+const gainControl=$('gain')
+function setGain(v){
+ sensitivity=clamp(Number(v)||2,1,4)
+ gainControl.value=sensitivity
+ $('level').textContent=sensitivity.toFixed(1)+'×'
+}
+try{setGain(localStorage.getItem('grove-gain'))}catch{setGain(2)}
+gainControl.onpointerup=()=>gainControl.blur()
+gainControl.oninput=()=>{
+ setGain(gainControl.value)
+ try{localStorage.setItem('grove-gain',String(sensitivity))}catch{}
+}
+function stopMove(){
+ touchDrive=0;held.clear();drive=strafe=0;drag=null;run=false
+}
+function home(z=start){
+ if(opened>=0||chosen>=0)return
+ stopMove();reset();auto=-1
+ px=camX=leanX=footY=yaw=velocity=vx=vz=walkYaw=stepTravel=0
+ camZ=pz=z;camY=1.62;pitch=-.115;hot=-1
+}
+function select(i){
+ if(opened>=0||chosen>=0)return
+ stopMove();reset();vx=vz=0
+ dismissWelcome();endHint()
+ route=routeToChest(i)
+ if(!route){auto=-1;say('Move closer to the chest and try again.');return}
+ auto=i;say('')
+}
+function display(i){
+ window.portfolioAnalytics?.track(i ? 'grove_cover_letter_open' : 'grove_resume_open');
+ stopMove();sound.duck(true);opened=i;chosen=i;auto=-1
+ panel.hidden=false;game.inert=true;panel.setAttribute('aria-label',i?'Cover letter':'Resume')
+ docs.forEach((el,j)=>el.hidden=j!==i);panel.scrollTop=0;$('close').focus({preventScroll:true})
+}
+function hide(){
+ if(opened<0)return
+ let old=opened;sound.duck(false);sound.chest(chosen,false)
+ opened=chosen=-1;panel.hidden=true;game.inert=false;game.classList.remove('opening')
+ tags[old].focus({preventScroll:true});last=0
+}
+$('close').onclick=hide
+for(let b of document.querySelectorAll('[data-doc]'))b.onclick=()=>display(+b.dataset.doc)
+tags.forEach((t,i)=>t.onclick=()=>select(i))
+async function expand(){
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Full screen is unavailable in this browser.')}
+}
+$('expand').onclick=expand
+if(!document.fullscreenEnabled)$('expand').hidden=true
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.target===gainControl&&e.key.startsWith('Arrow'))return
+ if(opened>=0){
+  if(e.key==='Escape'){e.preventDefault();hide()}
+  if(e.key==='Tab'){
+   let items=[$('close'),...docs[opened].querySelectorAll('a,button')]
+   if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}
+   else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}
+  }
+  return
+ }
+ let k=e.key.toLowerCase()
+ if(k==='escape'&&!$('picker').hidden){pickMenu(false);$('sky').focus();return}
+ if(k==='escape'&&hinting){endHint();return}
+ if(['arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){
+  held.add(k);if(chosen<0)auto=-1;e.preventDefault()
+ }
+ if(e.repeat)return
+ if(k==='1'||k==='2')select(+k-1)
+ if(k==='3'&&chosen<0)$('site').click()
+ if(k==='r'){reset();say('View centered',1100)}
+ if(k==='h'){home();say('Back on the path',1150)}
+ if(k==='m')sound.toggle()
+ if(k==='f')expand()
+ if(k==='escape'&&chosen<0){auto=-1;reset()}
+})
+addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));addEventListener('blur',stopMove)
+for(let key of ['forward','back']){
+ let b=$(key)
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touchDrive=key==='forward'?1:-1;if(chosen<0)auto=-1}
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>touchDrive=0
+}
+function locate(e){return hit.findIndex(h=>h&&e.clientX>=h[0]&&e.clientX<=h[2]&&e.clientY>=h[1]&&e.clientY<=h[3])}
+canvas.onpointerdown=e=>{if(chosen>=0)return;drag=[e.clientX,e.clientY,aimX,aimY];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{
+ if(!drag){hot=locate(e);canvas.style.cursor=hot<0?'grab':'pointer';return}
+ let sx=e.clientX-drag[0],sy=e.clientY-drag[1]
+ if(abs(sx)+abs(sy)>5)drag[4]=1
+ if(drag[4]){auto=-1;aimX=drag[2]-sx/innerWidth*3.65;aimY=clamp(drag[3]+sy/innerHeight*3.5,-1.1,1.2)}
+}
+canvas.onpointerleave=()=>hot=-1
+canvas.onpointerup=e=>{if(drag&&!drag[4]&&locate(e)>=0)select(locate(e));drag=null}
+canvas.onpointercancel=()=>drag=null
+function mark(){
+ let xs=screenW/W,ys=screenH/H
+ tags.forEach((t,i)=>{
+  let x=chestX(i)
+  let p=project(x,1.16,0),q=project(x,.65,0)
+  let outside=q[2]<.29||q[0]<0||q[0]>=W||q[1]<0||q[1]>=H
+  const hidden=outside||depth[floor(q[0])+floor(q[1])*W]>1/max(.01,q[2]-.99)
+  let pts=[]
+  for(let a of [-.76,.76])for(let y of [.02,1.13])for(let z of [-.55,.55])pts.push(project(x+a,y,z))
+  hit[i]=!hidden&&p[2]>.2?[min(...pts.map(u=>u[0]))*xs,min(...pts.map(u=>u[1]))*ys,max(...pts.map(u=>u[0]))*xs,max(...pts.map(u=>u[1]))*ys]:null
+  hang(t,x,1.38,0,CHEST_SIGN,xs,ys,camZ>0)
+  t.classList.toggle('focus',auto===i||hot===i)
+ })
+ const sign=$('site'),size=.84/sign.offsetWidth
+ if(camZ<-1.3)hang(sign,2.42,.84-sign.offsetHeight*size/2,-1.3,size,xs,ys)
+ else sign.style.visibility='hidden'
+}
+// Signs keep one size and place in the world, so they move with the chests and the board.
+// size is world units per CSS pixel; bottom is the sign's lower edge.
+const CHEST_SIGN=1.7/$('letter').offsetWidth
+function hang(el,x,bottom,z,size,xs,ys,behind){
+ const w=el.offsetWidth,h=el.offsetHeight,side=behind?-1:1
+ const at=(u,v)=>project(x+side*(u-.5)*w*size,bottom+(1-v)*h*size,z)
+ const a=at(0,0),b=at(1,0),c=at(0,1),d=at(1,1)
+ let show=min(a[2],b[2],c[2],d[2])>.2
+ if(show){
+  let open=0,seen=0
+  for(const u of [.1,.3,.5,.7,.9]){
+   const p=at(u,.5),i=floor(p[0]),j=floor(p[1])
+   if(i<0||j<0||i>=W||j>=H)continue
+   seen++;if(depth[i+j*W]<1/max(.01,p[2]-.2))open++
+  }
+  show=seen>0&&open*2>seen
+ }
+ el.style.visibility=show?'visible':'hidden'
+ if(!show)return
+ // Homogeneous corners are linear across a flat sign, so three of them give the whole perspective.
+ const flat=p=>[p[0]*xs*p[2],p[1]*ys*p[2],p[2]],o=flat(a),r=flat(b),s=flat(c),k=1/o[2]
+ const right=o.map((n,i)=>(r[i]-n)/w*k),down=o.map((n,i)=>(s[i]-n)/h*k)
+ el.style.transform=`matrix3d(${[right[0],right[1],0,right[2],down[0],down[1],0,down[2],0,0,1,0,o[0]*k,o[1]*k,0,1].map(n=>n.toFixed(9)).join()})`
+}
+// Leaving for the website. The weather fills the screen, then the website opens
+// from the same colour (see "arriving from Grove" in site.css).
+const covers={clear:'#a9c23f',cloudy:'#dde5ea',fog:'#cdd8d6',rain:'#ffffff',snow:'#f3f8ff',storm:'#ffffff'}
+let leaving=false,frozen=false
+function leafSprite(){
+ // Half-width of each row, from tip to base, with a toothed edge.
+ const rows=[0,1,2,2,4,5,4,6,7,6,8,8,7,8,7,6,7,5,4,3,1],s=document.createElement('canvas'),g=s.getContext('2d')
+ s.width=17;s.height=26
+ const put=(x,y,c)=>{g.fillStyle=c;g.fillRect(x,y,1,1)}
+ rows.forEach((w,y)=>{for(let x=-w;x<=w;x++){
+  const vein=x===0||(abs(x)<w-1&&(y+abs(x))%5===0)
+  put(8+x,y,vein?'#7f9a2b':abs(x)===w?'#8fa934':x<0?'#b9d04c':covers.clear)
+ }})
+ for(let y=21;y<26;y++)put(8+(y>23?1:0),y,'#7a5a2b')
+ return s
+}
+function leave(kind,go){
+ const veil=document.createElement('canvas'),g=veil.getContext('2d'),cell=max(3,Math.round(min(innerWidth,innerHeight)/170))
+ const w=veil.width=ceil(innerWidth/cell),h=veil.height=ceil(innerHeight/cell),color=covers[kind]
+ veil.id='veil';document.body.append(veil);g.imageSmoothingEnabled=false
+ const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},bits=Array.from({length:420},()=>[Math.random(),Math.random(),Math.random()])
+ const fill=(c,a)=>{g.globalAlpha=clamp(a,0,1);g.fillStyle=c;g.fillRect(0,0,w,h);g.globalAlpha=1}
+ const leaf=kind==='clear'&&leafSprite(),puff=i=>5*abs(sin(i*.19))+4*abs(sin(i*.083+1))
+ // Lightning, in the order it really happens but slowed enough to see. A faint
+ // leader steps down from the cloud, branching. When it touches the ground the
+ // whole channel lights up at once, the branches die first, and weaker strokes
+ // flicker down the same path. The last one fills the screen.
+ const strike=300,bolts=[]
+ function forge(x0,x1,y1,count){
+  const tree=lightningTree(x0,-4,x1,y1,count),cells=[],block=max(2,Math.round(min(w,h)/55))
+  const layer=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+  const trunk=layer(),twigs=layer()
+  // Every shell is drawn solid first, so overlapping beams don't add up to blotches.
+  for(const [size,tone,alpha] of shells)for(const arms of [0,1]){
+   const flat=layer(),c=flat.getContext('2d');c.fillStyle=tone
+   for(const {pts,from,level} of tree){
+    if(level!==arms)continue
+    const wide=max(1,Math.round(size*(level?.55:1)))*block
+    for(let i=1;i<pts.length;i++){
+     const [ax,ay]=pts[i-1],[bx,by]=pts[i]
+     for(let y=floor(ay/block)*block;y<by;y+=block){
+      const x=Math.round((mix(ax,bx,clamp((y-ay)/(by-ay),0,1))-wide/2)/block)*block
+      c.fillRect(x,y,wide,block)
+      if(size===2)cells.push([x,y,(from+i)/8])
+     }
+    }
+   }
+   const out=(arms?twigs:trunk).getContext('2d');out.globalAlpha=alpha;out.drawImage(flat,0,0)
+  }
+  return {trunk,twigs,cells,block}
+ }
+ if(kind==='rain'||kind==='storm'){
+  const x=w*(.4+Math.random()*.2)
+  bolts.push(forge(x,x+w*(Math.random()-.5)*.2,h*.96,kind==='storm'?5:3))
+  // In a thunderstorm a later stroke can jump to a path of its own.
+  if(kind==='storm'){const far=x<w/2?.78:.22;bolts.push(forge(w*far,w*(far+(Math.random()-.5)*.15),h*.92,2))}
+ }
+ const show=(image,a)=>{if(a<.02)return;g.globalAlpha=min(1,a);g.drawImage(image,0,0);g.globalAlpha=1}
+ const scenes={
+  clear(p){
+   for(const [a,b,c] of bits.slice(0,16)){
+    const s=.35+c*.45,y=(p*1.5-b*.7)*h*1.2
+    g.setTransform(s*cos(p*7+a*9),0,0,s,a*w+sin(p*6+b*9)*8,y);g.drawImage(leaf,-8,-13)
+   }
+   const fall=ease(p/.6),rush=max(0,(p-.55)/.4),size=h/26*(.2+.24*fall)*Math.exp(rush*rush*4.2)
+   const sway=(1-rush)*sin(p*9)
+   g.translate(0,0);g.setTransform(1,0,0,1,w/2+sway*w*.13,h*(-.2+.7*fall));g.rotate(.5+sway*.65);g.scale(size,size);g.drawImage(leaf,-8.5,-12)
+   g.setTransform(1,0,0,1,0,0);fill(color,(p-.86)/.12)
+  },
+  rain(p,ms){
+   fill('#0f1a26',ease(ms/260)*(kind==='storm'?.72:.58))
+   g.fillStyle='#cfe0ea'
+   for(const [a,b,c] of bits.slice(0,floor(90+330*min(1,ms/300)))){
+    const long=7+floor(c*12);g.globalAlpha=.25+c*.4
+    g.fillRect(floor(((a*1.1+ms*.00012)%1.1)*w),floor(((b+ms*(.0024+c*.0012))%1)*(h+long)-long),1,long)
+   }
+   g.globalAlpha=1
+   const [first,second]=bolts,t=ms-strike
+   if(t<0){
+    const down=ceil((t+88)/11)/8
+    if(down>0)for(const [x,y,at] of first.cells)if(at<=down){g.globalAlpha=at===down?.95:.4;g.fillStyle='#b9c6ff';g.fillRect(x,y,first.block,first.block)}
+    g.globalAlpha=1;return
+   }
+   // One bright flash of the whole view here; the flicker after it stays in the bolt.
+   fill('#aebfee',strokes(t,[[0,.62]],60))
+   show(first.trunk,max(.22,strokes(t,[[0,1],[85,.9],[150,1]],38)))
+   show(first.twigs,strokes(t,[[0,1]],48))
+   if(second&&t>=85){show(second.trunk,strokes(t,[[85,1],[150,.8]],45));show(second.twigs,strokes(t,[[85,.9]],40))}
+   if(t>210)fill('#ffffff',(t-210)/45)
+  },
+  snow(p){
+   g.fillStyle='#ffffff'
+   for(const [a,b,c] of bits.slice(0,floor(60+360*min(1,p*1.6)))){
+    const s=1+floor(c*3);g.fillRect(floor((a+.03*sin(p*8+b*9))*w),floor(((b+p*(1.1+c))%1)*(h+s)-s),s,s)
+   }
+   const deep=Math.pow(p/.96,2.1)*(h+22)
+   for(let x=0;x<w;x+=2){
+    const top=floor(h-deep+puff(x/2)*1.1);if(top>=h)continue
+    g.fillStyle=color;g.fillRect(x,top,2,h-top);g.fillStyle='#ffffff';g.fillRect(x,top,2,2);g.fillStyle='#d5e3f3';g.fillRect(x,top+2,2,1)
+   }
+   fill(color,(p-.93)/.05)
+  },
+  cloudy(p){
+   for(const [late,tone] of [[0,'#aebcc6'],[.06,'#c7d2d9'],[.12,color]]){
+    const reach=ease((p-late)/.84)*(w/2+22)
+    g.fillStyle=tone
+    for(let y=0;y<h;y+=2){
+     const l=floor(reach-puff(y/2+late*300)*1.6),r=floor(reach-puff(y/2+40+late*300)*1.6)
+     if(l>0)g.fillRect(0,y,l,2);if(r>0)g.fillRect(w-r,y,r,2)
+    }
+   }
+   fill(color,(p-.94)/.04)
+  },
+  fog(p){
+   g.fillStyle=color
+   for(const [a,b,c] of bits.slice(0,70)){
+    const long=w*(.3+c*.5);g.globalAlpha=.16*ease(p*1.6)
+    g.fillRect(floor(((a+p*(.15+c*.2))%1)*(w+long)-long),floor(b*h/4)*4,floor(long),4+4*floor(c*4))
+   }
+   fill(color,ease((p-.2)/.75))
+  }
+ }
+ scenes.storm=scenes.rain
+ const span={clear:1650,rain:600,storm:600,snow:1500,cloudy:1200,fog:1200}[kind]
+ let begin=0,struck=false,gone=false
+ const finish=()=>{if(gone)return;gone=true;fill(color,1);go()}
+ const draw=now=>{
+  if(gone)return
+  begin||=now
+  const p=(now-begin)/span,ms=now-begin
+  if(p>=1)return finish()
+  if(bolts.length){
+   // The world holds still from here, so the strike never drops a frame.
+   if(ms>150)frozen=true
+   if(ms>=strike&&!struck){struck=true;sound.thunder(0,true)}
+  }
+  g.clearRect(0,0,w,h);scenes[kind](p,ms);requestAnimationFrame(draw)
+ }
+ requestAnimationFrame(draw)
+ // Never leave someone waiting if the browser pauses animation.
+ setTimeout(finish,span+500)
+}
+$('site').addEventListener('click',e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+ if(leaving)return e.preventDefault()
+ if(reduced)return
+ e.preventDefault();leaving=true;stopMove()
+ const kind=shown,to=e.currentTarget.href,early=document.createElement('link')
+ early.rel='prefetch';early.href=to;document.head.append(early)
+ leave(kind,()=>{
+  try{sessionStorage.setItem('grove-enter',kind+' '+Date.now())}catch{}
+  location.href=to
+ })
+})
+// The browser's Back button can bring this page back exactly as it was left.
+addEventListener('pageshow',e=>{if(e.persisted){leaving=frozen=false;last=0;$('veil')?.remove();try{sessionStorage.removeItem('grove-enter')}catch{}}})
+// The webcam is optional. Only the face detector's centre and eye line control the scene.
+let tracker=null,stream=null,anchor=null,session=0,tracking=false,detected=0,sample=0,lost=false
+const webcam=$('webcam'),head=$('head')
+function stopCamera(){
+ $('sensitivity').hidden=true;session++;tracking=false;stream?.getTracks().forEach(tr=>tr.stop());webcam.srcObject=null;stream=null
+ tracker?.close?.();tracker=null;reset();head.setAttribute('aria-pressed','false');head.querySelector('span').textContent='Head tracking'
+}
+// Point new visitors at head tracking once, until they try it, close it or have walked a while.
+const hint=$('hint')
+let hinting=false,hintLeft=9
+function aimHint(){
+ const b=head.getBoundingClientRect(),h=hint.getBoundingClientRect()
+ hint.style.setProperty('--tip',b.left+b.width/2-h.left-hint.clientLeft+'px')
+}
+function endHint(){
+ if(!hinting)return
+ hinting=false;hint.classList.add('gone')
+ try{sessionStorage.setItem('grove-snap-hint','seen')}catch{}
+}
+function dismissWelcome(){$('welcome').classList.add('gone')}
+setTimeout(dismissWelcome,6000)
+for(const event of ['pointerdown','keydown'])addEventListener(event,dismissWelcome,{once:true})
+let seenHint=false
+try{seenHint=!!sessionStorage.getItem('grove-snap-hint')}catch{}
+if(navigator.mediaDevices?.getUserMedia&&!seenHint)setTimeout(()=>{
+ if(tracking||opened>=0||auto>=0)return
+ hinting=true;aimHint();hint.classList.remove('gone')
+},6500)
+addEventListener('resize',aimHint)
+$('try').onclick=()=>{head.focus({preventScroll:true});head.click()}
+$('skip').onclick=()=>{endHint();head.focus({preventScroll:true})}
+head.onclick=async()=>{
+ endHint()
+ if(tracking){stopCamera();say('Camera off');return}
+ if(!navigator.mediaDevices?.getUserMedia){say('Camera unavailable. Open in a full browser, or drag to look.');return}
+ let id=++session
+ tracking=true;head.setAttribute('aria-pressed','true');head.querySelector('span').textContent='Starting…'
+ say('Allow camera access to look around. Tracking runs on your device.',0)
+ try{
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:24}},audio:false})
+  if(id!==session){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;webcam.srcObject=s;await webcam.play()
+  say('Loading face tracking…',0)
+  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
+  const {FilesetResolver,FaceDetector}=await import(base+'/vision_bundle.mjs')
+  const files=await FilesetResolver.forVisionTasks(base+'/wasm')
+  if(id!==session)return
+  const detector=await FaceDetector.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},runningMode:'VIDEO',minDetectionConfidence:.58})
+  if(id!==session){detector.close();return}
+  tracker=detector;$('sensitivity').hidden=false;anchor=null;detected=performance.now();lost=false
+  head.querySelector('span').textContent='Camera on';say('Face forward to center, then lean or tilt to look around.',3800)
+ }catch(err){
+  if(id!==session)return
+  stopCamera();say(err.name==='NotAllowedError'?'Camera permission unavailable. Drag to look.':'Camera could not start. Check your connection, or drag to look.',5200)
+ }
+}
+// Reject single-frame jumps before smoothing. Keep a still pose steady even
+// off centre, and shorten the filter time constant during intentional turns.
+function stableChannel(band){
+ let older=0,previous=0,filtered=0,held=0
+ return (value,dt)=>{
+  const middle=max(min(previous,older),min(max(previous,older),value))
+  older=previous;previous=value
+  const delta=middle-filtered
+  const speed=clamp((abs(delta)/band-1.1)/4,0,1)
+  const tau=.145-.116*speed
+  filtered+=delta*(1-Math.exp(-dt/tau))
+  const offset=filtered-held
+  if(abs(offset)>band)held=filtered-Math.sign(offset)*band
+  if(abs(filtered)<band*.8)held=0
+  return held
+ }
+}
+function headPose(lean,turn,roll,rise,nod){
+ const gain=sensitivity
+ focusX=clamp((lean*2.2+turn*1.55+roll*.42)*gain*1.16,-1.78,1.78)
+ focusY=clamp((rise*2.9+nod*2.9)*gain*1.12,-1.12,1.12)
+ parallax=clamp(lean*1.8,-.18,.18)
+}
+function trackPose(u,v,roll,turn,nose,now){
+ if(!anchor){
+  anchor={u,v,roll,turn,nose,count:1,time:now,leanFilter:stableChannel(.005),
+   pitchFilter:stableChannel(.005),rollFilter:stableChannel(.016),turnFilter:stableChannel(.009),nodFilter:stableChannel(.009)}
+  focusX=focusY=parallax=0
+  return
+ }
+ const ref=anchor,dt=clamp((now-ref.time)*.001,.012,.105)
+ ref.time=now
+ if(ref.count<5){
+  const k=1/++ref.count
+  ref.u+=(u-ref.u)*k;ref.v+=(v-ref.v)*k;ref.roll+=(roll-ref.roll)*k;ref.turn+=(turn-ref.turn)*k;ref.nose+=(nose-ref.nose)*k
+  return
+ }
+ const quiet=(x,r)=>Math.sign(x)*max(0,abs(x)-r)
+ headPose(quiet(ref.leanFilter(ref.u-u,dt),.004),
+          ref.turnFilter(ref.turn-turn,dt),
+          ref.rollFilter(roll-ref.roll,dt),
+          quiet(ref.pitchFilter(ref.v-v,dt),.004),
+          quiet(ref.nodFilter(ref.nose-nose,dt),.006))
+}
+function headInput(now){
+ if(!tracker||webcam.readyState<2||now-sample<46||drag||auto>=0||chosen>=0)return
+ sample=now
+ let face
+ try{face=tracker.detectForVideo(webcam,now).detections[0]}catch{stopCamera();say('Tracking stopped. Drag to look.');return}
+ if(!face){
+  if(now-detected>800){focusX=focusY=parallax=0;anchor=null;if(!lost)say('Face out of view. Return to center or drag to look.');lost=true}
+  return
+ }
+ if(lost)say('Tracking resumed',1100)
+ lost=false;detected=now
+ const b=face.boundingBox,u=(b.originX+b.width/2)/webcam.videoWidth,v=(b.originY+b.height/2)/webcam.videoHeight
+ const [a,c,nose]=face.keypoints,roll=(c.y-a.y)/max(.02,abs(c.x-a.x)),turn=(nose.x-u)/(b.width/webcam.videoWidth)
+ // Tilting the head back brings the nose up toward the eye line; tilting down moves it away.
+ const drop=(nose.y-(a.y+c.y)/2)/(b.height/webcam.videoHeight)
+ if([u,v,roll,turn,drop].every(Number.isFinite))trackPose(u,v,roll,turn,drop,now)
+}
+addEventListener('pagehide',stopCamera)
+document.addEventListener('visibilitychange',()=>{last=0;stopMove();if(document.hidden&&tracking){stopCamera();say('Camera off')}})
+function tick(now){
+ requestAnimationFrame(tick)
+ if(document.hidden||opened>=0||frozen)return
+ if(last&&now-last<1000/61)return
+ let dt=last?min(.095,(now-last)/1000):.016
+ last=now;carry+=dt
+ headInput(now)
+ if(auto>=0){
+  const angle=Math.atan2(chestX(auto)-px,-pz)
+  aimX=yaw+Math.atan2(sin(angle-yaw),cos(angle-yaw))
+  if(!route.length&&chosen<0){
+   drive=vx=vz=0;chosen=auto
+   pending=slow?.08:.78;game.classList.add('opening');sound.chest(chosen,true)
+  }
+ }else{
+  drive=touchDrive||Number(held.has('arrowup'))-Number(held.has('arrowdown'))
+  strafe=0;run=held.has('shift')
+  aimX+=(Number(held.has('arrowright'))-Number(held.has('arrowleft')))*dt*1.85
+  walkYaw=yaw
+  if(drive||held.has('arrowleft')||held.has('arrowright')||drag?.[4]){game.classList.add('moved');if(hinting&&(hintLeft-=dt)<0)endHint()}
+ }
+ const shift=slow?1:1-Math.exp(-dt*1.5)
+ for(const k in wx){
+  const gap=goalWx[k]-base[k]
+  base[k]=abs(gap)<.004*max(.05,abs(goalWx[k]))?goalWx[k]:base[k]+gap*shift
+ }
+ for(const k in day){
+  const gap=goalDay[k]-day[k]
+  day[k]=abs(gap)<.004*max(.05,abs(goalDay[k]))?goalDay[k]:day[k]+gap*shift
+ }
+ air()
+ let smooth=1-Math.exp(-dt*(auto>=0?10:tracking?9:15))
+ leanX+=(parallax-leanX)*smooth
+ if(abs(leanX-parallax)<.0001)leanX=parallax
+ while(carry>=1/120){physics(1/120);carry-=1/120}
+ const targetYaw=aimX+focusX
+ yaw+=(targetYaw-yaw)*smooth
+ const approach=clamp((5.3-Math.hypot(px,pz))/3.8,0,1)
+ const natural=-.115-.34*approach*max(0,(-px*sin(yaw)-pz*cos(yaw))/max(1,Math.hypot(px,pz)))
+ const elevation=auto>=0?-Math.atan2(camY-.75,distanceToChest(auto,px,pz)):natural
+ const targetPitch=clamp(elevation+aimY+focusY,-1.25,1.12)
+ pitch+=(targetPitch-pitch)*smooth
+ if(slow&&chosen>=0)lids[chosen].a=1.78
+ if(abs(yaw-targetYaw)<.00001)yaw=targetYaw
+ if(abs(pitch-targetPitch)<.00001)pitch=targetPitch
+ sound.update()
+ if(refit){refit=false;fit()}
+ const begin=performance.now()
+ lightning(dt);render()
+ if(wx.rain||wx.snow)falling()
+ if(flash){brighten();distantBolt()}
+ ctx.putImageData(imageData,0,0);mark()
+ cost+=performance.now()-begin
+ if(++framesMeasured>=48){
+  if(cost/framesMeasured>28&&pixelBudget>176000){
+   pixelBudget=max(176000,Math.round(pixelBudget*.8))
+   refit=W*H>pixelBudget
+  }
+  cost=framesMeasured=0
+ }
+ if(chosen>=0&&(pending-=dt)<=0)display(chosen)
+}
+requestAnimationFrame(tick)
+
+</script>
+</body>
+</html>
