@@ -35,7 +35,7 @@ header{position:absolute;top:var(--safe);left:clamp(13px,2.6vw,42px);right:clamp
 .plate svg{shape-rendering:auto}
 #veil{position:fixed;inset:0;width:100%;height:100%;z-index:9;image-rendering:pixelated}
 #resume{--accent:#ffdb74}#letter{--accent:#a6f9e7}
-#site{--accent:#ffe9b8;text-decoration:none;padding:18px 22px;background:#5a3520f2}#site:before{content:"";position:absolute;inset:-24px}#site:after{content:none}#site:hover{background:var(--accent)}
+#site{--accent:#ffe9b8;text-decoration:none;padding:18px 22px;background:#5a3520f2}#site:before{content:"";position:absolute;inset:-24px}#site:after{content:none}#site:hover,#site.focus{background:var(--accent)}
 #game.opening .plate,#game.opening .keybar{opacity:0;pointer-events:none}
 #game.opening .controls{pointer-events:none}
 #strip{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-direction:column}
@@ -113,9 +113,10 @@ header,#sensitivity{z-index:2}
 @media(max-height:500px) and (pointer:coarse){#welcome{bottom:70px}}
 @media(prefers-reduced-motion:reduce){#welcome{transition:none}}
 </style>
+<link rel="stylesheet" href="../eyes.css">
 </head>
 <body>
-<main id="game" aria-label="Grove. Use the up and down arrow keys to walk and left and right to turn. Hold Shift to run. H returns to the path. M toggles sound. Drag to look. Choose a chest or press 1 for resume and 2 for cover letter. Press 3 to visit my website.">
+<main id="game" aria-label="Grove. Use W and S or the up and down arrows to walk. Use A and D or the left and right arrows to turn. Hold Shift to run. H returns to the path. M toggles sound. Drag to look. Choose a chest or press 1 for resume and 2 for cover letter. Press 3 to visit my website.">
 <canvas id="scene" aria-label="Two treasure chests in a woodland clearing"></canvas>
 <div id="shade"></div>
 <header>
@@ -124,22 +125,23 @@ header,#sensitivity{z-index:2}
 <div><b class="pixel">Sean Raj Madanu</b></div>
 </div>
 <div class="controls">
-<button class="pad" id="head" aria-pressed="false" title="Use your webcam to look around. Face tracking runs on this device." aria-label="Head tracking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6M8 9v3m8-3v3M8 15q4 4 8 0"/></svg><span>Head tracking</span></button>
+<button class="pad" id="head" aria-pressed="false" title="Start head and eye tracking. Camera processing stays on this device." aria-label="Head tracking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6M8 9v3m8-3v3M8 15q4 4 8 0"/></svg><span>Head tracking</span></button>
 <button class="pad" id="center" title="Center view (R)" aria-label="Center view"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
 <button class="pad" id="expand" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/></svg></button>
 <button class="pad" id="audio" title="Enable spatial audio (M)" aria-label="Spatial audio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6h4l5 4V5L7 9Z"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg></button>
 </div>
-<div id="hint" class="gone" role="note"><button id="try"><span class="pixel">Head tracking</span>Turn it on for the full interactive experience. Move your head and the view moves with you.</button><button id="skip" aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M2 2l14 14M2 16L16 2"/></svg></button></div>
+<div id="hint" class="gone" role="note"><button id="try"><span class="pixel">Head tracking</span>Look around with your head and eyes. Follow the dots to calibrate, or cancel for head tracking only.</button><button id="skip" aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M2 2l14 14M2 16L16 2"/></svg></button></div>
 </header>
-<div id="sensitivity" hidden><label for="gain">Head sensitivity</label><input id="gain" type="range" min="1" max="4" step="0.1" value="2"><output id="level" for="gain">2.0×</output></div>
-<div id="weather"><button id="sky" title="Weather and time of day near you. Click to try others." aria-expanded="false" aria-controls="picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path id="skyicon"/></svg><span id="skytext">Sunny</span><svg id="chevron" viewBox="0 0 10 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
-<div id="picker" hidden><b id="wlabel">Weather</b><div class="chips" id="wpick" role="group" aria-labelledby="wlabel"></div><b id="tlabel">Time of day</b><div class="chips" id="tpick" role="group" aria-labelledby="tlabel"></div></div>
+<div id="sensitivity" hidden><label for="gain">Head sensitivity</label><input id="gain" type="range" min="1" max="4" step="0.1" value="2"><output id="level" for="gain">2.0×</output><button class="pad" id="eyes" aria-pressed="false" title="Calibrate eye tracking on this device">Eye tracking</button></div>
+<dialog id="calibration" aria-labelledby="eyeStatus"><div id="eyeInstructions"><strong id="eyeStatus" aria-live="polite"></strong>Keep your head still and follow with your eyes.</div><div id="targetDot"></div><button class="pad" id="cancelEyes">Cancel</button></dialog>
+<div id="weather"><button id="sky" title="Weather, time of day and camera effects" aria-expanded="false" aria-controls="picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path id="skyicon"/></svg><span id="skytext">Sunny</span><svg id="chevron" viewBox="0 0 10 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
+<div id="picker" hidden><b id="wlabel">Weather</b><div class="chips" id="wpick" role="group" aria-labelledby="wlabel"></div><b id="tlabel">Time of day</b><div class="chips" id="tpick" role="group" aria-labelledby="tlabel"></div><b id="effectsLabel">Camera effects</b><div class="chips" role="group" aria-labelledby="effectsLabel"><button id="focusBlur" aria-pressed="false">Focus blur</button><button id="motionBlur" aria-pressed="false">Motion blur</button><button id="redoEyes" hidden>Recalibrate eyes</button></div></div>
 <a id="credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>Weather by Open-Meteo</a></div>
 <button class="plate" id="resume" aria-label="Open resume" aria-keyshortcuts="1"><span class="pixel">Resume</span></button>
 <button class="plate" id="letter" aria-label="Open cover letter" aria-keyshortcuts="2"><span class="pixel">Cover Letter</span></button>
 <a class="plate" id="site" href="https://seanmadanu.com/projects.html" aria-label="Website – view my projects" aria-keyshortcuts="3"><span class="pixel">Website</span></a>
 <div class="keybar">
-<span><kbd>↑</kbd><kbd>↓</kbd> Walk</span><span><kbd>←</kbd><kbd>→</kbd> Turn</span><span><kbd>Shift</kbd> Run</span>
+<span><kbd>W S</kbd> or <kbd>↑ ↓</kbd> Walk</span><span><kbd>A D</kbd> or <kbd>← →</kbd> Turn</span><span><kbd>Shift</kbd> Run</span>
 <span><svg width="17" height="23" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="14" height="20" rx="7"/><path d="M8 1v8M1 9h14"/></svg>Drag to look</span>
 <span><kbd>1</kbd><kbd>2</kbd> Open chest</span><span><kbd>3</kbd> Website</span>
 </div>
@@ -156,6 +158,8 @@ header,#sensitivity{z-index:2}
 
 </section>
 <video id="webcam" playsinline muted hidden></video>
+<script src="../eyes.js"></script>
+<script src="../lens.js"></script>
 <script>
 // Glen. World axes are right, up, forward. All distances in metres.
 const {sin,cos,abs,min,max,floor,ceil,sqrt,PI}=Math,clamp=(v,a,b)=>max(a,min(b,v))
@@ -1047,6 +1051,8 @@ for(const el of document.querySelectorAll('.pixel')){
  el.innerHTML='<svg role="img" aria-label="'+word+'" viewBox="0 0 '+(x-1)+' 7"><title>'+word+'</title><path fill="currentColor" d="'+path+'"/></svg>'
 }
 let slow=matchMedia('(prefers-reduced-motion: reduce)').matches
+const drawLens=window.groveLens?.(canvas,slow)
+if(!drawLens){$('effectsLabel').hidden=true;$('focusBlur').parentElement.hidden=true}
 reduced=slow;let imageData,screenW,screenH,focusX=0,focusY=0,aimX=0,aimY=0,parallax=0,auto=-1,opened=-1,pending=0,held=new Set(),touchDrive=0,drag=null,last=0,carry=0,tipTime=0,hot=-1,hit=[]
 let pixelBudget=301000,cost=0,framesMeasured=0
 function fit(){
@@ -1060,7 +1066,40 @@ function fit(){
 let refit=false
 fit();addEventListener('resize',()=>{fit();last=0})
 function say(s,ms=3200){clearTimeout(tipTime);$('notice').textContent=s;if(ms)tipTime=setTimeout(()=>{$('notice').textContent=''},ms)}
-function reset(){yaw=Math.atan2(sin(yaw),cos(yaw));aimX=aimY=focusX=focusY=parallax=0;anchor=null}
+// A turn becomes the new forward direction only after walking into it.
+// Keep the physical center fixed so returning to it never steers back.
+let committedTurn=0,turnTravel=0,forwardTravel=0,returnAngle=0
+function clearTurn(){committedTurn=turnTravel=forwardTravel=returnAngle=0}
+function steeringOffset(angle,distance){
+ const direction=Math.sign(angle),size=abs(angle)
+ if(committedTurn){
+  if(direction*committedTurn<=0)clearTurn()
+  else{
+   // A filtered pose may never reach zero between two quick turns.
+   // Detect a clear return and a fresh outward stroke from its lowest point.
+   returnAngle=Math.min(returnAngle,size)
+   const peak=abs(committedTurn)
+   if(returnAngle<peak*.65&&size-returnAngle>=.09){
+    committedTurn=direction*returnAngle
+    turnTravel=0
+   }
+  }
+ }
+ const extra=max(0,size-abs(committedTurn))
+ if(distance<=0||size<.24)turnTravel=0
+ else{
+  if(direction*turnTravel<0)turnTravel=0
+  turnTravel+=direction*distance
+  if(abs(turnTravel)>=.22&&extra>0){
+   aimX+=direction*extra
+   committedTurn=angle
+   returnAngle=size
+   return 0
+  }
+ }
+ return direction*extra
+}
+function reset(){clearTurn();yaw=Math.atan2(sin(yaw),cos(yaw));aimX=aimY=focusX=focusY=parallax=0;anchor=null}
 $('center').onclick=()=>{reset();say('View centered',1000)}
 // Weather follows the visitor. A rough position comes from their internet
 // address, so there is no permission prompt; if that is blocked, the city in
@@ -1096,7 +1135,7 @@ function label(){
  $('skytext').textContent=text;$('skyicon').setAttribute('d',period==='night'&&shown==='clear'?moonIcon:icons[shown])
  for(const b of $('wpick').children)b.setAttribute('aria-pressed',b.value===(trying?shown:''))
  for(const b of $('tpick').children)b.setAttribute('aria-pressed',b.value===tryHour)
- $('sky').setAttribute('aria-label','Weather: '+text+'. Time of day: '+period+'. Choose others')
+ $('sky').setAttribute('aria-label','Weather: '+text+'. Time of day: '+period+'. Choose weather, time and camera effects')
  $('credit').hidden=trying||!live
 }
 function showLive(){trying=false;if(live)setSky(live.kind,live.tune);else setSky('clear');label()}
@@ -1186,7 +1225,7 @@ gainControl.oninput=()=>{
  try{localStorage.setItem('grove-gain',String(sensitivity))}catch{}
 }
 function stopMove(){
- touchDrive=0;held.clear();drive=strafe=0;drag=null;run=false
+ touchDrive=0;held.clear();drive=strafe=0;drag=null;run=false;turnTravel=forwardTravel=0
 }
 function home(z=start){
  if(opened>=0||chosen>=0)return
@@ -1223,7 +1262,7 @@ async function expand(){
 $('expand').onclick=expand
 if(!document.fullscreenEnabled)$('expand').hidden=true
 addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(eyes.calibrating||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.target===gainControl&&e.key.startsWith('Arrow'))return
  if(opened>=0){
   if(e.key==='Escape'){e.preventDefault();hide()}
@@ -1237,7 +1276,7 @@ addEventListener('keydown',e=>{
  let k=e.key.toLowerCase()
  if(k==='escape'&&!$('picker').hidden){pickMenu(false);$('sky').focus();return}
  if(k==='escape'&&hinting){endHint();return}
- if(['arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){
+ if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','shift'].includes(k)){
   held.add(k);if(chosen<0)auto=-1;e.preventDefault()
  }
  if(e.repeat)return
@@ -1277,11 +1316,15 @@ function mark(){
   for(let a of [-.76,.76])for(let y of [.02,1.13])for(let z of [-.55,.55])pts.push(project(x+a,y,z))
   hit[i]=!hidden&&p[2]>.2?[min(...pts.map(u=>u[0]))*xs,min(...pts.map(u=>u[1]))*ys,max(...pts.map(u=>u[0]))*xs,max(...pts.map(u=>u[1]))*ys]:null
   hang(t,x,1.38,0,CHEST_SIGN,xs,ys,camZ>0)
-  t.classList.toggle('focus',auto===i||hot===i)
  })
  const sign=$('site'),size=.84/sign.offsetWidth
- if(camZ<-1.3)hang(sign,2.42,.84-sign.offsetHeight*size/2,-1.3,size,xs,ys)
+ let siteBox=null
+ if(camZ<-1.3)siteBox=hang(sign,2.42,.84-sign.offsetHeight*size/2,-1.3,size,xs,ys,camZ>0)
  else sign.style.visibility='hidden'
+ const nearPath=abs(px)<=1.35&&pz<0&&pz>=-reach*2
+ const gazed=eyes.highlight([...hit,siteBox],screenW,screenH,performance.now(),nearPath)
+ tags.forEach((t,i)=>t.classList.toggle('focus',auto===i||(gazed<0?hot:gazed)===i))
+ sign.classList.toggle('focus',gazed===2)
 }
 // Signs keep one size and place in the world, so they move with the chests and the board.
 // size is world units per CSS pixel; bottom is the sign's lower edge.
@@ -1306,6 +1349,9 @@ function hang(el,x,bottom,z,size,xs,ys,behind){
  const flat=p=>[p[0]*xs*p[2],p[1]*ys*p[2],p[2]],o=flat(a),r=flat(b),s=flat(c),k=1/o[2]
  const right=o.map((n,i)=>(r[i]-n)/w*k),down=o.map((n,i)=>(s[i]-n)/h*k)
  el.style.transform=`matrix3d(${[right[0],right[1],0,right[2],down[0],down[1],0,down[2],0,0,1,0,o[0]*k,o[1]*k,0,1].map(n=>n.toFixed(9)).join()})`
+ // Reuse projected corners so gaze checks never force a browser layout.
+ if(el.id==='site')return [min(a[0],b[0],c[0],d[0])*xs,min(a[1],b[1],c[1],d[1])*ys,
+  max(a[0],b[0],c[0],d[0])*xs,max(a[1],b[1],c[1],d[1])*ys]
 }
 // Leaving for the website. The weather fills the screen, then the website opens
 // from the same colour (see "arriving from Grove" in site.css).
@@ -1463,10 +1509,17 @@ $('site').addEventListener('click',e=>{
 })
 // The browser's Back button can bring this page back exactly as it was left.
 addEventListener('pageshow',e=>{if(e.persisted){leaving=frozen=false;last=0;$('veil')?.remove();try{sessionStorage.removeItem('grove-enter')}catch{}}})
-// The webcam is optional. Only the face detector's centre and eye line control the scene.
+// Head tracking and optional eye tracking share one camera stream.
 let tracker=null,stream=null,anchor=null,session=0,tracking=false,detected=0,sample=0,lost=false
 const webcam=$('webcam'),head=$('head')
+const eyes=window.groveEyes?.({video:webcam,say,pause:()=>{
+ if(chosen>=0||auto>=0||leaving)return false
+ pickMenu(false);stopMove();clearTurn();anchor=null
+ return true
+}})??{stop(){},update(){},highlight:()=>-1,yaw:0,pitch:0}
+if(!window.groveEyes)$('eyes').hidden=true
 function stopCamera(){
+ eyes.stop()
  $('sensitivity').hidden=true;session++;tracking=false;stream?.getTracks().forEach(tr=>tr.stop());webcam.srcObject=null;stream=null
  tracker?.close?.();tracker=null;reset();head.setAttribute('aria-pressed','false');head.querySelector('span').textContent='Head tracking'
 }
@@ -1502,9 +1555,10 @@ head.onclick=async()=>{
  tracking=true;head.setAttribute('aria-pressed','true');head.querySelector('span').textContent='Starting…'
  say('Allow camera access to look around. Tracking runs on your device.',0)
  try{
-  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:24}},audio:false})
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}},audio:false})
   if(id!==session){s.getTracks().forEach(t=>t.stop());return}
   stream=s;webcam.srcObject=s;await webcam.play()
+  if(id!==session)return
   say('Loading face tracking…',0)
   const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
   const {FilesetResolver,FaceDetector}=await import(base+'/vision_bundle.mjs')
@@ -1513,59 +1567,60 @@ head.onclick=async()=>{
   const detector=await FaceDetector.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},runningMode:'VIDEO',minDetectionConfidence:.58})
   if(id!==session){detector.close();return}
   tracker=detector;$('sensitivity').hidden=false;anchor=null;detected=performance.now();lost=false
-  head.querySelector('span').textContent='Camera on';say('Face forward to center, then lean or tilt to look around.',3800)
+  head.querySelector('span').textContent='Camera on'
+  if(eyes.startTracking)await eyes.startTracking()
+  else say('Face forward to center, then lean or tilt to look around.',3800)
  }catch(err){
   if(id!==session)return
   stopCamera();say(err.name==='NotAllowedError'?'Camera permission unavailable. Drag to look.':'Camera could not start. Check your connection, or drag to look.',5200)
  }
 }
-// Reject single-frame jumps before smoothing. Keep a still pose steady even
-// off centre, and shorten the filter time constant during intentional turns.
+// Median rejects isolated bad frames. Hysteresis holds the last angle even
+// away from center. Speed up only for motion well beyond the noise floor.
 function stableChannel(band){
  let older=0,previous=0,filtered=0,held=0
  return (value,dt)=>{
   const middle=max(min(previous,older),min(max(previous,older),value))
   older=previous;previous=value
   const delta=middle-filtered
-  const speed=clamp((abs(delta)/band-1.1)/4,0,1)
-  const tau=.145-.116*speed
-  filtered+=delta*(1-Math.exp(-dt/tau))
+  const speed=clamp((abs(delta)/band-2)/5,0,1)
+  filtered+=delta*(1-Math.exp(-dt/(.2-.154*speed)))
   const offset=filtered-held
   if(abs(offset)>band)held=filtered-Math.sign(offset)*band
-  if(abs(filtered)<band*.8)held=0
+  if(abs(filtered)<band*.55)held=0
   return held
  }
 }
-function headPose(lean,turn,roll,rise,nod){
- const gain=sensitivity
- focusX=clamp((lean*2.2+turn*1.55+roll*.42)*gain*1.16,-1.78,1.78)
- focusY=clamp((rise*2.9+nod*2.9)*gain*1.12,-1.12,1.12)
- parallax=clamp(lean*1.8,-.18,.18)
-}
 function trackPose(u,v,roll,turn,nose,now){
  if(!anchor){
-  anchor={u,v,roll,turn,nose,count:1,time:now,leanFilter:stableChannel(.005),
-   pitchFilter:stableChannel(.005),rollFilter:stableChannel(.016),turnFilter:stableChannel(.009),nodFilter:stableChannel(.009)}
+  anchor={u,v,roll,turn,nose,count:1,time:now,
+   horizontal:stableChannel(.019),rotation:stableChannel(.018),vertical:stableChannel(.023),lean:stableChannel(.009)}
   focusX=focusY=parallax=0
   return
  }
  const ref=anchor,dt=clamp((now-ref.time)*.001,.012,.105)
  ref.time=now
- if(ref.count<5){
+ if(ref.count<8){
   const k=1/++ref.count
   ref.u+=(u-ref.u)*k;ref.v+=(v-ref.v)*k;ref.roll+=(roll-ref.roll)*k;ref.turn+=(turn-ref.turn)*k;ref.nose+=(nose-ref.nose)*k
   return
  }
- const quiet=(x,r)=>Math.sign(x)*max(0,abs(x)-r)
- headPose(quiet(ref.leanFilter(ref.u-u,dt),.004),
-          ref.turnFilter(ref.turn-turn,dt),
-          ref.rollFilter(roll-ref.roll,dt),
-          quiet(ref.pitchFilter(ref.v-v,dt),.004),
-          quiet(ref.nodFilter(ref.nose-nose,dt),.006))
+ // Separate head rotation from leaning. Keep a quiet center, then ramp
+ // up the turn so the viewer can still see the screen when looking sideways.
+ const lean=ref.u-u,rise=ref.v-v
+ const horizontal=ref.horizontal(lean*2.2+(roll-ref.roll)*.2,dt)
+ const rotation=ref.rotation(ref.turn-turn,dt)
+ const ramp=clamp(abs(rotation)/.06,0,1)
+ const turnAngle=rotation*(2.6+8.4*ramp*ramp*(3-2*ramp))
+ const vertical=rise*2.4+(ref.nose-nose)*1.8
+ focusX=clamp((horizontal*1.16+turnAngle)*sensitivity,-1.78,1.78)
+ focusY=clamp(ref.vertical(vertical,dt)*sensitivity*1.12,-1.12,1.12)
+ parallax=clamp(ref.lean(lean,dt)*1.8,-.18,.18)
 }
+let headFrame=-1
 function headInput(now){
- if(!tracker||webcam.readyState<2||now-sample<46||drag||auto>=0||chosen>=0)return
- sample=now
+ if(!tracker||webcam.readyState<2||now-sample<40||webcam.currentTime===headFrame||drag||auto>=0||chosen>=0)return
+ sample=now;headFrame=webcam.currentTime
  let face
  try{face=tracker.detectForVideo(webcam,now).detections[0]}catch{stopCamera();say('Tracking stopped. Drag to look.');return}
  if(!face){
@@ -1574,10 +1629,13 @@ function headInput(now){
  }
  if(lost)say('Tracking resumed',1100)
  lost=false;detected=now
- const b=face.boundingBox,u=(b.originX+b.width/2)/webcam.videoWidth,v=(b.originY+b.height/2)/webcam.videoHeight
- const [a,c,nose]=face.keypoints,roll=(c.y-a.y)/max(.02,abs(c.x-a.x)),turn=(nose.x-u)/(b.width/webcam.videoWidth)
- // Tilting the head back brings the nose up toward the eye line; tilting down moves it away.
- const drop=(nose.y-(a.y+c.y)/2)/(b.height/webcam.videoHeight)
+ // Use the eyes as the reference. A shifting detection box previously
+ // moved both the lean estimate and the nose offset in the same frame.
+ const [a,c,nose]=face.keypoints,b=face.boundingBox
+ const u=(a.x+c.x)/2,v=(a.y+c.y)/2
+ const roll=(c.y-a.y)/max(.02,abs(c.x-a.x))
+ const turn=(nose.x-u)*webcam.videoWidth/b.width
+ const drop=(nose.y-v)*webcam.videoHeight/b.height
  if([u,v,roll,turn,drop].every(Number.isFinite))trackPose(u,v,roll,turn,drop,now)
 }
 addEventListener('pagehide',stopCamera)
@@ -1588,6 +1646,8 @@ function tick(now){
  if(last&&now-last<1000/61)return
  let dt=last?min(.095,(now-last)/1000):.016
  last=now;carry+=dt
+ eyes.update(now,!!drag||auto>=0||chosen>=0||lost)
+ if(eyes.calibrating){carry=0;return}
  headInput(now)
  if(auto>=0){
   const angle=Math.atan2(chestX(auto)-px,-pz)
@@ -1597,11 +1657,12 @@ function tick(now){
    pending=slow?.08:.78;game.classList.add('opening');sound.chest(chosen,true)
   }
  }else{
-  drive=touchDrive||Number(held.has('arrowup'))-Number(held.has('arrowdown'))
+  const forward=held.has('arrowup')||held.has('w'),backward=held.has('arrowdown')||held.has('s')
+  const left=held.has('arrowleft')||held.has('a'),right=held.has('arrowright')||held.has('d')
+  drive=touchDrive||Number(forward)-Number(backward)
   strafe=0;run=held.has('shift')
-  aimX+=(Number(held.has('arrowright'))-Number(held.has('arrowleft')))*dt*1.85
-  walkYaw=yaw
-  if(drive||held.has('arrowleft')||held.has('arrowright')||drag?.[4]){game.classList.add('moved');if(hinting&&(hintLeft-=dt)<0)endHint()}
+  aimX+=(Number(right)-Number(left))*dt*1.85
+  if(drive||left||right||drag?.[4]){game.classList.add('moved');if(hinting&&(hintLeft-=dt)<0)endHint()}
  }
  const shift=slow?1:1-Math.exp(-dt*1.5)
  for(const k in wx){
@@ -1616,13 +1677,21 @@ function tick(now){
  let smooth=1-Math.exp(-dt*(auto>=0?10:tracking?9:15))
  leanX+=(parallax-leanX)*smooth
  if(abs(leanX-parallax)<.0001)leanX=parallax
+ // Let sustained side glances help steer while walking. Keep stationary
+ // gaze precise for selecting the chests and Website sign.
+ const assist=tracking&&drive&&auto<0?clamp((abs(eyes.yaw)-.012)*10,0,.3):0
+ const walking=tracking&&drive>0&&auto<0&&!drag&&!lost&&now-detected<200
+ const look=steeringOffset(focusX,walking?forwardTravel:0)
+ const targetYaw=aimX+look+eyes.yaw+Math.sign(eyes.yaw)*assist
+ yaw+=(targetYaw-yaw)*(tracking&&auto<0?1-Math.exp(-dt*13):smooth)
+ if(auto<0)walkYaw=yaw
+ const oldX=px,oldZ=pz
  while(carry>=1/120){physics(1/120);carry-=1/120}
- const targetYaw=aimX+focusX
- yaw+=(targetYaw-yaw)*smooth
+ forwardTravel=walking?max(0,(px-oldX)*sin(walkYaw)+(pz-oldZ)*cos(walkYaw)):0
  const approach=clamp((5.3-Math.hypot(px,pz))/3.8,0,1)
  const natural=-.115-.34*approach*max(0,(-px*sin(yaw)-pz*cos(yaw))/max(1,Math.hypot(px,pz)))
  const elevation=auto>=0?-Math.atan2(camY-.75,distanceToChest(auto,px,pz)):natural
- const targetPitch=clamp(elevation+aimY+focusY,-1.25,1.12)
+ const targetPitch=clamp(elevation+aimY+focusY+eyes.pitch,-1.25,1.12)
  pitch+=(targetPitch-pitch)*smooth
  if(slow&&chosen>=0)lids[chosen].a=1.78
  if(abs(yaw-targetYaw)<.00001)yaw=targetYaw
@@ -1633,6 +1702,7 @@ function tick(now){
  lightning(dt);render()
  if(wx.rain||wx.snow)falling()
  if(flash){brighten();distantBolt()}
+ drawLens?.(buf,depth,W,H,F,{x:camX,y:camY,z:camZ,yaw,pitch,cy,sy,cp,sp},eyes.gaze,!!drag||auto>=0||chosen>=0,now)
  ctx.putImageData(imageData,0,0);mark()
  cost+=performance.now()-begin
  if(++framesMeasured>=48){
