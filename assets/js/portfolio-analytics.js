@@ -2,6 +2,14 @@
 (() => {
   'use strict';
   const domains = new Set(['seanmadanu.com', 'www.seanmadanu.com']);
+  const selfTest = new URLSearchParams(location.search).get('screen_test') === '1';
+  if (domains.has(location.hostname) && !window.__screenClock &&
+      (selfTest || !document.querySelector('script[src^="https://srm-stats.vercel.app/t.js"]'))) {
+    const clock = document.createElement('script');
+    clock.src = 'https://srm-stats.vercel.app/t.js?v=screen2';
+    clock.referrerPolicy = 'no-referrer';
+    document.head.append(clock);
+  }
   const campaigns = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']);
   function cleanUrl(value, referrer = false) {
     if (!value || typeof value !== 'string') return value;
@@ -18,11 +26,11 @@
     } catch { return ''; }
   }
   window.portfolioAnalyticsBeforeSend = (type, payload) => {
-    if (!domains.has(location.hostname)) return false;
+    if (selfTest || !domains.has(location.hostname)) return false;
     return { ...payload, url: cleanUrl(payload.url), referrer: cleanUrl(payload.referrer, true) };
   };
   function track(name) {
-    if (!domains.has(location.hostname)) return;
+    if (selfTest || !domains.has(location.hostname)) return;
     try {
       const result = window.umami?.track(name);
       if (result && typeof result.catch === 'function') result.catch(() => {});
